@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "status": "error",
+  "error": "'' 的 output.logits，step=0，shape=[1, 768, 102400]，314572800 字节。运行存储或可用磁盘不足，单次上限 268435456 字节，请缩短输入或缩小 watch。可只监看需要的模块。probe 模式仅需返回值时，显式传 watch=[]。",
+  "run_id": "probe-2906c7a2f6da4d0484a3c4a45c3a3d72",
+  "target": "probe"
+}

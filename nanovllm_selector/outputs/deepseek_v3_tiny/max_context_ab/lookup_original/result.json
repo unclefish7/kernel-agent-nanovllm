@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "arm": "original",
+  "common_sha256": "95bcbcbe60f95302cf999ad31353bfb6eb480a90076e51d9cd1383d72260cabe",
+  "calls": [
+    "run_model",
+    "observe"
+  ],
+  "repeated_failed_request": 0,
+  "api_responses": [
+    {
+      "model": "deepseek-flash",
+      "reasoning_tokens": 303,
+      "finish_reason": "tool_calls"
+    },
+    {
+      "model": "deepseek-flash",
+      "reasoning_tokens": 293,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "turns": 2,
+  "measured": [
+    1,
+    8,
+    4
+  ],
+  "values": [
+    0.016073474660515785,
+    -0.006665016524493694,
+    -0.06872641295194626,
+    0.004983617924153805
+  ]
+}

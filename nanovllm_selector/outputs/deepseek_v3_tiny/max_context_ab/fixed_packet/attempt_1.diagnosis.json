@@ -1,0 +1,76 @@
+{
+  "purpose": "prefill_diagnostic",
+  "length": 128,
+  "trusted_for_acceptance": false,
+  "candidate_sha256": "898efa832ea57b67fb063e7884f111eb5c232d06e3c9dd844b10ad1161db955e",
+  "candidate": "/candidate.py",
+  "token_ids_sha256": "686b447da7db2e92805e425c41415cbe7052fdb460f56a3a9ea85745633a4292",
+  "compared": 700,
+  "first_difference": {
+    "engine_path": "model.layers.0.self_attn.q_a_layernorm",
+    "engine_phase": "output",
+    "hf_path": "model.layers.0.self_attn.q_a_layernorm",
+    "hf_phase": "output",
+    "call_index": 0,
+    "engine_shape": [
+      128,
+      2
+    ],
+    "hf_shape": [
+      1,
+      128,
+      2
+    ],
+    "engine_dtype": "torch.float32",
+    "hf_dtype": "torch.float32",
+    "engine": {
+      "class": "RMSNorm",
+      "raw_shapes": [
+        128,
+        2
+      ],
+      "view": "原始输出"
+    },
+    "hf": {
+      "class": "DeepseekV3RMSNorm",
+      "raw_shapes": [
+        1,
+        128,
+        2
+      ],
+      "view": "原始输出"
+    },
+    "previous_match": [
+      "model.layers.0.self_attn.q_a_layernorm",
+      "input",
+      "model.layers.0.self_attn.q_a_layernorm"
+    ],
+    "different_elements": 38,
+    "elements": 256,
+    "max_abs_diff": 1.1920928955078125e-07,
+    "first_flat_index": 2,
+    "engine_value": 0.19856634736061096,
+    "hf_value": 0.19856636226177216
+  },
+  "unpaired": {
+    "engine_paths": 4,
+    "hf_paths": 1,
+    "engine_examples": [
+      "model.layers.0.self_attn.attn",
+      "model.layers.0.self_attn.rotary_emb",
+      "model.layers.1.mlp.gate",
+      "model.layers.1.self_attn.attn"
+    ],
+    "hf_examples": [
+      "model.rotary_emb"
+    ]
+  },
+  "logits": {
+    "different_elements": 27842,
+    "elements": 102400,
+    "max_abs_diff": 2.9802322387695312e-08,
+    "first_flat_index": 0,
+    "engine_value": 0.03687845170497894,
+    "hf_value": 0.03687845543026924
+  }
+}

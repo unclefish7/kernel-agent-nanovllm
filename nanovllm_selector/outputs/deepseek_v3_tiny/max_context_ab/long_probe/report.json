@@ -1,0 +1,26 @@
+{
+  "prompt_length": 768,
+  "decode_ids": [
+    769,
+    770
+  ],
+  "probe_sha256": "b5b9af1a16af291c90a4798814a8911ae2956cf0fd32e111f62ead41692de0fa",
+  "original": {
+    "ok": false,
+    "status": "error",
+    "error": "运行存储或可用磁盘不足，单次上限 268435456 字节，请缩短输入或缩小 watch",
+    "run_id": "probe-f323ab94cdda4e3992988e581b0d5a62",
+    "target": "probe"
+  },
+  "only_changed_argument": {
+    "watch": []
+  },
+  "result": {
+    "ok": true,
+    "run_id": "probe-b92e022f4e224f2991b52131e9d56a25",
+    "steps": 3,
+    "item_count": 18,
+    "status": "ok",
+    "hf_reliable": null
+  }
+}

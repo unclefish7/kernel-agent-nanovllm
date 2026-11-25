@@ -1,0 +1,273 @@
+{
+  "old_turns": [
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "old_probe_sha256": "06c78d3a1110c931be5f8e6bbd5eaacf1ace9e2cb2ec1659137f81162c2c34fc",
+  "old_result_reproduced": {
+    "ok": false,
+    "status": "error",
+    "error": "'DeepseekV3Attention' object has no attribute 'attn'",
+    "run_id": "probe-c339f666a2c54e249b1c6a7bf3ee02f3",
+    "target": "probe"
+  },
+  "diagnostic_boundary": {
+    "engine_path": "model.layers.0.self_attn.o_proj",
+    "engine_phase": "input",
+    "hf_path": "model.layers.0.self_attn.o_proj",
+    "hf_phase": "input",
+    "call_index": 0,
+    "engine_shape": [
+      768,
+      4
+    ],
+    "hf_shape": [
+      1,
+      768,
+      4
+    ],
+    "engine_dtype": "torch.float32",
+    "hf_dtype": "torch.float32",
+    "engine": {
+      "class": "RowParallelLinear",
+      "raw_shapes": {
+        "x": [
+          768,
+          4
+        ]
+      },
+      "view": "主输入"
+    },
+    "hf": {
+      "class": "Linear",
+      "raw_shapes": {
+        "input": [
+          1,
+          768,
+          4
+        ]
+      },
+      "view": "主输入"
+    },
+    "previous_match": [
+      "model.layers.0.self_attn.kv_b_proj",
+      "output",
+      "model.layers.0.self_attn.kv_b_proj"
+    ],
+    "different_elements": 2719,
+    "elements": 3072,
+    "max_abs_diff": 1.3737007975578308e-08,
+    "first_flat_index": 4,
+    "engine_value": -0.008391770534217358,
+    "hf_value": -0.008391771465539932
+  },
+  "prompt_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "decode_ids": [
+    9,
+    10
+  ],
+  "native": {
+    "target": "hf",
+    "model_dir": "/model",
+    "checkpoint_files": {
+      "config.json": "72740d4c8910cf6ff2d30a9c5bc1ab75605278f17fb08e5119ecb37979ccc37c",
+      "model.safetensors": "cfbdbe3b14fae3948138aae5b254c9981826f84bd4069e5d688d8079ce437fc3",
+      "generation_config.json": "75b60ff86f7c60bf17d6d8d789f17dbd367fbcfe0036ad1f1b00603eb70615a4"
+    },
+    "prompt_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "decode_ids": [
+      9,
+      10
+    ],
+    "watch": [
+      "model.layers.0.self_attn.o_proj"
+    ],
+    "hf_reliable": true,
+    "seed": 0,
+    "state_scope": "input 与 post_input 为调用前后实参；state 为直接 buffer 和张量属性；未公开的内部状态未知",
+    "probe_sha256": null,
+    "tensor_limit_bytes": 67108864,
+    "run_limit_bytes": 268435456,
+    "model_class": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3ForCausalLM",
+    "model_type": "deepseek_v3",
+    "dtype": "torch.float32",
+    "device": "cuda:0",
+    "parameter_dtypes": [
+      "torch.float32"
+    ],
+    "device_backend": "rocm",
+    "attn_implementation": "sdpa",
+    "torch_version": "2.12.0+rocm10.0.0",
+    "transformers_version": "4.57.3",
+    "device_name": "AMD Instinct MI100",
+    "module_aliases": {
+      "model.layers.0.self_attn.o_proj": [
+        "model.layers.0.self_attn.o_proj"
+      ]
+    }
+  },
+  "calibration": {
+    "status": "match",
+    "steps": [
+      {
+        "step": 0,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 1,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 2,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      }
+    ],
+    "state_scope": "返回的非 logits 字段、已注册 buffer 和模块直接张量属性；其他内部状态未知"
+  },
+  "observations": [
+    {
+      "step": 0,
+      "selector": {
+        "run_id": "hf-a383c45d524e4e028e4c4a584730a01d",
+        "step": 0,
+        "module": "model.layers.0.self_attn.o_proj",
+        "call": 0,
+        "port": "input.args.0"
+      },
+      "shape": [
+        1,
+        8,
+        4
+      ],
+      "dtype": "torch.float32",
+      "values": [
+        0.016073474660515785,
+        -0.006665016524493694,
+        -0.06872641295194626,
+        0.004983617924153805
+      ]
+    },
+    {
+      "step": 1,
+      "selector": {
+        "run_id": "hf-a383c45d524e4e028e4c4a584730a01d",
+        "step": 1,
+        "module": "model.layers.0.self_attn.o_proj",
+        "call": 0,
+        "port": "input.args.0"
+      },
+      "shape": [
+        1,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "values": [
+        -0.001397581654600799,
+        0.000713747285772115,
+        0.006763233803212643,
+        -0.0003887041821144521
+      ]
+    },
+    {
+      "step": 2,
+      "selector": {
+        "run_id": "hf-a383c45d524e4e028e4c4a584730a01d",
+        "step": 2,
+        "module": "model.layers.0.self_attn.o_proj",
+        "call": 0,
+        "port": "input.args.0"
+      },
+      "shape": [
+        1,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "values": [
+        -0.004627857822924852,
+        -0.0020522631239145994,
+        0.0002392633177805692,
+        -0.001995475497096777
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 1,
+      "sha256": "898efa832ea57b67fb063e7884f111eb5c232d06e3c9dd844b10ad1161db955e",
+      "stage": "compare",
+      "ok": false,
+      "diagnosis_file": "attempt_1.diagnosis.json"
+    }
+  ],
+  "tool_calls": 0,
+  "turns": 1,
+  "stage": "compare",
+  "path": "attempt_1.py",
+  "candidate_sha256": "898efa832ea57b67fb063e7884f111eb5c232d06e3c9dd844b10ad1161db955e"
+}
