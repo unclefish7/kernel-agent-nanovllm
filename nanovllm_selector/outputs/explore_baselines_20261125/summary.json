@@ -1,0 +1,539 @@
+{
+  "source_parent_commit": "a1024d90202f4fe57b4043e383dec6add629412c",
+  "engine_commit": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149",
+  "worker_image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+  "mode": "explore",
+  "backend": "deepseek-flash",
+  "reasoning_effort": "max",
+  "max_turns": 48,
+  "max_candidates": 6,
+  "seed": null,
+  "graph": null,
+  "tensor_parallel_size": 1,
+  "default_template": "nano-vllm/nanovllm/models/qwen3.py",
+  "precision_guide": "nanovllm_selector/port/exact_reference.md",
+  "extra_cases_source": "nanovllm_selector/outputs/deepseek_v3_tiny/max_context_ab/check_prefix_cases.py --set initial",
+  "models": {
+    "Qwen3-0.6B": {
+      "gpu": 0,
+      "status": "passed",
+      "checkpoint": "tmp/models/Qwen3-0.6B",
+      "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+      "config_architecture": "Qwen3ForCausalLM",
+      "precision": "torch.bfloat16",
+      "vocab_size": 151936,
+      "turns": 38,
+      "tool_calls": 110,
+      "tool_counts": {
+        "read_code": 52,
+        "run_model": 15,
+        "observe": 9,
+        "compare": 34
+      },
+      "trace": "qwen3/trace.json",
+      "prompt_sha256": "01ee4f2d32585ee943d67030102237df7db06ab7b12dcb3a1f0c5165782af601",
+      "tools_sha256": "ded112931ef62c2469972108e66f666959d48bfc49f39651379f52840ee26700",
+      "candidates": [
+        {
+          "file": "qwen3/attempt_1.py",
+          "turn": 38,
+          "sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+          "stage": "compare",
+          "ok": true,
+          "matched": 12,
+          "total": 12,
+          "prefill_matched": 4,
+          "decode_matched": 8
+        }
+      ],
+      "published": "qwen3/model_qwen3.py",
+      "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+      "identical_to_previous_adapter": false,
+      "cases": {
+        "public": {
+          "file": "qwen3/attempt_1.report.json",
+          "report_sha256": "d0b1249713c6052c1b17b7b5feb115ef02142ed1e9d171dc2c5adfb6eea52e93",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1823232,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            128,
+            256,
+            768
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "holdout": {
+          "file": "qwen3/attempt_1.holdout.json",
+          "report_sha256": "99ccb94248b20d1e0bb73d3dca95354d3f3bcbaacdf89c4174755e78cc01d0de",
+          "passed": true,
+          "matched": 10,
+          "total": 10,
+          "vocabulary_scores": 1519360,
+          "max_abs_difference": 0.0,
+          "top1_matches": 10,
+          "input_lengths": [
+            255
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "pages": {
+          "file": "prefix_check/qwen3/pages.json",
+          "report_sha256": "31bc5435b5434f8d6630f746231b12ecc3545c005cfde6d678c38d6709a17621",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1823232,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            300,
+            540,
+            777
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            512,
+            768
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        },
+        "suffixes": {
+          "file": "prefix_check/qwen3/suffixes.json",
+          "report_sha256": "6df9f90e67974ade7202fb823733ac72860fc0a1eb42884d0e348e4ee2ceb916",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1823232,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            260,
+            509,
+            737
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        }
+      }
+    },
+    "llama-3.2-1B": {
+      "gpu": 1,
+      "status": "passed",
+      "checkpoint": "tmp/models/llama-3.2-1B",
+      "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+      "config_architecture": "LlamaForCausalLM",
+      "precision": "torch.bfloat16",
+      "vocab_size": 128256,
+      "turns": 37,
+      "tool_calls": 100,
+      "tool_counts": {
+        "read_code": 54,
+        "run_model": 11,
+        "observe": 18,
+        "compare": 17
+      },
+      "trace": "llama/trace.json",
+      "prompt_sha256": "d30b6627015ee59c35e4e3a7a2bd552e05579f249621e323f71b31259a4ac9bf",
+      "tools_sha256": "1934182abf84997d809fdf1c774cc21db48cc313f2f4eea02877e1a22e2dbe0b",
+      "candidates": [
+        {
+          "file": "llama/attempt_1.py",
+          "turn": 37,
+          "sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+          "stage": "compare",
+          "ok": true,
+          "matched": 12,
+          "total": 12,
+          "prefill_matched": 4,
+          "decode_matched": 8
+        }
+      ],
+      "published": "llama/model_llama.py",
+      "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+      "identical_to_previous_adapter": false,
+      "cases": {
+        "public": {
+          "file": "llama/attempt_1.report.json",
+          "report_sha256": "56880609f83e12d1b3d7607f7f88d6330fac76d9ae0aa7b3be0756ca47d34f9d",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1539072,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            128,
+            256,
+            768
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "holdout": {
+          "file": "llama/attempt_1.holdout.json",
+          "report_sha256": "3158de749f3366ae2fcbda561be87f9b38860d8fd2682de6e84a51664e891dc3",
+          "passed": true,
+          "matched": 10,
+          "total": 10,
+          "vocabulary_scores": 1282560,
+          "max_abs_difference": 0.0,
+          "top1_matches": 10,
+          "input_lengths": [
+            255
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "pages": {
+          "file": "prefix_check/llama/pages.json",
+          "report_sha256": "769788c4190f3737aa4b1705498fab8ccc5316ae182bd93a0d7c231d6d6b40fc",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1539072,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            300,
+            540,
+            777
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            512,
+            768
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        },
+        "suffixes": {
+          "file": "prefix_check/llama/suffixes.json",
+          "report_sha256": "cb73876a83994c54455d304c050010b4a47b45234593e2e04bb57246c7cb6774",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1539072,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            260,
+            509,
+            737
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        }
+      }
+    },
+    "MiniCPM5-1B": {
+      "gpu": 2,
+      "status": "passed",
+      "checkpoint": "tmp/models/MiniCPM5-1B",
+      "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd",
+      "config_architecture": "LlamaForCausalLM",
+      "precision": "torch.bfloat16",
+      "vocab_size": 130560,
+      "turns": 36,
+      "tool_calls": 75,
+      "tool_counts": {
+        "read_code": 40,
+        "run_model": 12,
+        "observe": 23
+      },
+      "trace": "minicpm5/trace.json",
+      "prompt_sha256": "5660adacfefff16534e09ea3b2eb5b59401defd598906c565918226f65f3ace8",
+      "tools_sha256": "905a5f1812779abdbf6fc737c0a53389526e0ea77447fe7ec0018c8e11e32138",
+      "candidates": [
+        {
+          "file": "minicpm5/attempt_1.py",
+          "turn": 36,
+          "sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+          "stage": "compare",
+          "ok": true,
+          "matched": 12,
+          "total": 12,
+          "prefill_matched": 4,
+          "decode_matched": 8
+        }
+      ],
+      "published": "minicpm5/model_llama.py",
+      "candidate_sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+      "identical_to_previous_adapter": false,
+      "cases": {
+        "public": {
+          "file": "minicpm5/attempt_1.report.json",
+          "report_sha256": "2bf5a747f551e06fc5ae18c534c43066bcc13fb37551ea5a4e4030f6c343f70d",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1566720,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            128,
+            256,
+            768
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "holdout": {
+          "file": "minicpm5/attempt_1.holdout.json",
+          "report_sha256": "baab06a842bb07c913fc28c8bbf72702365321b6571eee924443934af786a93e",
+          "passed": true,
+          "matched": 10,
+          "total": 10,
+          "vocabulary_scores": 1305600,
+          "max_abs_difference": 0.0,
+          "top1_matches": 10,
+          "input_lengths": [
+            255
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "pages": {
+          "file": "prefix_check/minicpm5/pages.json",
+          "report_sha256": "e73fa09b9e4fe13f093b926790382da0638f05df2253f19d63c39cb4bb3a3ae7",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1566720,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            300,
+            540,
+            777
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            512,
+            768
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        },
+        "suffixes": {
+          "file": "prefix_check/minicpm5/suffixes.json",
+          "report_sha256": "e85be30238ccf07fafa566656c962335247963743dad148d0a444cad2a65e3d3",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 1566720,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            260,
+            509,
+            737
+          ],
+          "reused_prefix_tokens": [
+            0,
+            256,
+            256,
+            512
+          ],
+          "reference_prefix_strategy": "full_kv_snapshot"
+        }
+      }
+    },
+    "LFM2.5-1.2B-Base": {
+      "gpu": 3,
+      "status": "passed",
+      "checkpoint": "tmp/models/LFM2.5-1.2B-Base",
+      "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+      "config_architecture": "Lfm2ForCausalLM",
+      "precision": "torch.bfloat16",
+      "vocab_size": 65536,
+      "turns": 40,
+      "tool_calls": 74,
+      "tool_counts": {
+        "read_code": 35,
+        "run_model": 14,
+        "observe": 12,
+        "compare": 13
+      },
+      "trace": "lfm25/trace.json",
+      "prompt_sha256": "87e8d0bd9de43186ea04904f47f70e8969dcddfe1cb7e9db24be274e77340b25",
+      "tools_sha256": "27f44ed5da0477b63cdaaa79fdddc81a3ff809b11e552e7e33dc6ddc8ead63c8",
+      "candidates": [
+        {
+          "file": "lfm25/attempt_1.py",
+          "turn": 38,
+          "sha256": "80dce56282aafc8f5d8b35e8e20d6ea572dbe3c425a4ea0d45c71092601eaa65",
+          "stage": "compare",
+          "ok": false,
+          "matched": 4,
+          "total": 12,
+          "error": "全词表分数不一致：decode_1、decode_2、decode_3、decode_4、decode_5、decode_6、decode_7、decode_8",
+          "prefill_matched": 4,
+          "decode_matched": 0
+        },
+        {
+          "file": "lfm25/attempt_2.py",
+          "turn": 40,
+          "sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+          "stage": "compare",
+          "ok": true,
+          "matched": 12,
+          "total": 12,
+          "prefill_matched": 4,
+          "decode_matched": 8
+        }
+      ],
+      "published": "lfm25/model_lfm2.py",
+      "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+      "identical_to_previous_adapter": false,
+      "cases": {
+        "public": {
+          "file": "lfm25/attempt_2.report.json",
+          "report_sha256": "9ac478960f4a9bf80a2f1519506709007799d2d91db8984487dcbffd5029be47",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 786432,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            128,
+            256,
+            768
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "rebuild_and_step",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "holdout": {
+          "file": "lfm25/attempt_2.holdout.json",
+          "report_sha256": "794ae051027008e5401bf2ee8cbe021f5f0c805294ee2b7e92562d0526139a56",
+          "passed": true,
+          "matched": 10,
+          "total": 10,
+          "vocabulary_scores": 655360,
+          "max_abs_difference": 0.0,
+          "top1_matches": 10,
+          "input_lengths": [
+            255
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "rebuild_and_step",
+          "generated_ids_equal_to_previous_adapter": true
+        },
+        "pages": {
+          "file": "prefix_check/lfm25/pages.json",
+          "report_sha256": "69b39a5dc773f0fad8bda6c1ba1d0ddf5dc1ae2d997da83c89c9d71aada53f92",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 786432,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            300,
+            540,
+            777
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "rebuild_and_step"
+        },
+        "suffixes": {
+          "file": "prefix_check/lfm25/suffixes.json",
+          "report_sha256": "4ad18d315f5df5805ea8646144b6a466c118ad533a8134992fdfb05291ed52c2",
+          "passed": true,
+          "matched": 12,
+          "total": 12,
+          "vocabulary_scores": 786432,
+          "max_abs_difference": 0.0,
+          "top1_matches": 12,
+          "input_lengths": [
+            260,
+            509,
+            737
+          ],
+          "reused_prefix_tokens": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reference_prefix_strategy": "rebuild_and_step"
+        }
+      }
+    }
+  },
+  "totals": {
+    "standard_models": 4,
+    "all_cases_models": 4,
+    "standard_matched": 88,
+    "standard_total": 88,
+    "vocabulary_scores": 21909248,
+    "extra_matched": 96,
+    "extra_total": 96,
+    "max_abs_difference_final": 0.0
+  },
+  "reproduce": {
+    "explore": "/usr/bin/python3 -B -u -m nanovllm_selector.port.iterate --explore --model MODEL_DIR --device GPU --llm-model deepseek-flash --reasoning-effort max --max-turns 48 --max-iters 6 --timeout 480 --out-dir NEW_OUTPUT_DIR",
+    "extra": "/usr/bin/python3 -B -u -m nanovllm_selector.outputs.deepseek_v3_tiny.max_context_ab.check_prefix_cases --model MODEL_DIR --candidate FROZEN_MODEL_PY --device GPU --set initial --out NEW_CHECK_DIR"
+  }
+}

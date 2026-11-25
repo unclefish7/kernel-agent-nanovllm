@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 38,
+      "sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 110,
+  "turns": 38,
+  "stage": "holdout",
+  "path": "attempt_1.py",
+  "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+  "accepted_model": "model_qwen3.py"
+}

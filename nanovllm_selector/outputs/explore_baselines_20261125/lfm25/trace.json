@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 38,
+      "sha256": "80dce56282aafc8f5d8b35e8e20d6ea572dbe3c425a4ea0d45c71092601eaa65",
+      "stage": "compare",
+      "ok": false,
+      "diagnosis_file": "attempt_1.diagnosis.json"
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 40,
+      "sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 74,
+  "turns": 40,
+  "stage": "holdout",
+  "path": "attempt_2.py",
+  "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+  "accepted_model": "model_lfm2.py"
+}

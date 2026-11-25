@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 37,
+      "sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 100,
+  "turns": 37,
+  "stage": "holdout",
+  "path": "attempt_1.py",
+  "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+  "accepted_model": "model_llama.py"
+}
