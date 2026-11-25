@@ -34,7 +34,7 @@ TOOLS = [
     _tool("read_code", "查实际安装的原生模型或引擎。tree 发现模块和符号，source 取源码。"
           "ref 取 tree 返回的实例路径（如 model.layers.0）或完整点分符号名"
           "（如 nanovllm.layers.attention.Attention）。method 可选具体方法。"
-          "config 取模型配置，weights 查真实权重目录。",
+          "取当前 checkpoint 配置请传 target='hf', view='config' 并省略 ref。weights 查真实权重目录。",
           _params({"target": {"enum": ["hf", "engine"], "type": "string"},
                    "ref": STR, "view": {"enum": ["tree", "source", "config", "weights"], "type": "string"},
                    "method": STR, "offset": INT, "limit": INT}, ["target"])),

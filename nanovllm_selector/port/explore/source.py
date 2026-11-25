@@ -410,7 +410,7 @@ def _query(root, target, ref, view, method, offset, limit):
     qualified = ref.split(".")[0] in roots
     if view == "config":
         if ref:
-            raise ValueError("config 视图使用根引用")
+            raise ValueError(f"config 查询作用于整个模型配置。请省略 ref，调用 read_code(target='{target}', view='config')")
         if target == "engine":
             symbol = _resolve("nanovllm.config.Config", roots)
             return _symbol_view(symbol, roots, "source", offset, limit)

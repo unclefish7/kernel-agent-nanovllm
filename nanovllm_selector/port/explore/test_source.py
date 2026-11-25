@@ -48,6 +48,10 @@ class ReadCodeTests(unittest.TestCase):
         return result
 
     def test_config_meta_tree_and_parameter_shapes(self):
+        for target in ("hf", "engine"):
+            invalid = read_code(self.model, {"target": target, "view": "config", "ref": "ExampleModel"})
+            self.assertFalse(invalid["ok"])
+            self.assertIn(f"read_code(target='{target}', view='config')", invalid["error"])
         config = self.query(view="config")
         self.assertEqual(config["config"], self.config)
         first = self.query(limit=1)
