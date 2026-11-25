@@ -339,7 +339,8 @@ class RuntimeTests(unittest.TestCase):
         candidate = self.root / "layer.py"
         candidate.write_bytes(b"# input")
         digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
-        first = {"engine_path": "decoder.layers.3.mlp", "max_abs_diff": 0.125}
+        first = {"engine_path": "decoder.aux", "kind": "shape_mismatch"}
+        numeric = {"engine_path": "decoder.layers.3.mlp", "max_abs_diff": 0.125}
 
         def diagnose(job, command, *, mounts, reply_limit):
             self.assertEqual(len(mounts), 1)
@@ -350,7 +351,8 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(snapshot.read_bytes(), b"# input")
             self.assertEqual(snapshot.stat().st_mode & 0o222, 0)
             return {"purpose": "prefill_diagnostic", "candidate_sha256": digest, "length": 76,
-                    "compared": 27, "first_difference": first, "logits": {"different_elements": 2},
+                    "compared": 27, "first_difference": first, "first_numeric_difference": numeric,
+                    "logits": {"different_elements": 2},
                     "outcome": "passed", "ok": True}
 
         with patch.object(self.runtime, "_invoke", side_effect=diagnose) as worker:
@@ -358,6 +360,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(worker.call_count, 1)
         self.assertEqual(report["candidate_sha256"], digest)
         self.assertEqual(report["first_difference"], first)
+        self.assertEqual(report.get("first_numeric_difference"), numeric)
         self.assertFalse(report["trusted_for_acceptance"])
         self.assertNotIn("ok", report)
         self.assertNotIn("outcome", report)

@@ -512,7 +512,8 @@ class DockerRuntime:
             _check_identity("diagnose", report, {k: header[k] for k in ("purpose", "length", "candidate_sha256")})
             if not isinstance(report.get("logits"), dict):
                 raise ValueError("诊断报告缺少输出 logits 的比较信息")
-            fields = ("candidate", "token_ids_sha256", "compared", "first_difference", "unpaired", "logits")
+            fields = ("candidate", "token_ids_sha256", "compared", "first_difference", "first_numeric_difference",
+                      "unpaired", "logits")
             return {**header, **{k: report[k] for k in fields if k in report}}
         except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
             self.last_error = str(exc)[-2000:]

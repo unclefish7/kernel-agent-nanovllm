@@ -298,16 +298,24 @@ class SessionTests(unittest.TestCase):
                                           {"length": 768, "ok": not prefill_error}],
                           "decode": {"ok": False, "items": [{"ok": False}]}}
                 seen = []
+                feedback = []
+                first = {"engine_path": "model.layers.0.test_boundary", "kind": "shape_mismatch",
+                         "engine": {"raw_shapes": [[1, 2, 3]] * 1000}}
+                numeric = {"engine_path": "decoder.proj", "hf_path": "decoder.branch",
+                           "kind": "value_mismatch", "engine_shape": [8, 2], "hf_shape": [1, 8, 2], "max_abs_diff": 0.25,
+                           "previous_match": ["decoder.up", "output", "decoder.up"]}
+                if not prefill_error:
+                    first = numeric
                 class Diagnostics(Runtime):
                     def diagnose(self, candidate, length):
                         seen.append((candidate.name, length))
                         return {"purpose": "prefill_diagnostic", "length": length,
                                 "candidate_sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
-                                "first_difference": {"engine_path": "model.layers.0.test_boundary"},
+                                "first_difference": first, "first_numeric_difference": numeric,
                                 "logits": {"max_abs_diff": 0.125}}
                 runtime = Diagnostics([report])
                 def interrupted(messages, tools):
-                    self.assertTrue(any("model.layers.0.test_boundary" in m["content"] for m in messages))
+                    feedback.append("\n".join(m["content"] for m in messages if m["role"] == "user"))
                     raise OSError("暂停后从文件重放")
                 args = dict(messages=[], out_dir=out, max_turns=6, max_attempts=2)
                 run_session(chat=interrupted, runtime=runtime, from_candidate=seed, **args)
@@ -317,10 +325,22 @@ class SessionTests(unittest.TestCase):
                 self.assertEqual(json.loads(frozen)["length"], length)
                 self.assertEqual(json.loads((out / "attempt_1.report.json").read_bytes()), report)
                 def repair(messages, tools):
-                    self.assertTrue(any("model.layers.0.test_boundary" in m["content"] for m in messages))
+                    feedback.append("\n".join(m["content"] for m in messages if m["role"] == "user"))
                     return {"role": "assistant", "content": CODE + "# 第二次"}
                 result = run_session(chat=repair, runtime=Runtime([{"ok": True}, {"ok": True}]), resume=True, **args)
                 self.assertTrue(result["ok"])
+                self.assertEqual(len(feedback), 2)
+                for content in feedback:
+                    self.assertIn('"decoder.proj"', content)
+                    payload = json.loads(next(line for line in content.splitlines()
+                                              if line.startswith("{") and '"first_difference"' in line))
+                    self.assertEqual(payload["first_difference"]["kind"], first["kind"])
+                    self.assertEqual(payload["first_difference"]["engine_path"], first["engine_path"])
+                    if prefill_error:
+                        self.assertEqual(payload.get("first_numeric_difference"), numeric)
+                    else:
+                        self.assertEqual(payload["first_difference"], numeric)
+                        self.assertNotIn("first_numeric_difference", payload)
                 self.assertEqual(sidecar.read_bytes(), frozen)
                 self.assertEqual(seen, [("attempt_1.py", length)])
 

@@ -50,6 +50,69 @@ class Toy(nn.Module):
 
 
 class TestDiagnosis(unittest.TestCase):
+    def boundary_report(self, engine_primary, hf_tail, engine_tail):
+        calls = []
+        x = torch.arange(4, dtype=torch.float32).reshape(2, 2)
+
+        def run(side, sink):
+            calls.append(side)
+            model = nn.Module()
+            for name in ("start", "aux", "rejoin", "tail"):
+                model.add_module(name, nn.Identity())
+            def forward():
+                hidden = model.start(x[None] if side == "hf" else x)
+                model.aux(hidden if side == "hf" else engine_primary)
+                model.rejoin(hidden)
+                return model.tail(hf_tail[None] if side == "hf" else engine_tail)
+            return d.trace(model, forward, side, sink)
+
+        report = d.diagnose_runs(lambda sink: run("hf", sink), lambda sink: run("engine", sink), {})
+        return report, calls
+
+    def test_incompatible_input_then_first_comparable_numeric_difference(self):
+        x = torch.arange(4, dtype=torch.float32).reshape(2, 2)
+        changed = torch.tensor([[0., 1.], [2.5, 3.]])
+        for primary, kind in ((torch.arange(2), "shape_mismatch"), (x.long(), "dtype_mismatch")):
+            with self.subTest(kind=kind):
+                report, calls = self.boundary_report(primary, x, changed)
+                first = report["first_difference"]
+                self.assertEqual((first["engine_path"], first["engine_phase"], first.get("kind")),
+                                 ("aux", "input", kind))
+                self.assertEqual((first["engine_dtype"], first["hf_dtype"]), ("torch.int64", "torch.float32"))
+                self.assertEqual(first["previous_match"], ["start", "output", "start"])
+                numeric = report.get("first_numeric_difference")
+                self.assertIsNotNone(numeric)
+                self.assertEqual((numeric["engine_path"], numeric["engine_phase"], numeric["hf_path"],
+                                  numeric["hf_phase"], numeric["call_index"]), ("tail", "input", "tail", "input", 0))
+                self.assertEqual((numeric["engine_shape"], numeric["hf_shape"]), ([2, 2], [1, 2, 2]))
+                self.assertEqual(numeric["previous_match"], ["rejoin", "output", "rejoin"])
+                self.assertEqual((numeric["different_elements"], numeric["first_flat_index"],
+                                  numeric["max_abs_diff"], numeric["engine_value"], numeric["hf_value"]),
+                                 (1, 2, 0.5, 2.5, 2.0))
+                self.assertEqual(calls, ["hf", "engine", "hf"])
+
+    def test_matching_infinities_at_aligned_boundary_still_report_nonfinite(self):
+        x = torch.tensor([[1., float("inf")]])
+        report, _ = self.boundary_report(torch.arange(2), x, x)
+        numeric = report.get("first_numeric_difference")
+        self.assertIsNotNone(numeric)
+        self.assertEqual((numeric["engine_path"], numeric["kind"]), ("tail", "nonfinite"))
+        self.assertEqual((numeric["different_elements"], numeric["first_flat_index"]), (1, 1))
+        self.assertIsNone(numeric["max_abs_diff"])
+
+    def test_structural_difference_alone_has_no_numeric_boundary(self):
+        x = torch.ones(2, 2)
+        report, _ = self.boundary_report(torch.arange(2), x, x)
+        self.assertEqual(report["first_difference"]["kind"], "shape_mismatch")
+        self.assertIsNone(report.get("first_numeric_difference"))
+
+    def test_numeric_statistics_preserve_integer_precision_and_imaginary_part(self):
+        for ref, actual in ((torch.tensor([2**60]), torch.tensor([2**60 + 1])),
+                            (torch.tensor([1+2j]), torch.tensor([1+3j]))):
+            with self.subTest(dtype=ref.dtype):
+                stats = d._delta(actual, ref[None])
+                self.assertEqual((stats["different_elements"], stats["max_abs_diff"]), (1, 1))
+
     def test_head_projects_all_hf_positions_and_only_last_engine_position(self):
         class LastTokenHead(nn.Module):
             def forward(self, x):

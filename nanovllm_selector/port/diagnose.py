@@ -1,8 +1,8 @@
-"""单卡、单请求 prefill 的模块边界诊断。输出首个可对齐的分歧，不参与验收。"""
+"""单请求 prefill 诊断，记录首项边界分歧和首个可作数值比较的分歧。"""
 
 import argparse
 import atexit
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import ExitStack
 import hashlib
 import inspect
@@ -97,8 +97,9 @@ def trace(model, run, side, sink):
 def _fingerprint(x):
     # 原精度全量摘要。规范化正负零，不把符号位差异判为数值误差。
     cpu = x.detach().to(device="cpu", copy=True).contiguous()
-    if cpu.is_floating_point():
-        cpu.masked_fill_(cpu == 0, 0)
+    parts = torch.view_as_real(cpu) if cpu.is_complex() else cpu
+    if parts.is_floating_point():
+        parts.masked_fill_(parts == 0, 0)
     data = cpu.reshape(-1).view(torch.uint8).numpy()
     return cpu, hashlib.blake2b(data, digest_size=32).digest()
 
@@ -110,23 +111,36 @@ def _aligned(a, b):
 def _delta(a, b):
     if not _aligned(list(a.shape), list(b.shape)):
         return {"kind": "shape_mismatch", "reason": "除 HF 的单请求批次轴外，形状仍不同"}
-    a, b = a.double().reshape(-1), b.double().reshape(-1)
+    a, b = a.reshape(-1), b.reshape(-1)
+    exact_int = a.dtype == b.dtype and a.element_size() == 8 and not (a.is_floating_point() or a.is_complex())
+    if not exact_int:
+        wide = torch.complex128 if a.is_complex() or b.is_complex() else torch.float64
+        a, b = a.to(wide), b.to(wide)
     finite = torch.isfinite(a) & torch.isfinite(b)
     different = (a != b) | ~finite
     stats = {"different_elements": int(different.sum()), "elements": a.numel(),
-             "max_abs_diff": float((a - b).abs().max()) if a.numel() and finite.all() else None}
-    if different.any():
+             "max_abs_diff": 0.0 if a.numel() else None}
+    if stats["different_elements"]:
+        if not finite.all():
+            stats.update(max_abs_diff=None, nonfinite_elements=int((~finite).sum()))
+        elif exact_int:
+            # Python 整数可精确表示两个 int64 端点之差。
+            stats["max_abs_diff"] = max(abs(x - y) for x, y in zip(a.tolist(), b.tolist()))
+        else:
+            stats["max_abs_diff"] = (a - b).abs().max().item()
         i = int(different.to(torch.uint8).argmax())
-        stats.update(first_flat_index=i, engine_value=float(a[i]) if torch.isfinite(a[i]) else None,
-                     hf_value=float(b[i]) if torch.isfinite(b[i]) else None)
+        stats["first_flat_index"] = i
+        for field, scalar in (("engine_value", a[i]), ("hf_value", b[i])):
+            value = scalar.item() if torch.isfinite(scalar) else None
+            stats[field] = {"real": value.real, "imag": value.imag} if isinstance(value, complex) else value
     return stats
 
 
 def diagnose_runs(run_hf, run_engine, packed_mapping):
-    """两方各前向一次；出现分歧时仅为该边界另做一次 HF 前向，计算精确误差。"""
+    """按 engine 执行顺序比较，至多用一次额外 HF 前向补齐两项边界的差值。"""
     reference, seen, unmatched = {}, set(), set()
-    report = {"compared": 0, "first_difference": None}
-    first = None
+    report = {"compared": 0, "first_difference": None, "first_numeric_difference": None}
+    pending = defaultdict(list)
     last_match = None
     hf_logits = None
 
@@ -146,26 +160,42 @@ def diagnose_runs(run_hf, run_engine, packed_mapping):
         groups.setdefault(dst, []).append((rank, src))
 
     def compare(key, target, x, meta):
-        nonlocal first, last_match
+        nonlocal last_match
         seen.add(target)
+        report["compared"] += 1
+        if report["first_numeric_difference"] is not None and key[0] != "@logits":
+            return
         shape, dtype, expected_hash, hf_meta = reference[target]
         cpu, digest = _fingerprint(x)
-        report["compared"] += 1
-        same = _aligned(list(x.shape), shape) and x.dtype == dtype and digest == expected_hash
         if key[0] == "@logits":
             report["logits"] = _delta(cpu, hf_logits)
-        if first is not None:
-            return
-        if same and torch.isfinite(cpu).all():
+            if report["first_numeric_difference"] is not None:
+                return
+        shape_match = _aligned(list(x.shape), shape)
+        dtype_match = x.dtype == dtype
+        comparable = shape_match and dtype_match
+        if comparable and digest == expected_hash and torch.isfinite(cpu).all():
             last_match = [key[0], key[1], target[0]]
             return
-        first = (target, cpu)
-        report["first_difference"] = {
+        if not comparable and report["first_difference"] is not None:
+            return
+        difference = {
             "engine_path": key[0], "engine_phase": key[1], "hf_path": target[0], "hf_phase": target[1],
             "call_index": key[2], "engine_shape": list(x.shape), "hf_shape": shape,
             "engine_dtype": str(x.dtype), "hf_dtype": str(dtype), "engine": meta, "hf": hf_meta,
-            "previous_match": last_match,
+            "shape_match": shape_match, "dtype_match": dtype_match, "previous_match": last_match,
         }
+        if report["first_difference"] is None:
+            report["first_difference"] = difference
+        if not shape_match:
+            difference.update(kind="shape_mismatch", reason="除 HF 的单请求批次轴外，形状仍不同")
+            return
+        if dtype_match:
+            difference["kind"] = "value_mismatch"
+            report["first_numeric_difference"] = difference
+        else:
+            difference.update(kind="dtype_mismatch", reason="对应边界的主张量 dtype 不同")
+        pending[target].append((cpu, difference))
 
     def observe(key, x, meta):
         path, phase, index = key
@@ -191,18 +221,24 @@ def diagnose_runs(run_hf, run_engine, packed_mapping):
         unmatched.add(path)
 
     run_engine(observe)
-    if first is not None:
-        target, actual = first
-
+    if pending:
         def detail(key, x, meta):
-            if key == target and x is not None:
-                cpu, digest = _fingerprint(x)
-                if digest == reference[key][2]:
-                    report["first_difference"].update(_delta(actual, cpu))
-                else:
-                    report["first_difference"]["reason"] = "重跑 HF 边界数值发生变化，无法确认精确误差"
+            if key not in pending or x is None:
+                return
+            cpu, digest = _fingerprint(x)
+            stable = (list(cpu.shape), cpu.dtype, digest) == reference[key][:3]
+            for actual, difference in pending.pop(key):
+                if not stable:
+                    difference["reason"] = "重跑 HF 边界发生变化，无法确认精确误差"
+                    continue
+                difference.update(_delta(actual, cpu))
+                if difference["kind"] == "value_mismatch" and difference.get("nonfinite_elements"):
+                    difference["kind"] = "nonfinite"
 
         run_hf(detail)
+        for remaining in pending.values():
+            for _, difference in remaining:
+                difference["reason"] = "重跑 HF 未观测到该边界，无法确认精确误差"
     missing = sorted({p for p, phase, i in reference.keys() - seen})
     report["unpaired"] = {"engine_paths": len(unmatched), "hf_paths": len(missing),
                           "engine_examples": sorted(unmatched)[:6], "hf_examples": missing[:6]}

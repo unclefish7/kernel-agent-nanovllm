@@ -319,7 +319,16 @@ def _diagnose(candidate, digest, length, runtime, run_missing):
                 "error": f"{type(exc).__name__}: {exc}"[:2000]}
         if not saved and not path.exists():
             _write(path, data)
-    return {key: data[key] for key in ("length", "first_difference", "logits", "error") if key in data}
+    fields = ("length", "first_difference", "first_numeric_difference", "logits", "error")
+    focused = {key: data[key] for key in fields if key in data}
+    if focused.get("first_numeric_difference") == focused.get("first_difference"):
+        focused.pop("first_numeric_difference", None)
+    if len(json.dumps(focused, ensure_ascii=False)) > 6000:
+        # 完整实参元数据已存入诊断文件。保留两侧实际比较的形状、路径和差值。
+        for key in ("first_difference", "first_numeric_difference"):
+            if isinstance(focused.get(key), dict):
+                focused[key] = {k: v for k, v in focused[key].items() if k not in ("hf", "engine")}
+    return focused
 
 
 def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True, assistant=None):
@@ -383,9 +392,12 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
                 summary.update(_invalid_report("诊断期间候选文件发生变化"))
                 return True
             summary["history"][-1]["diagnosis_file"] = candidate.with_suffix(".diagnosis.json").name
-            feedback += "\n附加的单请求预填充诊断：\n" + json.dumps(diagnosis, ensure_ascii=False)[:6000]
-            feedback += ("\n若首次分歧在模块输入，请查调用它的上游代码与实际后端。可用 run_model 的探针"
-                         "记录函数实参，在相同输入上用 compare 核对形状、步幅、遮罩或运算顺序不同的写法。")
+            feedback += "\n附加的单请求预填充诊断：\n" + json.dumps(diagnosis, ensure_ascii=False)
+            if diagnosis.get("first_difference"):
+                feedback += ("\nfirst_difference 是按候选执行顺序遇到的首项分歧。形状或 dtype 不同时，"
+                             "先核对两侧选取的张量各表示什么。first_numeric_difference 给出形状可对齐、"
+                             "dtype 相同的首个数值差异或非有限值边界。两项重合时只列 first_difference。"
+                             "可从 previous_match 到数值分歧边界核对实参和运算。")
     messages.append({"role": "user", "content": feedback})
     return False
 
