@@ -561,6 +561,32 @@ def probe(model, step, inputs, output):
         self.assertIn("module[].attributes.cursor", row["state"]["changed_paths"])
         self.assertEqual(result["status"], "unreliable")
 
+    def test_native_and_probe_use_the_scorers_deterministic_mode_and_restore_caller(self):
+        original_mode = torch.get_deterministic_debug_mode()
+        self.addCleanup(torch.set_deterministic_debug_mode, original_mode)
+        torch.set_deterministic_debug_mode("warn")
+        modes = []
+        forward = LlamaForCausalLM.forward
+
+        def record_mode(model, *args, **kwargs):
+            modes.append(torch.get_deterministic_debug_mode())
+            return forward(model, *args, **kwargs)
+
+        with patch.object(LlamaForCausalLM, "forward", record_mode):
+            for target in ("hf", "probe"):
+                run_id = "deterministic-" + target
+                (self.runs / run_id).mkdir()
+                script = {"probe": "def probe(model, step, inputs, output): return {}"} if target == "probe" else {}
+                result = self.request("run_model", run_id=run_id, target=target, prompt_ids=[1, 2], watch=[], **script)
+                self.assertTrue(result["provenance"]["deterministic_algorithms"])
+                self.assertEqual(torch.get_deterministic_debug_mode(), 1)
+        self.assertEqual(modes, [2, 2, 2])
+        (self.runs / "deterministic-error").mkdir()
+        with self.assertRaisesRegex(ValueError, "fixture error"):
+            self.request("run_model", run_id="deterministic-error", target="probe", prompt_ids=[1], watch=[],
+                         probe="def probe(model, step, inputs, output): raise ValueError('fixture error')")
+        self.assertEqual(torch.get_deterministic_debug_mode(), 1)
+
     def test_compare_scans_all_coordinates_checks_dtype_shape_finiteness_and_missing_step(self):
         self.capture()
         base = key("probe", 0, "@probe", "output.base")
@@ -710,6 +736,135 @@ def probe(model, step, inputs, output):
             self.request("observe", run_id="failed")
         with self.assertRaises((ValueError, FileExistsError)):
             self.request("run_model", **args)
+
+
+    def test_chunked_hf_narrow_watch_calibrates_large_logits_and_archives_only_watched_tensors(self):
+        from . import evidence
+
+        run_id = "narrow-calibration"
+        (self.runs / run_id).mkdir()
+        watched = "model.layers.0.self_attn.k_proj"
+        with patch.object(evidence, "MAX_TENSOR_BYTES", 320):
+            run = self.request("run_model", run_id=run_id, target="hf", prompt_ids=[1, 2, 3, 4, 5, 6, 7, 8, 9],
+                               prompt_chunks=[4, 5], decode_ids=[10], watch=[watched])
+            self.assertTrue(run["hf_reliable"])
+            stored = self.request("observe", run_id=run_id, limit=0)
+            rows = stored["calibration"]["steps"]
+            self.assertEqual([row["logits"].get("detail") for row in rows], ["digest_only", "digest_only", None])
+            self.assertEqual(rows[2]["logits"]["mismatch_count"], 0)
+            observed = self.request("observe", **key(run_id, 1, watched, "output"))
+            self.assertEqual(observed["item"]["shape"], [1, 5, 8])
+            root = self.request("observe", **key(run_id, 1, "", "output.logits"))
+            self.assertEqual(root["status"], "not_captured")
+
+
+class CalibrationTests(unittest.TestCase):
+    @staticmethod
+    def sample(calibration, model, step, logits, *, baseline):
+        from transformers.modeling_outputs import CausalLMOutputWithPast
+
+        calibration.sample(model, step, CausalLMOutputWithPast(logits=logits), baseline=baseline)
+
+    def test_strided_logits_cover_the_last_block_with_bounded_copies(self):
+        from torch.utils._python_dispatch import TorchDispatchMode
+        from . import evidence, worker
+
+        reference = torch.arange(102, dtype=torch.bfloat16).reshape(2, 17, 3).transpose(1, 2)
+        actual = reference.contiguous()
+        reference[0, 0, 0] = -0.0
+        storages = {t.untyped_storage().data_ptr() for t in (reference, actual)}
+        limit = 16
+
+        class BoundedCopies(TorchDispatchMode):
+            def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+                result = func(*args, **(kwargs or {}))
+                if (isinstance(result, torch.Tensor) and result.numel() * result.element_size() > limit
+                        and result.untyped_storage().data_ptr() not in storages):
+                    raise AssertionError(f"{func} 物化了超过单块预算的张量 {tuple(result.shape)}")
+                return result
+
+        model = torch.nn.Module()
+        for change in (False, True):
+            calibration = worker.Calibration()
+            if change:
+                actual[-1, -1, -1] += 1
+            with self.subTest(change=change), patch.object(evidence, "MAX_TENSOR_BYTES", limit), BoundedCopies():
+                self.sample(calibration, model, 0, reference, baseline=True)
+                self.sample(calibration, model, 0, actual, baseline=False)
+                row = calibration.result()["steps"][0]
+                self.assertEqual(row["exact"], not change)
+                self.assertTrue(row["finite"] and row["dtype_match"] and row["shape_match"])
+                self.assertEqual(row["logits"]["reason"], "values" if change else "equal")
+                self.assertEqual(row["logits"]["detail"], "digest_only")
+        self.assertTrue(reference[0, 0, 0].signbit().item())
+
+    def test_digest_checks_both_sides_for_nonfinite_values_dtype_and_shape(self):
+        from . import evidence, worker
+
+        model = torch.nn.Module()
+        a = torch.arange(17, dtype=torch.float32).reshape(1, 1, 17)
+        nan, inf = a.clone(), a.clone()
+        nan[0, 0, -1], inf[0, 0, -1] = float("nan"), float("inf")
+        for left, right, shapes, dtypes, finite, reason in (
+            (a, a.double(), True, False, True, "dtype"),
+            (a, a.transpose(1, 2), False, True, True, "shape"),
+            (a, nan, True, True, False, "nonfinite"),
+            (inf, a, True, True, False, "nonfinite"),
+            (inf, inf.clone(), True, True, False, "nonfinite"),
+            (a[:, :, :1], inf, False, True, False, "shape"),
+            (a, a[:, :, :1], False, True, True, "shape"),
+        ):
+            calibration = worker.Calibration()
+            with self.subTest(reason=reason, shapes=shapes), patch.object(evidence, "MAX_TENSOR_BYTES", 16):
+                self.sample(calibration, model, 0, left, baseline=True)
+                self.sample(calibration, model, 0, right, baseline=False)
+                row = calibration.result()["steps"][0]
+                self.assertEqual((row["shape_match"], row["dtype_match"], row["finite"]), (shapes, dtypes, finite))
+                self.assertFalse(row["exact"])
+                self.assertEqual(row["logits"]["reason"], reason)
+
+    def test_cumulative_budget_preserves_pointwise_details_and_visible_state(self):
+        from . import evidence, worker
+
+        calibration = worker.Calibration()
+        model = torch.nn.Module()
+        model.register_buffer("cursor", torch.tensor(0))
+        scores = torch.arange(6, dtype=torch.float32).reshape(1, 2, 3)
+        with patch.object(evidence, "MAX_TENSOR_BYTES", 32), patch.object(evidence, "MAX_RUN_BYTES", 40):
+            for step, tensor in enumerate((scores, scores, scores[:, :1, :1])):
+                self.sample(calibration, model, step, tensor, baseline=True)
+            changed = scores.clone()
+            changed[0, 1, 2] += 1
+            self.sample(calibration, model, 0, changed, baseline=False)
+            model.cursor.fill_(1)
+            self.sample(calibration, model, 1, scores, baseline=False)
+            model.cursor.zero_()
+            self.sample(calibration, model, 2, scores[:, :1, :1], baseline=False)
+        first, second, last = calibration.result()["steps"]
+        self.assertEqual(calibration.result()["status"], "mismatch")
+        self.assertEqual(first["logits"]["mismatch_count"], 1)
+        self.assertEqual(first["logits"]["mismatches"], [{"index": [0, 1, 2], "reference": 5.0, "actual": 6.0}])
+        self.assertTrue(second["exact"])
+        self.assertEqual(second["logits"]["detail"], "digest_only")
+        self.assertIn("module[].buffers.cursor", second["state"]["changed_paths"])
+        self.assertEqual(last["logits"]["mismatch_count"], 0)
+
+    @unittest.skipUnless(hasattr(torch, "float8_e4m3fn"), "需要 float8 dtype")
+    def test_float8_shape_drift_still_reports_finiteness_under_both_budgets(self):
+        from . import evidence, worker
+
+        scores = torch.tensor([0., -0., 1., 2.], dtype=torch.float8_e4m3fn).reshape(1, 1, 4)
+        bad = torch.tensor([0., -0., 1., float("nan")], dtype=scores.dtype).reshape(1, 2, 2)
+        model = torch.nn.Module()
+        for limit in (16, 2):
+            calibration = worker.Calibration()
+            with self.subTest(limit=limit), patch.object(evidence, "MAX_TENSOR_BYTES", limit):
+                self.sample(calibration, model, 0, scores, baseline=True)
+                self.sample(calibration, model, 0, bad, baseline=False)
+                row = calibration.result()["steps"][0]
+                self.assertFalse(row["finite"] or row["exact"] or row["shape_match"])
+                self.assertTrue(row["dtype_match"])
+                self.assertEqual(row["logits"]["reason"], "shape")
 
 
 if __name__ == "__main__":

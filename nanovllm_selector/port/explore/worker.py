@@ -173,24 +173,92 @@ class Calibration:
         self.size = 0
         self.steps = []
 
+    @staticmethod
+    def _cpu_blocks(logits, byte_limit):
+        """按逻辑坐标顺序读取原始分数，只将有界的切片复制到 CPU。"""
+        import torch
+
+        # float8 校验时会无损扩展到 float32。累计预算耗尽时也分块处理。
+        capacity = min(1 << 20, byte_limit) // max(4, logits.element_size())
+        capacity = max(1, min(capacity, (logits.numel() + 1) // 2))
+
+        def blocks(tensor):
+            row = tensor.numel() // tensor.size(0)
+            if row > capacity:
+                for i in range(tensor.size(0)):
+                    yield from blocks(tensor[i])
+            else:
+                width = capacity // row
+                for i in range(0, tensor.size(0), width):
+                    yield tensor[i:i + width]
+
+        for view in blocks(logits.detach()):
+            part = view.resolve_conj().resolve_neg().to("cpu", copy=True, memory_format=torch.contiguous_format)
+            if part.is_complex():
+                part = torch.view_as_real(part)
+            if part.is_floating_point() and part.element_size() == 1:
+                part = part.float()
+            yield part
+
+    @classmethod
+    def _digest(cls, logits, byte_limit):
+        import torch
+
+        dtype, shape = str(logits.dtype), list(logits.shape)
+        digest = hashlib.sha256(json.dumps([dtype, shape], separators=(",", ":")).encode() + b"\n")
+        finite = True
+        for part in cls._cpu_blocks(logits, byte_limit):
+            if part.is_floating_point():
+                finite &= bool(torch.isfinite(part).all())
+                part.masked_fill_(part == 0, 0)  # 精确数值比较将正零和负零视为相等。
+            elif part.dtype == torch.bool:
+                part = part.ne(False)
+            digest.update(part.reshape(-1).view(torch.uint8).numpy())
+        return dict(dtype=dtype, shape=shape, finite=finite, sha256=digest.hexdigest())
+
     def sample(self, model, step, output, *, baseline):
         import torch
 
-        from .evidence import MAX_RUN_BYTES, snapshot, tensor_comparison
+        from .evidence import MAX_RUN_BYTES, MAX_TENSOR_BYTES, snapshot, tensor_comparison
 
         logits = output.logits
         if not isinstance(logits, torch.Tensor) or logits.ndim != 3 or not logits.numel():
             raise ValueError("校准需要模型各位置返回的完整 logits")
-        current = snapshot(logits)
+        nbytes = logits.numel() * logits.element_size()
+        limit = min(MAX_TENSOR_BYTES, MAX_RUN_BYTES)
         fields, unknown, tensors = visible_state(model, output)
         if baseline:
-            self.size += current.numel() * current.element_size()
-            if self.size > MAX_RUN_BYTES:
-                raise ValueError("用于校准的完整 logits 总量超限，请缩短输入")
-            self.baseline.append((current, fields, unknown))
+            if nbytes <= MAX_TENSOR_BYTES and self.size + nbytes <= MAX_RUN_BYTES:
+                expected = snapshot(logits)
+                self.size += nbytes
+            else:
+                expected = self._digest(logits, limit)
+            self.baseline.append((expected, fields, unknown))
             return
         expected, old_fields, old_unknown = self.baseline[step]
-        comparison = tensor_comparison(expected, current)
+        if isinstance(expected, torch.Tensor) and nbytes <= limit:
+            current = snapshot(logits)
+            dtype_match, shape_match = expected.dtype == current.dtype, expected.shape == current.shape
+            comparison = tensor_comparison(expected, current)
+            finite = comparison.get("finite")
+            if finite is None:
+                finite = all(bool(torch.isfinite(part).all()) for side in (expected, current)
+                             for part in self._cpu_blocks(side, limit))
+        else:
+            reference = self._digest(expected, limit) if isinstance(expected, torch.Tensor) else expected
+            actual = self._digest(logits, limit)
+            dtype_match, shape_match = reference["dtype"] == actual["dtype"], reference["shape"] == actual["shape"]
+            finite = reference["finite"] and actual["finite"]
+            if not dtype_match:
+                reason = "dtype"
+            elif not shape_match:
+                reason = "shape"
+            elif not finite:
+                reason = "nonfinite"
+            else:
+                reason = "equal" if reference["sha256"] == actual["sha256"] else "values"
+            comparison = dict(status="match" if reason == "equal" else "mismatch", reason=reason, finite=finite,
+                              method="sha256", detail="digest_only", reference=reference, actual=actual)
         changed = sorted(path for path in old_fields.keys() | fields.keys()
                          if old_fields.get(path) != fields.get(path))
         # 公开字段变化本身也是差异；不可见的状态单独列出。
@@ -198,13 +266,11 @@ class Calibration:
         state = dict(status="mismatch" if changed else "match", tensors=tensors,
                      fields=len(fields), changed_count=len(changed), changed_paths=changed[:8],
                      unknown_count=len(unknown), unknown_paths=sorted(unknown)[:8])
-        finite = comparison.get("finite")
-        if finite is None:
-            finite = bool(torch.isfinite(expected).all() and torch.isfinite(current).all())
-        self.steps.append(dict(step=step, finite=finite,
-                               dtype_match=expected.dtype == current.dtype, shape_match=expected.shape == current.shape,
+        self.steps.append(dict(step=step, finite=finite, dtype_match=dtype_match, shape_match=shape_match,
                                exact=comparison["status"] == "match", logits=comparison, state=state))
         self.baseline[step] = None
+        if isinstance(expected, torch.Tensor):
+            self.size -= expected.numel() * expected.element_size()
 
     def result(self):
         reliable = all(row["exact"] and row["state"]["status"] == "match" for row in self.steps)
@@ -320,6 +386,7 @@ def execute(model_dir, arguments, device, writer, calibration):
         backend = "rocm"
     info = dict(model_class=f"{type(model).__module__}.{type(model).__qualname__}",
                 model_type=model.config.model_type, dtype=str(model.dtype), device=str(actual_device),
+                deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
                 parameter_dtypes=sorted({str(p.dtype) for p in model.parameters()}),
                 device_backend=backend, attn_implementation=model.config._attn_implementation,
                 torch_version=str(torch.__version__), transformers_version=transformers.__version__)
@@ -418,7 +485,9 @@ def run_model(model_dir, runs, arguments, *, public_case: PublicCase | None = No
     if target == "hf" and "probe" in arguments:
         raise ValueError("仅 probe 模式接收探针源码")
     run_id = arguments["run_id"]
-    with run_directory(runs, run_id) as fd:
+    with run_directory(runs, run_id) as fd, ExitStack() as settings:
+        settings.callback(torch.set_deterministic_debug_mode, torch.get_deterministic_debug_mode())
+        torch.use_deterministic_algorithms(True)
         writer = Writer(fd)
         files = checkpoint_files(model_dir)
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
