@@ -235,5 +235,52 @@
   "matched_positions": 70,
   "float32_scores": 7168000,
   "maximum_absolute_difference": 0,
-  "old_model_regression": "../../explore_regression/max_context_reference/summary.json"
+  "old_model_regression": "../../explore_regression/max_context_reference/summary.json",
+  "measured_runtime": {
+    "torch_version": "2.12.0+rocm10.0.0",
+    "transformers_version": "4.57.3",
+    "device_name": "AMD Instinct MI100",
+    "attn_implementation": "sdpa",
+    "dtype": "torch.float32",
+    "deterministic_algorithms": true
+  },
+  "observation_checks": {
+    "public_tokenizer_and_native_chunks": "native_prefix/report.json",
+    "native_determinism_control": [
+      "calibration_control/default/result.json",
+      "calibration_control/deterministic/result.json"
+    ],
+    "old_attribute_lookup": [
+      "observation/report_recovery.json",
+      "lookup_original/result.json",
+      "lookup_clarified/result.json"
+    ],
+    "fixed_context_generation": "fixed_packet/attempt_1.report.json"
+  },
+  "test_suites": [
+    {
+      "name": "host_tests",
+      "tests": 91,
+      "skipped": 0,
+      "log": "host_tests.log"
+    },
+    {
+      "name": "evidence_tests",
+      "tests": 32,
+      "skipped": 0,
+      "log": "evidence_tests.log"
+    },
+    {
+      "name": "source_tests",
+      "tests": 10,
+      "skipped": 0,
+      "log": "source_tests.log"
+    },
+    {
+      "name": "cpu_eval_final",
+      "tests": 62,
+      "skipped": 0,
+      "log": "cpu_eval_final.log"
+    }
+  ]
 }

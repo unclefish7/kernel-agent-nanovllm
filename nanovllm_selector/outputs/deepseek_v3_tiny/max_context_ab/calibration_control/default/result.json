@@ -1,0 +1,154 @@
+{
+  "ok": true,
+  "run_id": "hf-8b735aa8c737417d8fa1f5324e1a6aca",
+  "status": "unreliable",
+  "hf_reliable": false,
+  "error": null,
+  "calibration": {
+    "status": "mismatch",
+    "steps": [
+      {
+        "step": 0,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          }
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 1,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": false,
+        "logits": {
+          "status": "mismatch",
+          "reason": "values",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "ef28a0f4cb88199998d3172ca5d2bfffedfb1e9944f16ef9a8cc56edaabad3a7"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "9210add228f79c8210e6c6cd3af4211e54066bcfb3b9dd5a74739b8d468292c9"
+          }
+        },
+        "state": {
+          "status": "mismatch",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 2,
+          "changed_paths": [
+            "output.past_key_values.layers.1.keys",
+            "output.past_key_values.layers.1.values"
+          ],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 2,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "mismatch",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 2,
+          "changed_paths": [
+            "output.past_key_values.layers.1.keys",
+            "output.past_key_values.layers.1.values"
+          ],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 3,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "mismatch",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 2,
+          "changed_paths": [
+            "output.past_key_values.layers.1.keys",
+            "output.past_key_values.layers.1.values"
+          ],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      }
+    ],
+    "state_scope": "返回的非 logits 字段、已注册 buffer 和模块直接张量属性；其他内部状态未知"
+  }
+}

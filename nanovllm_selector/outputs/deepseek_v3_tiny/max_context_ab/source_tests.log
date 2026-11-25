@@ -1,0 +1,15 @@
+test_config_meta_tree_and_parameter_shapes (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_config_meta_tree_and_parameter_shapes) ... ok
+test_custom_code_cannot_silently_use_a_different_native_class (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_custom_code_cannot_silently_use_a_different_native_class) ... ok
+test_engine_checkout_provenance_when_package_is_not_installed (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_engine_checkout_provenance_when_package_is_not_installed) ... ok
+test_engine_modules_signatures_and_inherited_method (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_engine_modules_signatures_and_inherited_method) ... ok
+test_only_authorized_packages_metadata_and_references_are_read (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_only_authorized_packages_metadata_and_references_are_read) ... ok
+test_public_exports_and_python_protocol_methods (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_public_exports_and_python_protocol_methods) ... ok
+test_pytorch_zip_checkpoint_metadata (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_pytorch_zip_checkpoint_metadata) ... ok
+test_sharded_checkpoint_keys_shapes_dtypes_and_paging (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_sharded_checkpoint_keys_shapes_dtypes_and_paging) ... ok
+test_source_is_the_installed_definition_and_helpers_are_followable (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_source_is_the_installed_definition_and_helpers_are_followable) ... ok
+test_tree_exposes_module_parameters_even_when_disk_keys_differ (nanovllm_selector.port.explore.test_source.ReadCodeTests.test_tree_exposes_module_parameters_even_when_disk_keys_differ) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.340s
+
+OK

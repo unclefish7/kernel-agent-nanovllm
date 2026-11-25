@@ -1,0 +1,245 @@
+{
+  "request": {
+    "target": "hf",
+    "public_prompt_length": 540,
+    "prompt_chunks": [
+      256,
+      284
+    ],
+    "decode_ids": [
+      23,
+      29
+    ],
+    "watch": [
+      "model.layers.0.self_attn.o_proj"
+    ]
+  },
+  "run_id": "hf-1188d578551444cc918a7d91f00c4cc2",
+  "public_case_sha256": "11e52b92157ae618122913603953b9aae33268f71f6b76cea231ddaa7a6fedb5",
+  "prompt_ids_sha256": "4bd5299561a7babc9240ebbe565eef1d1a112160d72620338966c14b213fc6b3",
+  "independent_tokenizer": {
+    "ok": true,
+    "length": 540,
+    "sha256": "4bd5299561a7babc9240ebbe565eef1d1a112160d72620338966c14b213fc6b3"
+  },
+  "calibration": {
+    "status": "match",
+    "steps": [
+      {
+        "step": 0,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          }
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 1,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1d887cc1d90ec1158c29cb09ee0a5014ca812fec7fd80d4e022619f1a02c4594"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1d887cc1d90ec1158c29cb09ee0a5014ca812fec7fd80d4e022619f1a02c4594"
+          }
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 2,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 3,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      }
+    ],
+    "state_scope": "返回的非 logits 字段、已注册 buffer 和模块直接张量属性；其他内部状态未知"
+  },
+  "windows": [
+    {
+      "step": 0,
+      "shape": [
+        1,
+        256,
+        4
+      ],
+      "dtype": "torch.float32",
+      "stride": [
+        1024,
+        4,
+        1
+      ],
+      "values": [
+        0.017276298254728317,
+        0.028570184484124184,
+        0.10250161588191986,
+        0.010447858832776546
+      ]
+    },
+    {
+      "step": 1,
+      "shape": [
+        1,
+        284,
+        4
+      ],
+      "dtype": "torch.float32",
+      "stride": [
+        1136,
+        4,
+        1
+      ],
+      "values": [
+        0.010285121388733387,
+        0.006331893149763346,
+        0.008302738890051842,
+        0.004700793884694576
+      ]
+    },
+    {
+      "step": 2,
+      "shape": [
+        1,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "stride": [
+        4,
+        4,
+        1
+      ],
+      "values": [
+        0.010193039663136005,
+        0.006131867412477732,
+        0.007596175651997328,
+        0.00464986264705658
+      ]
+    },
+    {
+      "step": 3,
+      "shape": [
+        1,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "stride": [
+        4,
+        4,
+        1
+      ],
+      "values": [
+        0.010173526592552662,
+        0.006085841916501522,
+        0.0073250662535429,
+        0.00461968220770359
+      ]
+    }
+  ]
+}

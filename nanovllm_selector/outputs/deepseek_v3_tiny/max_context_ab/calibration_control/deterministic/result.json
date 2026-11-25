@@ -1,0 +1,145 @@
+{
+  "ok": true,
+  "run_id": "hf-b24e8c10079b4ec4b02da6dd23c08c10",
+  "status": "ok",
+  "hf_reliable": true,
+  "error": null,
+  "calibration": {
+    "status": "match",
+    "steps": [
+      {
+        "step": 0,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              256,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1cf991b1b80454a88b518e7bf1527e4e03756e31e2e788c767fbc94eb48d0022"
+          }
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 1,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "method": "sha256",
+          "detail": "digest_only",
+          "reference": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1d887cc1d90ec1158c29cb09ee0a5014ca812fec7fd80d4e022619f1a02c4594"
+          },
+          "actual": {
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              284,
+              102400
+            ],
+            "finite": true,
+            "sha256": "1d887cc1d90ec1158c29cb09ee0a5014ca812fec7fd80d4e022619f1a02c4594"
+          }
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 2,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 3,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 7,
+          "fields": 19,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      }
+    ],
+    "state_scope": "返回的非 logits 字段、已注册 buffer 和模块直接张量属性；其他内部状态未知"
+  }
+}
