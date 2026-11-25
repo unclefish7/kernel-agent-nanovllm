@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -167,7 +167,8 @@ class JudgeTests(unittest.TestCase):
             return int(torch.multinomial((row == row.max()).float(), 1).item())
 
         prompts = [*sequences, sequences[-1]]
-        hits = [0, 0, 256, 512] if len(prompts) == 4 else [0, 0]
+        hits = [0] + [min(len(previous), len(current) - 1) // 256 * 256
+                      for previous, current in zip(prompts, prompts[1:])]
         past = None
         prefill, sampled = [], []
         for prompt, hit in zip(prompts, hits, strict=True):
@@ -230,6 +231,46 @@ class JudgeTests(unittest.TestCase):
         meta["logits_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.write_meta(meta)
 
+    def test_real_hf_replays_custom_public_prefixes_and_binds_the_case(self):
+        path = self.new_trial() / "case.json"
+        data = {"text": "The fox quick " * 300, "lengths": [300, 540, 777]}
+        path.write_text(json.dumps(data))
+        digest = hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        engine = self.capture("--public-case", path)
+        report = self.invoke("reference", "--public-case", path)
+        self.assertEqual((report["matched"], report["total"], report["lengths"]), (12, 12, data["lengths"]))
+        self.assertEqual(report["cached_prefix_tokens"], [0, 256, 512, 768])
+        self.assertEqual(report["public_case_sha256"], digest)
+        self.assertEqual(engine["public_case_sha256"], digest)
+        self.assertEqual(report["request_sha256"], engine["request_sha256"])
+        self.assertEqual(report["prompt_sha256"], hashlib.sha256(data["text"].encode()).hexdigest())
+        authority = {**self.host_binding(engine), "holdout": False, "public_case_sha256": digest}
+        binding = self.trial / "binding.json"
+        binding.write_text(json.dumps(authority))
+        self.invoke("reference", "--public-case", path, "--binding", binding)
+        binding.write_text(json.dumps({**authority, "public_case_sha256": "0" * 64}))
+        rejected = self.invoke("reference", "--public-case", path, "--binding", binding, success=False)
+        self.assertEqual(rejected["outcome"], "evaluation_error")
+        self.assertIn("public_case_sha256", rejected["error"])
+        path.write_text(json.dumps({**data, "text": data["text"] + " "}))
+        self.assertEqual(self.invoke("reference", "--public-case", path, success=False)["outcome"], "evaluation_error")
+
+    def test_custom_text_must_tokenize_to_the_requested_length(self):
+        path = self.new_trial() / "case.json"
+        path.write_text(json.dumps({"text": "The fox", "lengths": [3]}))
+        result = self.invoke("engine", "--candidate", self.candidate, "--public-case", path, success=False)
+        self.assertEqual((result["stage"], result["outcome"]), ("input", "evaluation_error"))
+        self.assertEqual(list(self.trial.iterdir()), [])
+
+    def test_custom_request_count_and_holdout_exclusion(self):
+        path = self.new_trial() / "case.json"
+        path.write_text(json.dumps({"text": "The quick fox " * 3, "lengths": [1, 3, 5, 7]}))
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.invoke("engine", "--candidate", self.candidate, "--public-case", path, "--holdout")
+        self.capture("--public-case", path)
+        report = self.invoke("reference", "--public-case", path)
+        self.assertEqual((report["matched"], report["total"], report["decode"]["steps"]), (13, 13, 8))
+
     def test_real_hf_replays_all_default_and_independent_holdout_rows(self):
         self.capture()
         digest = hashlib.sha256(self.candidate.read_bytes()).hexdigest()
@@ -245,6 +286,8 @@ class JudgeTests(unittest.TestCase):
         holdout = self.invoke("reference", "--holdout")
         self.assertEqual((holdout["matched"], holdout["total"], holdout["lengths"]), (10, 10, [255]))
         self.assertNotEqual(default["prompt_sha256"], holdout["prompt_sha256"])
+        self.assertNotIn("public_case_sha256", default)
+        self.assertNotIn("public_case_sha256", holdout)
 
     def cli(self, phase, *args, success=True):
         # 两阶段均在独立解释器运行真实入口；仅用 CPU 等价夹具代替引擎设备。

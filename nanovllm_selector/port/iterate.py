@@ -305,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="迭代式：生成模型文件并在引擎里验证")
     parser.add_argument("--model", required=True, help="HF 模型目录（必须有权重）")
     parser.add_argument("--explore", action="store_true", help="从宿主机运行主动探索工具和独立容器验收")
+    parser.add_argument("--public-case", type=Path, help="探索会话的公开验收 JSON，含 text 与递增的 lengths；恢复时可省略")
     parser.add_argument("--resume", action="store_true", help="从同一输出目录继续主动探索，预算为累计上限")
     parser.add_argument("--from-candidate", type=Path, help="原样冻结此 Python 文件作为首个候选，先验收再按需修订")
     parser.add_argument("--graph", type=Path, help="参考图 JSON；主动探索时可省略")
@@ -332,12 +333,28 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--resume 需要 --explore")
     if args.from_candidate is not None and not args.explore:
         parser.error("--from-candidate 需要 --explore")
+    if args.public_case is not None and not args.explore:
+        parser.error("--public-case 需要 --explore")
     if args.diagnose_length is not None and args.diagnose_length < 1:
         parser.error("--diagnose-length 必须为正")
     if not args.explore and args.graph is None:
         parser.error("图驱动模式需要 --graph，主动探索请使用 --explore")
     if args.explore and (not args.exact or args.arch or args.no_toolbox or args.diagnose_length is not None):
         parser.error("探索模式按真实 checkpoint 选择类并做严格验收；定制图和旧单进程诊断参数用于图驱动模式")
+
+    public_case = None
+    case_path = args.public_case
+    if args.resume and case_path is None:
+        frozen = args.out_dir / "public_case.json"
+        if frozen.exists():
+            case_path = frozen
+    if case_path is not None:
+        from .explore.public_case import PublicCase
+
+        try:
+            public_case = PublicCase.read(case_path)
+        except (OSError, ValueError) as exc:
+            parser.error(f"公开用例无效：{exc}")
 
     loaded = load_dotenv()
     if loaded:
@@ -356,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         from .generate import make_chat
 
         model = Path(args.model).resolve()
-        messages = initial_messages(model, args.spec, args.kernels, args.template, args.graph)
+        messages = initial_messages(model, args.spec, args.kernels, args.template, args.graph, public_case=public_case)
         client = None
 
         def call(turn_messages, tools):
@@ -364,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
             if client is None:
                 client = make_chat(**chat_options)
             return client(turn_messages, tools)
-        runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device)
+        runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device, public_case=public_case)
         result = run_session(messages=messages, chat=call, runtime=runtime, out_dir=args.out_dir,
                              max_attempts=args.max_iters, max_turns=args.max_turns, resume=args.resume,
                              from_candidate=args.from_candidate, log=print)

@@ -10,10 +10,11 @@ import json
 import os
 from pathlib import Path
 import re
-import stat
 import sys
 from tempfile import NamedTemporaryFile
 import traceback
+
+from .public_case import PublicCase, read_bounded
 
 DECODE_STEPS = 8
 BLOCK_SIZE = 256  # 正式验收使用 nano-vLLM Config 的默认页大小。
@@ -66,7 +67,7 @@ def _file_sha256(path, stamp):
 
 
 def _indexed_weights(root, index_name, suffix):
-    index = json.loads(_read_bounded(_checkpoint_path(root, index_name), 64 << 20))
+    index = json.loads(read_bounded(_checkpoint_path(root, index_name), 64 << 20))
     mapping = index.get("weight_map")
     if not isinstance(mapping, dict) or not mapping:
         raise ValueError("checkpoint 缺少有效的 weight_map")
@@ -147,19 +148,6 @@ def _check_rows(rows, names, vocab_size):
 
 def _tensor_limit(names, vocab_size):
     return min(TENSOR_LIMIT, 8 + HEADER_LIMIT + len(names) * vocab_size * 4)
-
-
-def _read_bounded(path, limit):
-    # 只打开交接目录内的普通文件。先核对同一文件描述符的实际大小，再分配缓冲区。
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as stream:
-        info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
-            raise ValueError(f"{path.name} 不是大小在 1 至 {limit} 字节内的普通文件")
-        data = stream.read(info.st_size + 1)
-        if len(data) != info.st_size:
-            raise ValueError(f"读取期间 {path.name} 大小发生变化")
-        return data
 
 
 def _replace(path, data):
@@ -252,7 +240,7 @@ def _read_trial(args, sequences, lengths, config, identity):
     from .evidence import json_data
 
     vocab_size = config.vocab_size
-    metadata = _read_bounded(args.trial / "engine.json", META_LIMIT)
+    metadata = read_bounded(args.trial / "engine.json", META_LIMIT)
     engine_json_sha = hashlib.sha256(metadata).hexdigest()
     meta = json_data(metadata)
     _require_fields(meta, {"version": 2, **identity, "holdout": args.holdout})
@@ -261,10 +249,12 @@ def _read_trial(args, sequences, lengths, config, identity):
         raise _BindingError("交接架构与 checkpoint.architectures 不符")
     authority = None
     if args.binding is not None:
-        authority = json_data(_read_bounded(args.binding, META_LIMIT))
+        authority = json_data(read_bounded(args.binding, META_LIMIT))
         trusted = {"version": 1, "candidate_sha256": identity["candidate_sha256"],
                    "checkpoint_sha256": identity["checkpoint_sha256"], "holdout": args.holdout,
                    "engine_json_sha256": engine_json_sha}
+        if "public_case_sha256" in identity:
+            trusted["public_case_sha256"] = identity["public_case_sha256"]
         _require_fields(authority, trusted)
         if set(authority) != {*trusted, "logits_sha256"}:
             raise _BindingError("宿主 binding.json 的字段集合不符")
@@ -294,7 +284,7 @@ def _read_trial(args, sequences, lengths, config, identity):
         sampled.extend(ids)
     ev.check_prefix_hits(prompts, hits, policy)
     names = _row_names(lengths)
-    data = _read_bounded(args.trial / "engine.safetensors", _tensor_limit(names, vocab_size))
+    data = read_bounded(args.trial / "engine.safetensors", _tensor_limit(names, vocab_size))
     size = int.from_bytes(data[:8], "little")
     if not 0 < size <= min(HEADER_LIMIT, len(data) - 8):
         raise ValueError("safetensors 头部长度不合法")
@@ -357,7 +347,7 @@ def _candidate_input(args):
         digest = digest.lower()
     source = None
     if args.candidate is not None:
-        source = _read_bounded(args.candidate, 2 << 20)
+        source = read_bounded(args.candidate, 2 << 20)
         actual = hashlib.sha256(source).hexdigest()
         if digest is not None and digest != actual:
             raise _BindingError("宿主 candidate_sha256 与候选文件不符")
@@ -394,18 +384,26 @@ def main(argv=None):
     parser.add_argument("--candidate", type=Path, help="引擎装载的候选；参照仅计算此文件的摘要")
     parser.add_argument("--candidate-sha256", help="宿主从冻结候选计算的 SHA256")
     parser.add_argument("--binding", type=Path, help="参照阶段由宿主只读提供的交接摘要文件")
-    parser.add_argument("--holdout", action="store_true", help="改用独立文本和 255 词元提示")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--holdout", action="store_true", help="使用独立验收输入")
+    inputs.add_argument("--public-case", type=Path, help="本次公开验收的冻结 JSON 用例")
     args = parser.parse_args(argv)
     lengths = [255] if args.holdout else list(ev.DEFAULT_LENGTHS)
     text = HOLDOUT_TEXT if args.holdout else ev.FILLER_TEXT
     report = {"ok": False, "stage": "input", "outcome": "evaluation_error"}
-    if args.phase == "reference":
-        report.update(criterion="exact", tensor_parallel_size=1, lengths=lengths, holdout=args.holdout,
-                      matched=0, total=len(lengths) + 1 + DECODE_STEPS,
-                      prompt_sha256=hashlib.sha256(text.encode()).hexdigest())
     previous = torch.get_deterministic_debug_mode()
     with redirect_stdout(sys.stderr):
         try:
+            case_identity = {}
+            if args.public_case is not None:
+                case = PublicCase.read(args.public_case)
+                text, lengths = case.text, list(case.lengths)
+                case_identity["public_case_sha256"] = case.sha256
+                report.update(case_identity)
+            if args.phase == "reference":
+                report.update(criterion="exact", tensor_parallel_size=1, lengths=lengths, holdout=args.holdout,
+                              matched=0, total=len(lengths) + 1 + DECODE_STEPS,
+                              prompt_sha256=hashlib.sha256(text.encode()).hexdigest())
             os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
             os.environ.pop("NANOVLLM_MODEL_FILE", None)
             os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -419,10 +417,10 @@ def main(argv=None):
             checkpoint_digest = _checkpoint_digest(files)
             config, sequences = _inputs(args.model, text, lengths)
             # 请求包含正式模式、完整词元、每个请求实际生成的数量和固定推理设置。
-            request = {"holdout": args.holdout, "text": text, "prefill_ids": sequences,
+            request = {**case_identity, "holdout": args.holdout, "text": text, "prefill_ids": sequences,
                        "generation_prompt_ids": sequences[-1], "decode_steps": DECODE_STEPS, "lengths": lengths,
                        "prefill_max_tokens": 1, "seed": 0, "tensor_parallel_size": 1, "block_size": BLOCK_SIZE}
-            identity = {"candidate_sha256": digest, "checkpoint_sha256": checkpoint_digest,
+            identity = {**case_identity, "candidate_sha256": digest, "checkpoint_sha256": checkpoint_digest,
                         "request_sha256": _json_digest(request)}
             report.update(identity)
             if args.phase == "engine":

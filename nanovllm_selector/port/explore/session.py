@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from ..generate import PortError, ThinkingReply, strip_code_fence, validate_model_code
+from .public_case import PublicCase
 
 
 def _params(properties, required=()):
@@ -67,7 +68,7 @@ TOOL_NAMES = {item["function"]["name"] for item in TOOLS}
 
 
 def initial_messages(model: Path, spec: Path, kernels: Path, template: Path,
-                     graph: Path | None = None) -> list[dict]:
+                     graph: Path | None = None, *, public_case: PublicCase | None = None) -> list[dict]:
     from ..prompt import _check_agent_graph, _render_graph, load_graph
 
     config_bytes = (model / "config.json").read_bytes()
@@ -114,6 +115,11 @@ hidden_states 为 [T, hidden]。将原生模型的维度适配到这个入口，
             else:
                 provenance = "抽图时已加载权重，图未记录可用于核对本次 checkpoint 的权重摘要。"
             parts.append("参考图摘要\n" + provenance + "\n" + _render_graph(data)[:24000])
+    if public_case is not None:
+        parts.append("公开验收会用本地分词器对 text 分词，按 lengths 依次请求其前缀，再用最长前缀开始生成。"
+                     "请依据原生源码和实际调用决定分支，用多组不同的新旧词元长度检验。可用 run_model 的 "
+                     "prompt_chunks 实测带历史的原生前向。公开输入中的数值不能作为候选的硬编码条件。\n"
+                     f"公开用例 SHA-256 {public_case.sha256}\n" + public_case.to_bytes().decode("utf-8"))
     return [{"role": "system", "content": "你负责把新模型主动移植到 nano-vLLM。工具结果是证据，最终由独立进程验收。"},
             {"role": "user", "content": "\n\n".join(parts)}]
 
@@ -341,6 +347,7 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     import tokenize
 
     original = candidate.read_bytes()
+    public_case = getattr(runtime, "public_case", None)
     digest = hashlib.sha256(original).hexdigest()
     code = original.decode(tokenize.detect_encoding(io.BytesIO(original).readline)[0])
     if assistant is not None and (assistant.get("tool_calls") or _candidate_text(assistant).encode() != original):
@@ -349,6 +356,7 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
 
     def report_for(holdout):
         path = candidate.with_suffix(".holdout.json" if holdout else ".report.json")
+        case_identity = {"public_case_sha256": public_case.sha256} if public_case is not None and not holdout else {}
         saved = path.exists()
         if saved:
             report = json.loads(path.read_bytes())
@@ -357,14 +365,23 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
         else:
             errors = [] if holdout else _candidate_errors(code)
             log(f"  验收候选 {candidate.name}" + ("（独立输入）" if holdout else ""))
-            report = ({"ok": False, "stage": "class", "error": "\n".join(errors)} if errors
+            report = ({**case_identity, "ok": False, "stage": "class", "error": "\n".join(errors)} if errors
                       else runtime.evaluate(candidate, holdout=holdout))
         if hashlib.sha256(candidate.read_bytes()).hexdigest() != digest:
             report = _invalid_report(f"验收期间 {candidate.name} 的摘要发生变化")
         elif report.get("candidate_sha256", digest) != digest:
             report = _invalid_report(f"{path.name} 的候选摘要与 {candidate.name} 不符")
+        elif report.get("public_case_sha256") != case_identity.get("public_case_sha256"):
+            report = _invalid_report(f"{path.name} 与会话冻结的公开用例不符")
+        elif "holdout" in report and report["holdout"] is not holdout:
+            report = _invalid_report(f"{path.name} 的验收类型与本轮不符")
+        elif public_case is not None and not holdout and (report.get("ok") is True or report.get("stage") == "compare"):
+            try:
+                public_case.check_reference(report)
+            except ValueError as exc:
+                report = _invalid_report(f"{path.name}：{exc}")
         if not saved:
-            _write(path, report)
+            _write(path, {**report, **case_identity})
         return report
 
     report = report_for(False)
@@ -389,7 +406,7 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     if candidate.with_suffix(".holdout.json").exists():
         raise ValueError("公开验收未通过的候选已有独立验收记录")
     feedback = "候选验收失败。可继续调用工具，定位后回复完整修订文件。\n" + json.dumps(report, ensure_ascii=False)[:18000]
-    length = _diagnostic_length(report)
+    length = _diagnostic_length(report) if public_case is None else None
     if length is not None:
         diagnosis = _diagnose(candidate, digest, length, runtime, diagnose_missing)
         if diagnosis is not None:
@@ -413,6 +430,8 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
     if min(max_attempts, max_turns) < 1:
         raise ValueError("调用轮数和候选次数必须为正数")
     prompt = out_dir / "prompt.json"
+    case_file = out_dir / "public_case.json"
+    public_case = getattr(runtime, "public_case", None)
     seed = out_dir / "seed.py"
     supplied = Path(from_candidate).read_bytes() if from_candidate is not None else None
     if not resume:
@@ -420,6 +439,8 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
             raise ValueError("种子占用首个候选，--max-iters 至少为 2，以便失败后修订")
         if (out_dir / ".chat-replay").exists():
             raise FileExistsError("新会话的输出目录已有私有重放记录")
+        if os.path.lexists(case_file):
+            raise FileExistsError("新会话的输出目录已有冻结公开用例")
         out_dir.mkdir(parents=True, exist_ok=True)
         if supplied is not None:
             if any((out_dir / name).exists() for name in ("prompt.json", "tools.jsonl", "trace.json", "seed.py")
@@ -434,6 +455,14 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if json.load(lock) != messages:
             raise ValueError("本次初始提示与已有 prompt.json 不同")
+        if os.path.lexists(case_file):
+            if PublicCase.read(case_file) != public_case:
+                raise ValueError("本次公开用例与会话冻结的输入不同")
+        elif public_case is not None:
+            if resume and (out_dir / "tools.jsonl").exists():
+                raise ValueError("已有会话缺少冻结的公开用例")
+            _publish(case_file, public_case.to_bytes())
+            case_file.chmod(0o400)
         if seed.exists():
             frozen = seed.read_bytes()
             if supplied is not None and supplied != frozen:

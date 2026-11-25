@@ -20,6 +20,7 @@ import time
 import uuid
 from pathlib import Path, PurePosixPath
 
+from .public_case import PublicCase
 
 ROOT = Path(__file__).resolve().parents[3]
 PYTHON = "/opt/pytorch-venv/bin/python"
@@ -296,7 +297,7 @@ def _check_identity(phase, report, expected, *, partial=False):
             raise ValueError(f"{phase} 返回的 {key} 与本次评测不符")
 
 
-def _attest_trial(trial, snapshot, model, digest, holdout, capture):
+def _attest_trial(trial, snapshot, model, digest, holdout, capture, case_identity):
     """引擎退出后，宿主核对冻结候选、本地模型和两份引擎输出，在本次交接目录写入摘要。"""
     if hashlib.sha256(_candidate_bytes(snapshot)).hexdigest() != digest:
         raise ValueError("候选快照的 candidate_sha256 在引擎运行期间发生变化")
@@ -307,7 +308,7 @@ def _attest_trial(trial, snapshot, model, digest, holdout, capture):
     logits = _transfer_digest(trial / "engine.safetensors")
     from .judge import checkpoint_sha256
 
-    binding = {"candidate_sha256": digest, "checkpoint_sha256": checkpoint_sha256(model),
+    binding = {**case_identity, "candidate_sha256": digest, "checkpoint_sha256": checkpoint_sha256(model),
                "holdout": holdout, "engine_json_sha256": metadata, "logits_sha256": logits}
     _check_identity("engine", capture, binding)
     request = capture.get("request_sha256")
@@ -324,7 +325,7 @@ class DockerRuntime:
     """每次调用新建容器。device 为 rocm-smi 物理卡号，默认 0；cpu 仅供 CPU 工具使用。"""
 
     def __init__(self, model_dir: Path, out_dir: Path, *, image: str,
-                 device: str | None = None, timeout: float = 600):
+                 device: str | None = None, timeout: float = 600, public_case: PublicCase | None = None):
         self.model_dir = Path(model_dir).resolve(strict=True)
         if not (self.model_dir / "config.json").is_file() or not self.model_dir.is_dir():
             raise ValueError("模型目录必须含有 config.json")
@@ -339,6 +340,7 @@ class DockerRuntime:
         if out_dir.is_relative_to(self.model_dir) or ROOT.is_relative_to(self.model_dir):
             raise ValueError("模型挂载不能包含宿主输出或仓库根目录")
         self.out_dir = _safe_dir(out_dir)
+        self.public_case = public_case
         self.image = image
         self.timeout = timeout
         self.last_error = None
@@ -522,6 +524,8 @@ class DockerRuntime:
     def evaluate(self, candidate: Path, *, holdout: bool = False) -> dict:
         self.last_error = None
         digest = None
+        case = None if holdout else self.public_case
+        case_identity = {"public_case_sha256": case.sha256} if case is not None else {}
         try:
             model = self.model_dir
             source = _candidate_bytes(candidate)
@@ -532,25 +536,35 @@ class DockerRuntime:
                 trial = job / "trial"
                 judge = [PYTHON, "-B", "-m", PACKAGE + ".judge"]
                 options = ["--model", "/model", "--trial", "/trial", "--candidate-sha256", digest]
+                case_mounts = []
                 if holdout:
                     options.append("--holdout")
+                elif case is not None:
+                    path = job / "public_case.json"
+                    path.write_bytes(case.to_bytes())
+                    path.chmod(0o444)
+                    options.extend(["--public-case", "/public_case.json"])
+                    case_mounts.append((path, "/public_case.json"))
                 result = self._invoke(job, [*judge, "engine", *options, "--candidate", "/candidate.py"],
-                                      mounts=[(snapshot, "/candidate.py")], scratch="/trial", collect=trial)
+                                      mounts=[(snapshot, "/candidate.py"), *case_mounts], scratch="/trial", collect=trial)
                 if result.get("ok") is True and result.get("stage") == "engine":
-                    expected = _attest_trial(trial, snapshot, model, digest, holdout, result)
+                    expected = _attest_trial(trial, snapshot, model, digest, holdout, result, case_identity)
                     result = self._invoke(job, [*judge, "reference", *options, "--binding", "/trial/binding.json"],
-                                          mounts=[(trial, "/trial")])
+                                          mounts=[(trial, "/trial"), *case_mounts])
                     # 参照在早期失败时仅返回已验证的身份；接受数值判断前要求全部字段一致。
                     early_error = result.get("ok") is False and result.get("stage") != "compare"
                     try:
+                        if case is not None:
+                            case.check_reference(result)
                         _check_identity("reference", result, expected, partial=early_error)
                     except ValueError as exc:
                         failure = self._failure(exc)
                         failure["expected_candidate_sha256"] = digest
                         if "candidate_sha256" in result:
                             failure["candidate_sha256"] = result["candidate_sha256"]
-                        return failure
+                        return {**case_identity, **failure}
                 else:
+                    _check_identity("engine", result, case_identity)
                     input_error = result.get("ok") is False and result.get("stage") == "input"
                     error = str(result.get("error", "引擎未完成"))
                     driver_error = (result.get("ok") is False and result.get("stage") == "engine"
@@ -565,4 +579,4 @@ class DockerRuntime:
             result = self._failure(exc)
             if digest is not None:
                 result["candidate_sha256"] = digest
-        return result
+        return {**case_identity, **result}
