@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from ..generate import PortError, strip_code_fence, validate_model_code
+from ..generate import PortError, ThinkingReply, strip_code_fence, validate_model_code
 
 
 def _params(properties, required=()):
@@ -130,6 +130,34 @@ def _write(path, data, *, replace=False):
     _publish(path, json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", replace=replace)
 
 
+def _save_thinking_reply(out_dir, turn, reply):
+    directory = out_dir / ".chat-replay"
+    if directory.is_symlink():
+        raise PortError("私有重放目录不能是符号链接")
+    directory.mkdir(mode=0o700, exist_ok=True)
+    ignore = directory / ".gitignore"
+    if not ignore.exists():
+        _publish(ignore, "*\n")
+    _write(directory / f"turn_{turn}.json", {"message": reply, "service": reply.service,
+                                            "reasoning_content": reply.reasoning_content})
+
+
+def _load_thinking_reply(out_dir, turn):
+    path = out_dir / ".chat-replay" / f"turn_{turn}.json"
+    if path.parent.is_symlink() or path.is_symlink():
+        raise PortError("私有重放记录不能是符号链接")
+    if path.exists():
+        try:
+            record = json.loads(path.read_bytes())
+            return ThinkingReply(record["message"], record["service"], record["reasoning_content"])
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise PortError(f"第 {turn} 轮的私有重放记录无效") from exc
+
+
+def _candidate_text(response):
+    return strip_code_fence(response.get("content") or "") + "\n"
+
+
 def _candidate_errors(code):
     errors = validate_model_code(code, require_template=False)
     if errors:
@@ -163,12 +191,21 @@ def _tool_reply(event):
     return {"role": "tool", "tool_call_id": event["id"], "content": content}
 
 
-def _replay_tools(messages, events):
+def _replay_tools(messages, events, assistant=None):
     calls = []
     for event in events:
         raw = event.get("raw_arguments", json.dumps(event["arguments"], ensure_ascii=False))
         calls.append({"id": event["id"], "type": "function", "function": {"name": event["tool"], "arguments": raw}})
-    messages.append({"role": "assistant", "content": events[0].get("assistant_content"), "tool_calls": calls})
+    if assistant is None:
+        assistant = {"role": "assistant", "content": events[0].get("assistant_content"), "tool_calls": calls}
+    else:
+        # 工具逐个落盘，中断后只有这个前缀具有真实回执。仍保留服务给这一轮的原始连续性数据。
+        prefix = (assistant.get("tool_calls") or [])[:len(calls)]
+        recorded = [{key: call.get(key) for key in ("id", "type", "function")} for call in prefix]
+        if recorded != calls or (assistant.get("content") or None) != (events[0].get("assistant_content") or None):
+            raise PortError("私有回复与已记录的工具调用不符")
+        assistant["tool_calls"] = prefix
+    messages.append(assistant)
     messages.extend(_tool_reply(event) for event in events)
 
 
@@ -284,14 +321,16 @@ def _diagnose(candidate, digest, length, runtime, run_missing):
     return {key: data[key] for key in ("length", "first_difference", "logits", "error") if key in data}
 
 
-def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True):
+def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True, assistant=None):
     import io
     import tokenize
 
     original = candidate.read_bytes()
     digest = hashlib.sha256(original).hexdigest()
     code = original.decode(tokenize.detect_encoding(io.BytesIO(original).readline)[0])
-    messages.append({"role": "assistant", "content": code})
+    if assistant is not None and (assistant.get("tool_calls") or _candidate_text(assistant).encode() != original):
+        raise PortError(f"第 {turn} 轮的助手回复与冻结候选 {candidate.name} 不符")
+    messages.append(assistant if assistant is not None else {"role": "assistant", "content": code})
 
     def report_for(holdout):
         path = candidate.with_suffix(".holdout.json" if holdout else ".report.json")
@@ -361,6 +400,8 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
     if not resume:
         if supplied is not None and max_attempts < 2:
             raise ValueError("种子占用首个候选，--max-iters 至少为 2，以便失败后修订")
+        if (out_dir / ".chat-replay").exists():
+            raise FileExistsError("新会话的输出目录已有私有重放记录")
         out_dir.mkdir(parents=True, exist_ok=True)
         if supplied is not None:
             if any((out_dir / name).exists() for name in ("prompt.json", "tools.jsonl", "trace.json", "seed.py")
@@ -392,8 +433,11 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
                 timeline = _timeline(out_dir, ledger, previous, seeded=seed.exists()) if resume or seed.exists() else {}
             except ValueError as exc:
                 return {**previous, **_invalid_report(str(exc))}
-            return _continue(list(messages), chat, runtime, out_dir, max_attempts, max_turns, log,
-                             ledger, timeline, previous)
+            try:
+                return _continue(list(messages), chat, runtime, out_dir, max_attempts, max_turns, log,
+                                 ledger, timeline, previous)
+            except PortError as exc:
+                return {**previous, **_invalid_report(str(exc))}
 
 
 def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, ledger, timeline, previous):
@@ -407,14 +451,15 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
     terminal = False
     last_candidate = max((turn for turn, item in timeline.items() if isinstance(item, Path)), default=None)
     for turn, item in sorted(timeline.items()):
+        assistant = _load_thinking_reply(out_dir, turn)
         if isinstance(item, list):
-            _replay_tools(messages, item)
+            _replay_tools(messages, item, assistant)
             summary["tool_calls"] += len(item)
-        else:
-            terminal = _judge_candidate(item, turn, runtime, summary, messages, log,
-                                        diagnose_missing=turn == last_candidate)
-            if terminal:
-                break
+            continue
+        terminal = _judge_candidate(item, turn, runtime, summary, messages, log,
+                                    diagnose_missing=turn == last_candidate, assistant=assistant)
+        if terminal:
+            break
     if not terminal and len(summary["history"]) < max_attempts:
         pending = previous.get("pending", {}).get("path")
         pending_done = any(item["path"] == pending for item in summary["history"])
@@ -441,6 +486,9 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
                 summary.update(stage="api", error=str(exc))
                 break
             calls = response.get("tool_calls") or []
+            assistant = response if isinstance(response, ThinkingReply) else None
+            if assistant is not None and not (code_only and calls):
+                _save_thinking_reply(out_dir, turn, assistant)
             if calls:
                 if code_only:
                     summary.update(stage="synthesis", error="本轮要求完整候选，模型仍请求了工具")
@@ -473,13 +521,13 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
                     messages.append(_tool_reply(event))
                 continue
 
-            code = strip_code_fence(response.get("content") or "") + "\n"
+            code = _candidate_text(response)
             attempt = len(summary["history"]) + 1
             candidate = out_dir / f"attempt_{attempt}.py"
             _write(trace, {**summary, "pending": {"path": candidate.name, "turn": turn,
                    "sha256": hashlib.sha256(code.encode()).hexdigest()}}, replace=True)
             _publish(candidate, code)
-            terminal = _judge_candidate(candidate, turn, runtime, summary, messages, log)
+            terminal = _judge_candidate(candidate, turn, runtime, summary, messages, log, assistant=assistant)
             summary.pop("synthesis_due", None)
             if terminal or attempt >= max_attempts:
                 break

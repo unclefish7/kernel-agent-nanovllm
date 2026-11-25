@@ -229,6 +229,36 @@ def generate_model(
 DEFAULT_API_BASE = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-flash"
 DEFAULT_KEY_ENV = "DEEPSEEK_API_KEY"
+REASONING_EFFORTS = ("low", "high", "max")
+
+
+class ThinkingReply(dict):
+    """字典只含公开消息。服务返回的连续性数据只在发回原端点时加入请求。"""
+
+    def __init__(self, message: dict, service: str, reasoning_content: str):
+        super().__init__(message)
+        self.service = service
+        self.reasoning_content = reasoning_content
+
+
+def _thinking_history(messages: list[dict], service: str) -> list[dict]:
+    history = []
+    index = 0
+    while index < len(messages):
+        start = index
+        msg = messages[index]
+        index += 1
+        if isinstance(msg, ThinkingReply) and msg.service == service:
+            history.append({**msg, "reasoning_content": msg.reasoning_content})
+        elif msg.get("tool_calls") and "reasoning_content" not in msg:
+            # 旧会话或不同端点只提供公开证据。把完整的一组调用与回执交给新服务。
+            while index < len(messages) and messages[index].get("role") == "tool":
+                index += 1
+            evidence = json.dumps(messages[start:index], ensure_ascii=False)
+            history.append({"role": "user", "content": "已记录的工具调用与结果\n" + evidence})
+        else:
+            history.append(msg)
+    return history
 
 
 def make_chat(
@@ -237,8 +267,14 @@ def make_chat(
     api_base: str | None = None,
     model: str | None = None,
     timeout: float = 180.0,
+    reasoning_effort: str | None = None,
+    on_metadata: Callable[[dict], None] | None = None,
 ) -> Callable:
-    """组装文本或原生工具调用。返回可直接放回下一轮对话的公开消息。"""
+    """返回可放回对话的助手消息。on_metadata 单独接收每次响应的模型、计量和结束原因。"""
+    if reasoning_effort == "off":
+        reasoning_effort = None
+    elif reasoning_effort is not None and reasoning_effort not in REASONING_EFFORTS:
+        raise ValueError(f"无效的 reasoning_effort：{reasoning_effort}")
     api_key = os.environ.get(api_key_env, "").strip()
     if not api_key:
         raise LLMNotConfigured(
@@ -250,11 +286,16 @@ def make_chat(
     url = base + "/chat/completions"
 
     def call(messages: list[dict], tools: list[dict] | None = None) -> dict:
-        body = {"model": model_id, "messages": messages, "temperature": 0.0, "stream": False}
+        history = _thinking_history(messages, url) if reasoning_effort else messages
+        body = {"model": model_id, "messages": history, "temperature": 0.0, "stream": False}
         if tools is not None:
             body.update(thinking={"type": "disabled"}, max_tokens=16384)
             if tools:
                 body["tools"] = tools
+        if reasoning_effort is not None:
+            body.update(thinking={"type": "enabled"}, reasoning_effort=reasoning_effort)
+            if reasoning_effort == "max":
+                body["max_tokens"] = 65536
         payload = json.dumps(body).encode("utf-8")
         request = urllib.request.Request(
             url,
@@ -269,24 +310,37 @@ def make_chat(
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 body = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            if reasoning_effort:
+                # 服务错误正文可能回显包含私有历史的请求。
+                exc.close()
+                raise PortError(f"{url} 返回 HTTP {exc.code}") from None
             detail = exc.read().decode("utf-8", "replace")[:500]
             raise PortError(f"{url} 返回 HTTP {exc.code}：{detail}") from exc
         except urllib.error.URLError as exc:
             raise PortError(f"请求 {url} 失败：{exc.reason}") from exc
         choices = body.get("choices") or []
         if not choices:
+            if reasoning_effort:
+                raise PortError("响应里没有 choices")
             raise PortError(f"响应里没有 choices：{json.dumps(body, ensure_ascii=False)[:500]}")
         choice = choices[0]
         finish = choice.get("finish_reason")
+        if on_metadata is not None:
+            details = (body.get("usage") or {}).get("completion_tokens_details") or {}
+            on_metadata({"model": body.get("model"), "reasoning_tokens": details.get("reasoning_tokens"),
+                         "finish_reason": finish})
         if finish not in ((None, "stop", "tool_calls") if tools else (None, "stop")):
             raise PortError(f"生成被截断（finish_reason={finish}）；本次输出不可用")
         message = choice.get("message") or {}
         content = message.get("content")
+        reply = {"role": "assistant", "content": content}
         if tools and message.get("tool_calls"):
-            return {"role": "assistant", "content": content, "tool_calls": message["tool_calls"]}
-        if not isinstance(content, str) or finish == "tool_calls":
+            reply["tool_calls"] = message["tool_calls"]
+        elif not isinstance(content, str) or finish == "tool_calls":
             raise PortError("响应缺少完整的工具调用或 message.content 文本")
-        return {"role": "assistant", "content": content}
+        if reasoning_effort and isinstance(message.get("reasoning_content"), str):
+            return ThinkingReply(reply, url, message["reasoning_content"])
+        return reply
 
     return call
 
@@ -294,9 +348,11 @@ def make_chat(
 def make_llm(
     *, api_key_env: str = DEFAULT_KEY_ENV, api_base: str | None = None,
     model: str | None = None, timeout: float = 180.0,
+    reasoning_effort: str | None = None, on_metadata: Callable[[dict], None] | None = None,
 ) -> LLMFn:
     """单次代码生成沿用只返回字符串的接口。"""
-    chat = make_chat(api_key_env=api_key_env, api_base=api_base, model=model, timeout=timeout)
+    chat = make_chat(api_key_env=api_key_env, api_base=api_base, model=model, timeout=timeout,
+                     reasoning_effort=reasoning_effort, on_metadata=on_metadata)
     return lambda messages: chat(messages)["content"]
 
 

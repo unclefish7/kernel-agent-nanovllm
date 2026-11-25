@@ -7,8 +7,9 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from nanovllm_selector.port.generate import make_chat
+from nanovllm_selector.port.generate import PortError, make_chat
 from nanovllm_selector.port.explore.session import initial_messages, run_session
 
 
@@ -33,6 +34,235 @@ class Runtime:
     def evaluate(self, candidate, *, holdout=False):
         self.judged.append((candidate.read_bytes(), holdout))
         return next(self.reports)
+
+
+def completion(message, *, tokens=0, finish=None):
+    if finish is None:
+        finish = "tool_calls" if message.get("tool_calls") else "stop"
+    return io.BytesIO(json.dumps({
+        "model": "returned-alias",
+        "usage": {"completion_tokens_details": {"reasoning_tokens": tokens}},
+        "choices": [{"message": message, "finish_reason": finish}],
+    }).encode())
+
+
+class ThinkingChatTests(unittest.TestCase):
+    def test_cli_explore_defaults_to_max_off_restores_old_payload_and_graph_keeps_its_default(self):
+        from nanovllm_selector.port import iterate
+
+        cases = [(True, None, "max"), (True, "off", None), (False, None, None),
+                 (False, "off", None), (False, "max", "max")]
+        for explore, effort, expected in cases:
+            reply = completion({"role": "assistant", "content": CODE})
+            with (
+                self.subTest(explore=explore, effort=effort),
+                TemporaryDirectory() as directory,
+                patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}),
+                patch.object(iterate, "load_dotenv", return_value=[]),
+                patch("nanovllm_selector.port.explore.session.initial_messages", return_value=[]),
+                patch("nanovllm_selector.port.explore.runtime.DockerRuntime", return_value=Runtime([{"ok": True}] * 2)),
+                patch.object(iterate, "load_graph", return_value={}),
+                patch.object(iterate, "build_messages", return_value=[]),
+                patch.object(iterate, "subprocess_evaluate", return_value=lambda _: {"ok": True}),
+                patch("urllib.request.urlopen", return_value=reply) as wire,
+                redirect_stdout(io.StringIO()) as log,
+            ):
+                argv = ["--model", directory, "--out-dir", directory, "--api-key-env", "TEST_API_CREDENTIAL"]
+                argv += ["--explore"] if explore else ["--graph", "fixture"]
+                if effort is not None:
+                    argv.extend(["--reasoning-effort", effort])
+                self.assertEqual(iterate.main(argv), 0)
+                body = json.loads(wire.call_args.args[0].data)
+                self.assertEqual(body.get("reasoning_effort"), expected)
+                self.assertEqual('"reasoning_tokens"' in log.getvalue(), expected == "max")
+                if expected:
+                    self.assertEqual((body["thinking"], body["max_tokens"]), ({"type": "enabled"}, 65536))
+                elif explore:
+                    self.assertEqual((body["thinking"], body["max_tokens"]), ({"type": "disabled"}, 16384))
+                else:
+                    self.assertNotIn("thinking", body)
+                    self.assertNotIn("max_tokens", body)
+
+    def test_interrupted_tool_batch_replays_only_ids_with_recorded_results(self):
+        calls = [call_message("read_code", {"ref": ident}, ident) for ident in ("a", "b")]
+        tool = {"role": "assistant", "content": None, "tool_calls": calls, "reasoning_content": ""}
+        for completed in (0, 1):
+            with self.subTest(completed=completed), TemporaryDirectory() as directory, patch.dict(
+                os.environ, {"TEST_API_CREDENTIAL": "fixture"}
+            ):
+                client = dict(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max")
+                args = dict(messages=[], out_dir=Path(directory), max_attempts=1, max_turns=2)
+                runtime = Runtime([])
+                with patch.object(runtime, "call", side_effect=[{"ok": True}] * completed + [KeyboardInterrupt()]), patch(
+                    "urllib.request.urlopen", return_value=completion(tool)
+                ), self.assertRaises(KeyboardInterrupt):
+                    run_session(chat=make_chat(**client), runtime=runtime, **args)
+                runtime = Runtime([{"ok": True}, {"ok": True}])
+                with patch("urllib.request.urlopen", return_value=completion({"role": "assistant", "content": CODE})) as wire:
+                    result = run_session(chat=make_chat(**client), runtime=runtime, resume=True, **args)
+                messages = json.loads(wire.call_args.args[0].data)["messages"]
+                expected = [{**tool, "tool_calls": calls[:completed]}] if completed else []
+                self.assertEqual([m for m in messages if m["role"] == "assistant"], expected)
+                self.assertEqual([m["tool_call_id"] for m in messages if m["role"] == "tool"], ["a"][:completed])
+                self.assertEqual(runtime.calls, [])
+                self.assertEqual(result["tool_calls"], completed)
+
+    def test_resume_rejects_private_reply_mismatched_to_ledger_or_frozen_code(self):
+        tool = {"role": "assistant", "content": None, "tool_calls": [call_message("read_code", {})],
+                "reasoning_content": "fixture"}
+        code = {"role": "assistant", "content": CODE, "reasoning_content": "fixture"}
+        for turn in (1, 2):
+            with self.subTest(turn=turn), TemporaryDirectory() as directory, patch.dict(
+                os.environ, {"TEST_API_CREDENTIAL": "fixture"}
+            ):
+                out = Path(directory)
+                args = dict(messages=[], out_dir=out, max_attempts=2, max_turns=8)
+                with patch("urllib.request.urlopen", side_effect=[completion(tool), completion(code), OSError("中断")]):
+                    run_session(chat=make_chat(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max"),
+                                runtime=Runtime([{"ok": False, "stage": "class"}]), **args)
+                path = out / ".chat-replay" / f"turn_{turn}.json"
+                saved = json.loads(path.read_bytes())
+                if turn == 1:
+                    saved["message"]["tool_calls"][0]["function"]["arguments"] = '{"ref":"other"}'
+                else:
+                    saved["message"]["content"] = CODE + "# other"
+                path.write_text(json.dumps(saved))
+                original_trace = (out / "trace.json").read_bytes()
+                result = run_session(chat=lambda *_: self.fail("记录不匹配应停止重放"),
+                                     runtime=Runtime([]), resume=True, **args)
+                self.assertEqual(result["outcome"], "evaluation_error")
+                self.assertEqual((out / "attempt_1.py").read_text(), CODE)
+                self.assertEqual((out / "trace.json").read_bytes(), original_trace)
+
+    def test_private_history_is_sent_only_to_its_original_endpoint(self):
+        tool = {"role": "assistant", "content": None, "tool_calls": [call_message("read_code", {})],
+                "reasoning_content": "fixture-private"}
+        with patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}), patch(
+            "urllib.request.urlopen", side_effect=[completion(tool), completion({"role": "assistant", "content": CODE})]
+        ) as wire:
+            options = dict(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max")
+            reply = make_chat(**options)([], [{"type": "function"}])
+            make_chat(**options, api_base="https://another.invalid")(
+                [reply, {"role": "tool", "tool_call_id": "a", "content": "公开结果"}], [])
+        messages = json.loads(wire.call_args.args[0].data)["messages"]
+        self.assertNotIn("fixture-private", json.dumps(messages))
+        self.assertTrue(any("公开结果" in (m.get("content") or "") for m in messages))
+
+    def test_old_non_thinking_evidence_remains_usable_when_enabling_thinking(self):
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}):
+            out = Path(directory)
+            (out / "prompt.json").write_text("[]")
+            event = {"turn": 1, "id": "old-id", "tool": "observe", "arguments": {"run_id": "old-run"},
+                     "result": {"value": "old-value"}}
+            (out / "tools.jsonl").write_text(json.dumps(event) + "\n")
+            with patch("urllib.request.urlopen", return_value=completion({"role": "assistant", "content": CODE})) as wire:
+                result = run_session(messages=[], chat=make_chat(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max"),
+                                     runtime=Runtime([{"ok": True}, {"ok": True}]), out_dir=out,
+                                     max_attempts=1, max_turns=2, resume=True)
+            self.assertTrue(result["ok"])
+            messages = json.loads(wire.call_args.args[0].data)["messages"]
+            for m in messages:
+                self.assertFalse(m.get("tool_calls") or m["role"] == "tool")
+                self.assertNotIn("reasoning_content", m)
+            for value in ("old-id", "observe", "old-run", "old-value"):
+                self.assertIn(value, json.dumps(messages))
+
+    def test_provider_error_bodies_cannot_publish_private_history(self):
+        raw = b'{"error": {"message": "fixture-private"}}'
+        for response in (HTTPError("https://example.invalid", 400, "bad", {}, io.BytesIO(raw)), io.BytesIO(raw)):
+            with self.subTest(kind=type(response).__name__), patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}), patch(
+                "urllib.request.urlopen", side_effect=[response]
+            ), self.assertRaises(PortError) as caught:
+                make_chat(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max")([], [])
+            self.assertNotIn("fixture-private", str(caught.exception))
+
+    def test_truncated_response_reports_actual_usage_before_rejection(self):
+        metrics = []
+        with patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}), patch(
+            "urllib.request.urlopen", return_value=completion({"content": CODE}, tokens=141, finish="length")
+        ), self.assertRaisesRegex(PortError, "length"):
+            make_chat(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max", on_metadata=metrics.append)([], [])
+        self.assertEqual(metrics, [{"model": "returned-alias", "reasoning_tokens": 141, "finish_reason": "length"}])
+
+    def test_resume_replays_private_fields_without_publishing_them(self):
+        tool = {"role": "assistant", "content": "", "tool_calls": [call_message("read_code", {})],
+                "reasoning_content": "fixture-private-1\n"}
+        code = {"role": "assistant", "content": "```py\n" + CODE + "```", "reasoning_content": " fixture-private-2 "}
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}):
+            out = Path(directory)
+            args = dict(messages=[], out_dir=out, max_turns=8, max_attempts=2)
+            client = dict(api_key_env="TEST_API_CREDENTIAL", reasoning_effort="max")
+            with patch("urllib.request.urlopen", side_effect=[completion(tool), completion(code), OSError("中断")]) as wire:
+                first = run_session(chat=make_chat(**client), runtime=Runtime([{"ok": False, "stage": "class"}]), **args)
+                self.assertEqual(first["stage"], "api")
+                before = json.loads(wire.call_args.args[0].data)["messages"]
+            runtime = Runtime([{"ok": True}, {"ok": True}])
+            with patch("urllib.request.urlopen", return_value=completion({"role": "assistant", "content": CODE})) as wire:
+                self.assertTrue(run_session(chat=make_chat(**client), runtime=runtime, resume=True, **args)["ok"])
+                after = json.loads(wire.call_args.args[0].data)["messages"]
+            self.assertEqual(after, before)
+            self.assertEqual([m for m in after if m["role"] == "assistant"], [tool, code])
+            self.assertEqual(runtime.calls, [])
+            private_files = [p for p in out.rglob("*") if p.is_file() and b"fixture-private" in p.read_bytes()]
+            self.assertTrue(private_files)
+            for path in private_files:
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                self.assertEqual(path.parent.name, ".chat-replay")
+                self.assertEqual((path.parent / ".gitignore").read_text().strip(), "*")
+            self.assertNotIn("fixture-private", json.dumps(first))
+
+    def test_fresh_explore_max_preserves_tool_and_failed_candidate_on_the_wire(self):
+        from nanovllm_selector.port import iterate
+
+        first = {"role": "assistant", "content": None,
+                 "tool_calls": [call_message("read_code", {}), call_message("observe", {}, "b")],
+                 "reasoning_content": "  fixture-tool\r\n原样  "}
+        candidate = {"role": "assistant", "content": "```python\n" + CODE + "```",
+                     "reasoning_content": "\nfixture-candidate\t"}
+        replies = [completion(first, tokens=17), completion(candidate, tokens=23),
+                   completion({"role": "assistant", "content": CODE}, tokens=0)]
+        runtime = Runtime([{"ok": False, "stage": "class", "error": "需要修订"}, {"ok": True}, {"ok": True}])
+        with TemporaryDirectory() as directory, patch.object(iterate, "load_dotenv", return_value=[]), patch(
+            "nanovllm_selector.port.explore.session.initial_messages", return_value=[]
+        ), patch("nanovllm_selector.port.explore.runtime.DockerRuntime", return_value=runtime), patch.dict(
+            os.environ, {"TEST_API_CREDENTIAL": "fixture"}
+        ), patch("urllib.request.urlopen", side_effect=replies) as transport, redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(iterate.main(["--explore", "--reasoning-effort", "max", "--model", directory,
+                                          "--out-dir", directory, "--max-iters", "2", "--max-turns", "4",
+                                          "--api-key-env", "TEST_API_CREDENTIAL"]), 0)
+            bodies = [json.loads(item.args[0].data) for item in transport.call_args_list]
+            self.assertEqual(len(bodies), 3)
+            for body in bodies:
+                self.assertEqual(body["thinking"], {"type": "enabled"})
+                self.assertEqual(body["reasoning_effort"], "max")
+                self.assertEqual(body["max_tokens"], 65536)
+            self.assertNotIn("tools", bodies[1])
+            self.assertEqual([m for m in bodies[1]["messages"] if m["role"] == "assistant"], [first])
+            self.assertEqual([m for m in bodies[2]["messages"] if m["role"] == "assistant"], [first, candidate])
+            self.assertIn("需要修订", bodies[2]["messages"][-2]["content"])
+            self.assertEqual((Path(directory) / "attempt_1.py").read_text(), CODE)
+            self.assertNotIn("fixture-", log.getvalue())
+            metrics = [json.loads(line) for line in log.getvalue().splitlines() if line.startswith('{"model"')]
+            self.assertEqual(metrics, [{"model": "returned-alias", "reasoning_tokens": n, "finish_reason": reason}
+                                       for n, reason in [(17, "tool_calls"), (23, "stop"), (0, "stop")]])
+
+    def test_high_low_and_default_payloads(self):
+        for effort, tools in [(None, None), (None, []), ("off", []), ("high", None), ("low", [])]:
+            with self.subTest(effort=effort, tools=tools), patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}), patch(
+                "urllib.request.urlopen", return_value=completion({"role": "assistant", "content": CODE})
+            ) as transport:
+                options = {"reasoning_effort": effort} if effort else {}
+                make_chat(api_key_env="TEST_API_CREDENTIAL", **options)([], tools)
+                body = json.loads(transport.call_args.args[0].data)
+                if effort in ("high", "low"):
+                    self.assertEqual((body["thinking"], body["reasoning_effort"]), ({"type": "enabled"}, effort))
+                else:
+                    self.assertNotIn("reasoning_effort", body)
+                    if tools is None:
+                        self.assertNotIn("thinking", body)
+                        self.assertNotIn("max_tokens", body)
+                    else:
+                        self.assertEqual((body["thinking"], body["max_tokens"]), ({"type": "disabled"}, 16384))
 
 
 class SessionTests(unittest.TestCase):

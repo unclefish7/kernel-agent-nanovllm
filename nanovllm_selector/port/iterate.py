@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from .generate import make_llm, strip_code_fence
+from .generate import REASONING_EFFORTS, make_llm, strip_code_fence
 from .prompt import build_messages, load_graph
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -324,6 +324,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
     parser.add_argument("--api-base", default=None)
     parser.add_argument("--llm-model", default=None)
+    parser.add_argument("--reasoning-effort", choices=("off", *REASONING_EFFORTS),
+                        help="探索模式默认 max，思考与代码共用 65536 个输出 token。off 使用原请求配置")
     parser.add_argument("--timeout", type=float, default=180.0, help="单次 API 请求超时秒数")
     args = parser.parse_args(argv)
     if args.resume and not args.explore:
@@ -341,6 +343,13 @@ def main(argv: list[str] | None = None) -> int:
     if loaded:
         print(f"从 .env 读取了 {len(loaded)} 项配置")
 
+    chat_options = dict(api_key_env=args.api_key_env, api_base=args.api_base,
+                        model=args.llm_model, timeout=args.timeout)
+    effort = args.reasoning_effort or ("max" if args.explore else None)
+    if effort not in (None, "off"):
+        chat_options.update(reasoning_effort=effort,
+                            on_metadata=lambda data: print(json.dumps(data, ensure_ascii=False), flush=True))
+
     if args.explore:
         from .explore.runtime import DockerRuntime
         from .explore.session import initial_messages, run_session
@@ -353,8 +362,7 @@ def main(argv: list[str] | None = None) -> int:
         def call(turn_messages, tools):
             nonlocal client
             if client is None:
-                client = make_chat(api_key_env=args.api_key_env, api_base=args.api_base,
-                                   model=args.llm_model, timeout=args.timeout)
+                client = make_chat(**chat_options)
             return client(turn_messages, tools)
         runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device)
         result = run_session(messages=messages, chat=call, runtime=runtime, out_dir=args.out_dir,
@@ -369,12 +377,7 @@ def main(argv: list[str] | None = None) -> int:
         args.graph, args.spec, args.kernels, args.template,
         include_toolbox=not args.no_toolbox, exact=args.exact,
     )
-    call_llm = make_llm(
-        api_key_env=args.api_key_env,
-        api_base=args.api_base,
-        model=args.llm_model,
-        timeout=args.timeout,
-    )
+    call_llm = make_llm(**chat_options)
     evaluate = subprocess_evaluate(model_dir=args.model, arch=arch, exact=args.exact, diagnose_length=args.diagnose_length)
 
     result = run_loop(
