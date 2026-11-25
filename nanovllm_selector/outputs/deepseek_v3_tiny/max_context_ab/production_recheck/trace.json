@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 0,
+      "sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 0,
+  "turns": 0,
+  "path": "attempt_1.py",
+  "stage": "holdout",
+  "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+  "accepted_model": "model_deepseek_v3.py"
+}

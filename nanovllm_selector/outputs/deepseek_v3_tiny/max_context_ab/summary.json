@@ -282,5 +282,15 @@
       "skipped": 0,
       "log": "cpu_eval_final.log"
     }
-  ]
+  ],
+  "final_cli_recheck": {
+    "source_commit": "c5ae7ba",
+    "trace": "production_recheck/trace.json",
+    "public": "production_recheck/attempt_1.report.json",
+    "holdout": "production_recheck/attempt_1.holdout.json",
+    "api_turns": 0,
+    "unchanged_model_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+    "matched": 22,
+    "total": 22
+  }
 }
