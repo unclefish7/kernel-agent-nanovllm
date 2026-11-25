@@ -1,0 +1,26 @@
+{
+  "run": "run-20261125T081256580167Z",
+  "engine": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149",
+  "model": "tmp/models/llama-3.2-1B",
+  "candidate": "nanovllm_selector/outputs/iter_llama4/attempt_4.py",
+  "input_files": {
+    "config.json": "bfb5d39c327ee5c3a65e3574596ff30b052a445cfc59a25bdf3b4c0c5a44f4d2",
+    "generation_config.json": "da81b0dd4001a8e19fb5840d2b524f6957f44ddde6f5c3fe32b1f36cef5205bf",
+    "model.safetensors": "68a2e4be76fa709455a60272fba8e512c02d81c46e6c671cc9449e374fd6809a"
+  },
+  "candidate_sha256": "d9a24240745ed9b48254a8764a555b462ac723226fffc91beb24300f60a54fa3",
+  "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+  "independent_checks": {
+    "candidate_sha256": "d9a24240745ed9b48254a8764a555b462ac723226fffc91beb24300f60a54fa3",
+    "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+    "request_sha256": "709a56b8169ef9043d48614c42ef85c88ffd8bc46dab1957d1c1f0dad5432cc2",
+    "engine_json_sha256": "7c64c29741f4124feb3ba719c70ed0d1793f798bb973093939038b538e8fa4e6",
+    "logits_sha256": "a79f7df8896c64351c9c932bec51e9009986fdcd529f4acd9be7b242314a8865"
+  },
+  "crosschecked": true,
+  "raw": "llama.holdout.json",
+  "report_sha256": "f2a23697a63fe3d417154da330cd6f84c7fa45b5f137e4e13766d581fcfb36e9",
+  "render": "/dev/dri/renderD131",
+  "pci": "0000:27:00.0",
+  "rocr_uuid": "GPU-6fb1bbd498dc7bd1"
+}
