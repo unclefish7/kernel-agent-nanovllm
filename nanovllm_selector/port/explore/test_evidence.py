@@ -94,6 +94,32 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["steps"], 3)
 
+    def test_missing_probe_attribute_returns_source_lookup_for_actual_hf_module(self):
+        run_id = "missing-attr"
+        (self.runs / run_id).mkdir()
+        script = "def setup(model):\n    model.model.layers[0].self_attn.candidate_only\n" \
+                 "def probe(model, step, inputs, output):\n    return {}"
+        result = self.cli("run_model", target="probe", run_id=run_id, prompt_ids=[1, 2], probe=script)
+        self.assertFalse(result["ok"])
+        self.assertIn("candidate_only", result["error"])
+        lookup = result["next_read_code"]
+        self.assertEqual(lookup, {"target": "hf", "view": "tree", "ref": "model.layers.0.self_attn"})
+        tree = self.request("read_code", **lookup)
+        self.assertTrue(tree["ok"])
+        self.assertIn("model.layers.0.self_attn.o_proj", [row["ref"] for row in tree["items"]])
+
+    def test_probe_created_module_is_not_reported_as_a_native_source_path(self):
+        run_id = "probe-created-attr"
+        (self.runs / run_id).mkdir()
+        script = """def setup(model):
+    model.extra = torch.nn.Identity()
+    model.extra.missing
+def probe(model, step, inputs, output):
+    return {}"""
+        result = self.cli("run_model", target="probe", run_id=run_id, prompt_ids=[1, 2], probe=script)
+        self.assertFalse(result["ok"])
+        self.assertNotIn("next_read_code", result)
+
     def test_boundary_snapshots_keep_positional_keyword_tuple_and_repeated_calls(self):
         self.capture()
         for call, port, values in [

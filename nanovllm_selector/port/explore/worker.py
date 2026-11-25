@@ -225,6 +225,14 @@ def prepare_probe(source, model):
     return callback
 
 
+class ProbeModuleLookupError(Exception):
+    """探针访问了当前 Transformers 模块上不存在的属性。"""
+
+    def __init__(self, error, module_path):
+        super().__init__(str(error))
+        self.module_path = module_path
+
+
 def forwards(model, prompt, decode, writer, watch, callback, calibration):
     import torch
     from transformers.generation.configuration_utils import GenerationMode
@@ -289,10 +297,19 @@ def execute(model_dir, arguments, device, writer, calibration):
                 torch_version=str(torch.__version__), transformers_version=transformers.__version__)
     if actual_device.type == "cuda":
         info["device_name"] = torch.cuda.get_device_name(actual_device)
-    with torch.inference_mode():
-        probe = prepare_probe(arguments["probe"], model) if arguments["target"] == "probe" else None
-        info["module_aliases"] = forwards(model, arguments["prompt_ids"], arguments.get("decode_ids", []),
-                                          writer, arguments.get("watch", [""]), probe, calibration)
+    # 在探针的 setup 之前保存原生对象，探针临时挂上的模块没有对应的静态原模型路径。
+    native_modules = list(model.named_modules()) if arguments["target"] == "probe" else []
+    try:
+        with torch.inference_mode():
+            probe = prepare_probe(arguments["probe"], model) if arguments["target"] == "probe" else None
+            info["module_aliases"] = forwards(model, arguments["prompt_ids"], arguments.get("decode_ids", []),
+                                              writer, arguments.get("watch", [""]), probe, calibration)
+    except AttributeError as exc:
+        if arguments["target"] == "probe" and isinstance(exc.obj, torch.nn.Module):
+            path = next((path for path, child in native_modules if child is exc.obj), None)
+            if path is not None:
+                raise ProbeModuleLookupError(exc, path) from exc
+        raise
     return info
 
 
@@ -345,7 +362,13 @@ def run_model(model_dir, runs, arguments):
         calibration = Calibration() if target == "hf" else None
         if calibration is not None:
             execute(model_dir, arguments, device, None, calibration)
-        info = execute(model_dir, arguments, device, writer, calibration)
+        try:
+            info = execute(model_dir, arguments, device, writer, calibration)
+        except ProbeModuleLookupError as exc:
+            return dict(ok=False, status="error", error=str(exc)[:2000],
+                        hint="探针正在观察 Transformers 原生模型。用 next_read_code 查询这个对象的注册子模块；"
+                             "函数调用可以从相邻模块的输入或输出观测。",
+                        next_read_code={"target": "hf", "view": "tree", "ref": exc.module_path})
         result = calibration.result() if calibration is not None else {"status": "probe_derived"}
         reliable = result["status"] == "match" if calibration is not None else None
         provenance = dict(target=target, model_dir=str(model_dir), checkpoint_files=files,
