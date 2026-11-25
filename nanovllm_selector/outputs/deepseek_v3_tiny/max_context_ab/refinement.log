@@ -1,0 +1,107 @@
+从 .env 读取了 3 项配置
+  验收候选 attempt_1.py
+请求 agent，第 1/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 5086, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 2/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 16, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 3/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 61, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 4/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 15, "finish_reason": "tool_calls"}
+  调用 read_code
+请求 agent，第 5/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 2387, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 6/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 21, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 7/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 15, "finish_reason": "tool_calls"}
+  调用 read_code
+  调用 read_code
+请求 agent，第 8/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 3237, "finish_reason": "tool_calls"}
+  调用 run_model
+  调用 run_model
+  调用 run_model
+  调用 run_model
+请求 agent，第 9/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 1555, "finish_reason": "tool_calls"}
+  调用 run_model
+  调用 run_model
+  调用 run_model
+  调用 run_model
+请求 agent，第 10/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 275, "finish_reason": "tool_calls"}
+  调用 run_model
+请求 agent，第 11/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 276, "finish_reason": "tool_calls"}
+  调用 run_model
+请求 agent，第 12/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 128, "finish_reason": "tool_calls"}
+  调用 run_model
+请求 agent，第 13/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 173, "finish_reason": "tool_calls"}
+  调用 run_model
+  调用 run_model
+请求 agent，第 14/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 324, "finish_reason": "tool_calls"}
+  调用 run_model
+  调用 run_model
+  调用 run_model
+  调用 run_model
+请求 agent，第 15/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 2431, "finish_reason": "tool_calls"}
+  调用 run_model
+  调用 run_model
+  调用 run_model
+请求 agent，第 16/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 591, "finish_reason": "tool_calls"}
+  调用 run_model
+请求 agent，第 17/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 130, "finish_reason": "tool_calls"}
+  调用 compare
+  调用 compare
+请求 agent，第 18/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 1571, "finish_reason": "tool_calls"}
+  调用 run_model
+请求 agent，第 19/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 0, "finish_reason": "tool_calls"}
+  调用 compare
+请求 agent，第 20/30 轮
+{"model": "deepseek-flash", "reasoning_tokens": 1106, "finish_reason": "stop"}
+  验收候选 attempt_2.py
+  验收候选 attempt_2.py（独立输入）
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 0,
+      "sha256": "74f42b6406620aeb5a19093a2ff5fa6754a0ee66abbd6124a47a160f2acd55fb",
+      "stage": "compare",
+      "ok": false
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 20,
+      "sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 38,
+  "turns": 20,
+  "path": "attempt_2.py",
+  "stage": "holdout",
+  "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+  "accepted_model": "model_deepseek_v3.py"
+}

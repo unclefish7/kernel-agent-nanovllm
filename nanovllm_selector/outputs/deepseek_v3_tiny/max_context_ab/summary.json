@@ -1,0 +1,239 @@
+{
+  "target": "katuni4ka/tiny-random-deepseek-v3",
+  "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+  "weights_sha256": "cfbdbe3b14fae3948138aae5b254c9981826f84bd4069e5d688d8079ce437fc3",
+  "generation_service": "DeepSeek official API",
+  "requested_snapshot": "DeepSeek-V4.1-Flash-1017",
+  "response_model": "deepseek-flash",
+  "reasoning_effort": "max",
+  "tensor_parallel_size": 1,
+  "hardware": "AMD Instinct MI100",
+  "engine_commit": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149",
+  "cold": {
+    "path": "autonomous/model_deepseek_v3.py",
+    "candidate_sha256": "74f42b6406620aeb5a19093a2ff5fa6754a0ee66abbd6124a47a160f2acd55fb",
+    "api_turns": 48,
+    "tool_counts": {
+      "read_code": 46,
+      "run_model": 16,
+      "observe": 14,
+      "compare": 14
+    },
+    "attempts": [
+      {
+        "turn": 35,
+        "report": "autonomous/attempt_1.report.json",
+        "candidate_sha256": "a3e9b86b59a31e2a09ac533d994102c062c3d784a250c36ac28d5b07cc577dbb",
+        "matched": 7,
+        "total": 12,
+        "stage": "compare"
+      },
+      {
+        "turn": 40,
+        "report": "autonomous/attempt_2.report.json",
+        "candidate_sha256": "e36fdf152a8cc0223cc837322b0edd10642a5bc7f996e2ddef0e64e6b9d03ea3",
+        "matched": 9,
+        "total": 12,
+        "stage": "compare"
+      },
+      {
+        "turn": 42,
+        "report": "autonomous/attempt_3.report.json",
+        "candidate_sha256": "935fd8e0c988b9032e797c80dbd2ab9582247bb60e161944f1c1a11756739d68",
+        "matched": 9,
+        "total": 12,
+        "stage": "compare"
+      },
+      {
+        "turn": 44,
+        "report": "autonomous/attempt_4.report.json",
+        "candidate_sha256": "44ae221c9721c1306414fea3d21771ded669f8d510bca898d0b6421cdc06f17d",
+        "matched": null,
+        "total": null,
+        "stage": "class"
+      },
+      {
+        "turn": 46,
+        "report": "autonomous/attempt_5.report.json",
+        "candidate_sha256": "6184f224f809cfced3d228f455884b6df978d34eaf12e744c0e702a1f0ea12a8",
+        "matched": 9,
+        "total": 12,
+        "stage": "compare"
+      },
+      {
+        "turn": 48,
+        "report": "autonomous/attempt_6.report.json",
+        "candidate_sha256": "74f42b6406620aeb5a19093a2ff5fa6754a0ee66abbd6124a47a160f2acd55fb",
+        "matched": 12,
+        "total": 12,
+        "stage": "compare"
+      }
+    ],
+    "initial_candidate": null,
+    "graph": null
+  },
+  "refinement": {
+    "path": "refinement/model_deepseek_v3.py",
+    "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+    "api_turns": 20,
+    "tool_counts": {
+      "read_code": 13,
+      "run_model": 22,
+      "compare": 3
+    },
+    "attempts": [
+      {
+        "turn": 0,
+        "report": "refinement/attempt_1.report.json",
+        "candidate_sha256": "74f42b6406620aeb5a19093a2ff5fa6754a0ee66abbd6124a47a160f2acd55fb",
+        "matched": 11,
+        "total": 12,
+        "stage": "compare"
+      },
+      {
+        "turn": 20,
+        "report": "refinement/attempt_2.report.json",
+        "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+        "matched": 12,
+        "total": 12,
+        "stage": "compare"
+      }
+    ],
+    "seed_sha256": "74f42b6406620aeb5a19093a2ff5fa6754a0ee66abbd6124a47a160f2acd55fb"
+  },
+  "frozen_rechecks": [
+    {
+      "suite": "standard/public",
+      "report": "frozen_standard/public.json",
+      "report_sha256": "f8b303fe7001d6f00868e4cbe272ee8eea0d0bbb48812615baa46918b97d399d",
+      "physical_gpu": 1,
+      "public_input_in_either_generation_session": true,
+      "lengths": [
+        128,
+        256,
+        768
+      ],
+      "cached_prefix_tokens": [
+        0,
+        0,
+        256,
+        512
+      ],
+      "matched": 12,
+      "total": 12,
+      "float32_scores": 1228800,
+      "maximum_absolute_difference": 0
+    },
+    {
+      "suite": "standard/holdout",
+      "report": "frozen_standard/holdout.json",
+      "report_sha256": "cb2b7bb2a6b05f0dd0daa723ca8c6b0b16491da21d9d0c239bb0af6f030de70b",
+      "physical_gpu": 1,
+      "public_input_in_either_generation_session": false,
+      "lengths": [
+        255
+      ],
+      "cached_prefix_tokens": [
+        0,
+        0
+      ],
+      "matched": 10,
+      "total": 10,
+      "float32_scores": 1024000,
+      "maximum_absolute_difference": 0
+    },
+    {
+      "suite": "initial/pages",
+      "report": "frozen_initial/pages.json",
+      "report_sha256": "7d76a85f6a3f806b172835d2f6c450a67f060b74c45ce0094b4d318388f7af78",
+      "physical_gpu": 2,
+      "public_input_in_either_generation_session": true,
+      "lengths": [
+        300,
+        540,
+        777
+      ],
+      "cached_prefix_tokens": [
+        0,
+        256,
+        512,
+        768
+      ],
+      "matched": 12,
+      "total": 12,
+      "float32_scores": 1228800,
+      "maximum_absolute_difference": 0
+    },
+    {
+      "suite": "initial/suffixes",
+      "report": "frozen_initial/suffixes.json",
+      "report_sha256": "fa055374608865ac3767482a22af7bb31411dac83cee8f8fdf73829df9af17ef",
+      "physical_gpu": 2,
+      "public_input_in_either_generation_session": false,
+      "lengths": [
+        260,
+        509,
+        737
+      ],
+      "cached_prefix_tokens": [
+        0,
+        256,
+        256,
+        512
+      ],
+      "matched": 12,
+      "total": 12,
+      "float32_scores": 1228800,
+      "maximum_absolute_difference": 0
+    },
+    {
+      "suite": "reserved/garden",
+      "report": "frozen_reserved/garden.json",
+      "report_sha256": "168bb0dedba97ee552435ba6aba644e82aa2dbf8d73950a27f40dc1258230434",
+      "physical_gpu": 0,
+      "public_input_in_either_generation_session": false,
+      "lengths": [
+        289,
+        612,
+        953
+      ],
+      "cached_prefix_tokens": [
+        0,
+        256,
+        512,
+        768
+      ],
+      "matched": 12,
+      "total": 12,
+      "float32_scores": 1228800,
+      "maximum_absolute_difference": 0
+    },
+    {
+      "suite": "reserved/tides",
+      "report": "frozen_reserved/tides.json",
+      "report_sha256": "f5f359eb29a27b87fda5742b4386d54031dcbd370feddc2825b9592c520cec41",
+      "physical_gpu": 0,
+      "public_input_in_either_generation_session": false,
+      "lengths": [
+        284,
+        515,
+        681
+      ],
+      "cached_prefix_tokens": [
+        0,
+        256,
+        512,
+        512
+      ],
+      "matched": 12,
+      "total": 12,
+      "float32_scores": 1228800,
+      "maximum_absolute_difference": 0
+    }
+  ],
+  "total_positions": 70,
+  "matched_positions": 70,
+  "float32_scores": 7168000,
+  "maximum_absolute_difference": 0,
+  "old_model_regression": "../../explore_regression/max_context_reference/summary.json"
+}
