@@ -255,5 +255,22 @@
       ],
       "upstream_scoring_fields_equal": true
     }
-  ]
+  ],
+  "suites": {
+    "project": {
+      "passed": 159,
+      "skipped": 0,
+      "log": "suites/project.log"
+    },
+    "selector": {
+      "passed": 5,
+      "skipped": 0,
+      "log": "suites/selector.log"
+    },
+    "engine": {
+      "passed": 33,
+      "skipped": 0,
+      "log": "suites/engine.log"
+    }
+  }
 }
