@@ -35,9 +35,13 @@ nano-vLLM 源码 ──② 引擎规约──> spec.yaml ┤──③ 交给 age
 | 工具 | agent 给出的输入 | 返回的证据 |
 | --- | --- | --- |
 | `read_code` | HF 或引擎、模块路径或符号、视图、可选方法名 | 模块树、配置、权重名和形状，或带文件位置与摘要的已安装源码 |
-| `run_model` | 提示词元、逐个输入的后续词元、要记录的模块，可选 Python 探针 | 本次运行编号。第 0 步处理整个提示，后续每步消费一个词元并继承上一步的状态 |
-| `observe` | 运行编号，可选步数、模块、该模块第几次调用、端口 | 按地址查看各个输出的形状、类型和部分数值，也可以列出实际保存的张量 |
+| `run_model` | 提示词元、可选分段长度 `prompt_chunks`、后续词元、要记录的模块，可选 Python 探针 | 本次运行编号。每段提示和每个续写词元各占一步，逐步沿用原生模型返回的状态。默认一次处理整个提示 |
+| `observe` | 运行编号，可选步数、模块、该模块第几次调用、端口 | 查看形状、类型、实际计算时的 stride（沿各轴移动一步跨过的元素数）和数值窗口，或列出已保存的张量 |
 | `compare` | 两个已记录张量的完整地址 | 对完整张量核对形状、类型、有限性和逐项数值，指出差异位置 |
+
+`run_model` 的 `hf` 和 `probe` 都加载当前 checkpoint 的 Transformers 原生模型。候选的执行数据来自正式验收与逐层诊断。`hf_path` 和 `engine_path` 分别标出两个实现中可观测的边界。探针访问原生模块上不存在的属性时，工具会返回 `next_read_code`，内含该对象在原生模块树中的真实路径。可以用它确认子模块，再用 `watch` 记录相邻模块的输入或输出。只需探针返回的张量时，传 `watch=[]` 可以避免保存整个根模块的词表输出。
+
+要观察公开评分文本的前 540 个词元，可用 `public_prompt_length=540` 代替手写 `prompt_ids`，并用 `prompt_chunks=[256,284]` 指定两次原生前向。宿主提供本次公开文本，worker 用 checkpoint 的分词器取出真实词元并记录摘要。分段描述这次探查的调用顺序。正式评分还会按此前各请求实际产生的状态复用前缀。观测与评分都启用 PyTorch 确定性算法。原生运行的全词表超过单张量存储上限时，按块校准全部分数、形状、类型和有限性，差异会标为 `unreliable`。[540 词元的实际张量与校准记录](outputs/deepseek_v3_tiny/max_context_ab/native_prefix/report.json)
 
 在 DeepSeek-V3 tiny 上，给 `run_model` 的提示词元是 `[2, 7, 9]`，随后依次输入 `[3, 11]`。监看 `model.layers.1.mlp.gate`（第二层的专家路由器）时，运行结果中有这样一个张量地址。
 
@@ -62,13 +66,17 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
   --max-iters 6 --max-turns 44
 ```
 
+主动探索默认使用 `max` 思考强度。通过 `--llm-model deepseek-flash --reasoning-effort max` 可显式指定本次配置，`--reasoning-effort off` 可复现原先关闭思考的配置。服务返回的模型名、思考 token 计数和结束原因写到标准输出。供同一 API 续跑的私有响应数据存放在本次输出目录的 `.chat-replay/`，它与可分享的工具调用和验收报告分开。删除该目录会丢失相应的完整续跑上下文。[DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)
+
 每次使用新的输出目录，保留最初的上下文 `prompt.json`、逐次工具调用 `tools.jsonl`、各版 `attempt_N.py`、常规与独立验收报告和会话汇总 `trace.json`。两个用例均通过后，宿主在同一目录生成最终 `model_<model_type>.py`，并在汇总的 `accepted_model` 字段记录文件名。运行记录和张量也归入本次输出目录。
 
 构建用的 wheel 在 `tmp/explore-worker-build/`，本次 Docker 构建客户端的临时数据在 `tmp/explore-worker-client/`。需要回收空间时可删除这两个目录。执行镜像可留给下个模型复用，也可用 `docker image rm nanovllm-explore-worker:local` 单独移除。完整本地张量在各次运行的 `runs/`，删除某次运行的该目录后可保留候选和最终报告，但该次张量地址将无法再查询。
 
 恢复中断的探索时，使用原命令、相同的输出目录并加 `--resume`。`--max-turns` 和 `--max-iters` 是整个会话的累计上限。宿主重建已完成的工具对话，复用同一批张量地址，并为产生候选和根据验收报告修订代码留出轮次。
 
-引擎版本更新后，可以指定一个新输出目录并加 `--from-candidate 上一轮/attempt_N.py`。宿主会原样保存这份文件，在新环境重新验收，再把真实失败反馈给 agent。公开输入出现数值差异时，额外的 `attempt_N.diagnosis.json` 会给出第一个可对齐但结果不同的模块、输入或输出的形状、数值和前一个相等的边界。独立输入只用于检验冻结候选。
+引擎版本更新后，可以指定一个新输出目录并加 `--from-candidate 上一轮/attempt_N.py`。宿主会原样保存这份文件，在新环境重新验收，再把真实失败反馈给 agent。报告中 `reference.scored_input_shapes` 记录每个评分位置实际送入 Transformers 的张量形状，包括命中历史前缀时剩余的后缀。标准公开输入出现数值差异时，额外的 `attempt_N.diagnosis.json` 会对单个提示从头运行，分别记录首处接口差异、首处形状和类型可对齐的数值差异。独立输入只用于检验冻结候选。
+
+要让内部 agent 排查另一段实际文本或不同的历史前缀比例，可以加 `--public-case 用例.json`。文件的 `text` 存放文本，`lengths` 是依次请求的前缀长度，例如 `[300, 540, 777]`。宿主把用例与候选一起冻结，将公开失败报告送回 agent。续跑沿用冻结用例。通过后，独立验收仍使用预先指定的另一段文本。[可复现的公开用例](outputs/deepseek_v3_tiny/max_context_ab/public_case.json)
 
 外部编码 agent 可以使用同一套命令行接口。用 `--context` 取得与在线后端相同的初始上下文和四个工具定义，再按需要向 `--tool 工具名` 的标准输入写入一组 JSON 参数。每次调用输出一个 JSON 对象，同一输出目录保留观测张量与 `external_tools.jsonl`。例如下面两条命令分别获取上下文与原生模块树的前八项。
 
@@ -80,13 +88,13 @@ printf '%s\n' '{"target":"hf","view":"tree","limit":8}' | \
   /usr/bin/python3 -B -m nanovllm_selector.port.explore --model "$model" --out-dir "$out" --device 0 --tool read_code
 ```
 
-编码 agent 将生成的 Python 交给 `iterate --explore --from-candidate` 做统一验收。实测中，独立 Codex 编码 agent 用四个接口生成的第一份候选通过了 DeepSeek-V3 tiny 的两组严格用例。已配置的 DeepSeek 生成后端在同一目标上的公开最佳为 7/12。[两条路径的实测](outputs/deepseek_v3_tiny/README.md)
+项目内部的 DeepSeek API 在单张 MI100 上从空会话开始，调用四个接口并生成了 DeepSeek-V3 tiny 的适配代码。第六版通过标准公开与独立用例，额外前缀比例暴露了一个末位误差。内部 DeepSeek 使用自己的候选和公开反例再次修订。最终文件在六组输入上通过 70/70，7,168,000 个 FP32 词表分数逐项相等。历史上的 Codex 候选和旧配置下最佳 7/12 的 DeepSeek 会话各自保留。[内部 DeepSeek 最终模型](outputs/deepseek_v3_tiny/max_context_ab/refinement/model_deepseek_v3.py) · [生成过程与实测](outputs/deepseek_v3_tiny/max_context_ab/README.md)
 
 ### 三种新注意力模型
 
 | 顺序 | 模型 | 本轮关注的行为 | 进度 |
 | --- | --- | --- | --- |
-| 1 | DeepSeek-V3 tiny-random | MLA 的内容键与位置键、宽度不同的 K/V、MoE 专家路由 | 有限 FP32 权重已通过主动探索移植，公开 12/12、独立 10/10，完整词表逐项相等。旧跨样本图通过 33/34 项。[候选与复现](outputs/deepseek_v3_tiny/README.md) |
+| 1 | DeepSeek-V3 tiny-random | MLA 的内容键与位置键、宽度不同的 K/V、MoE 专家路由 | 内部 DeepSeek 完成适配，标准公开 12/12、标准独立 10/10、四组额外前缀 48/48。旧跨样本图通过 33/34 项。[完整实测](outputs/deepseek_v3_tiny/max_context_ab/summary.json) |
 | 2 | Qwen3.5-0.8B-Base | Gated DeltaNet 跨步读写矩阵状态，完整注意力的输出门控 | 待执行，先用纯文本 tiny，再验官方 0.8B 文本路径 |
 | 3 | GLM-5 架构 tiny-random | DSA 索引器按当前输入筛选历史位置 | 待执行，覆盖 64 个可见位置前后 |
 

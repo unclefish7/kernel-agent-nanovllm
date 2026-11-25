@@ -1,10 +1,10 @@
 # DeepSeek-V3 tiny-random 单卡适配进度
 
-有限 FP32 检查点已在单张 AMD Instinct MI100 上完成整模型适配。Codex 使用项目的四个探索接口，从本地配置、引擎规约和 Python 模板开始，实现了两层网络的 MLA（多头潜在注意力）、稠密前馈网络、按词元选择的专家和共享专家。发布文件与首次通过验收的候选逐字节一致。[完整模型](model_deepseek_v3.py) · [移植记录](codex_explore/process.md)
+项目内部的 DeepSeek API 已独立完成有限 FP32 检查点的单卡适配。它从空会话开始，经由四个工具查源码、跑模型、读取张量和核对数值，再将自己写的 Python 交给 nano-vLLM。第六版在标准用例上通过，额外测试发现 540 词元复用 256 个历史词元时存在末位误差。DeepSeek 根据公开反例修订自己的文件后，冻结复验的六组输入达到 70/70，合计 7,168,000 个 FP32 词表分数逐项相等。[内部 DeepSeek 最终模型](max_context_ab/refinement/model_deepseek_v3.py) · [生成与实验记录](max_context_ab/README.md) · [六组验收报告摘要](max_context_ab/summary.json)
 
-## 主动探索与端到端结果
+## 较早的 Codex 与 DeepSeek 对照
 
-编码 agent 先读源码，再用四个提示词元、两个后续词元运行 Transformers。它编写了一个独立的 PyTorch 探针，重算归一化、带历史的注意力和专家加权输出。9 次完整张量对照都逐项相等，随后生成候选。[工具证据摘要](codex_explore/evidence.json) · [原样探针](codex_explore/probe.py)
+较早的外部 Codex 运行使用相同 checkpoint 和四个工具，先读源码，再用四个提示词元、两个后续词元运行 Transformers。它编写了一个独立的 PyTorch 探针，重算归一化、带历史的注意力和专家加权输出。9 次完整张量对照都逐项相等，随后生成了下表中的候选。[Codex 候选](model_deepseek_v3.py) · [工具证据摘要](codex_explore/evidence.json) · [原样探针](codex_explore/probe.py)
 
 | 冻结候选的用例 | 比较位置 | 词表与精度 | 最大绝对差 |
 | --- | ---: | --- | ---: |

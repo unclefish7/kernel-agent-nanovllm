@@ -12,4 +12,4 @@
 
 在线生成入口为 `nanovllm_selector.port.iterate --explore`，外部编码 agent 使用 `nanovllm_selector.port.explore --context` 与 `--tool`。两者调用同一套工具。宿主保存证据，独立进程核对完整词表，最终文件在双重验收后写入本次输出目录。
 
-DeepSeek-V3 tiny 的 Codex 候选通过公开 12/12、跨页独立输入 10/10、两请求换序 16/16。已配置的 DeepSeek 生成后端公开最佳为 7/12。四个既有模型的冻结候选在引擎 `ba57abd` 上共通过 88/88 个位置。[五个模型的记录](../../../nanovllm_selector/README.md)
+初次对照时，DeepSeek-V3 tiny 的 Codex 候选通过公开 12/12、跨页独立输入 10/10、两请求换序 16/16。当时项目内 DeepSeek 生成后端的公开最佳为 7/12。随后内部 DeepSeek 在 max 思考模式下从空会话生成适配，再根据公开反例修订自己的文件，六组输入共通过 70/70。四个既有模型的冻结候选在引擎 `ba57abd` 上共通过 88/88 个位置。[内部 DeepSeek 最终记录](../../../nanovllm_selector/outputs/deepseek_v3_tiny/max_context_ab/README.md) · [五个模型的记录](../../../nanovllm_selector/README.md)
