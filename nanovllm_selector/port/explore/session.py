@@ -40,6 +40,7 @@ TOOLS = [
                    "method": STR, "offset": INT, "limit": INT}, ["target"])),
     _tool("run_model", "运行当前 checkpoint 对应的 Transformers 原生模型。prompt_ids 一次预填充，"
           "decode_ids 逐个输入，每步沿用返回的状态。watch 精确填写 hf 模块树中的路径，根模块是空字符串。"
+          "省略 watch 会记录根模块。probe 只需返回自选张量时请传 watch=[]，可保留长输入。"
           "probe 模式可提交 Python，定义 probe(model, step, inputs, output) 返回字典中的张量，"
           "setup 和 probe 的 model 都是该原生模型。可选 setup(model) 在运行前安装观测。"
           "probe 返回的 NAME 位于 module='@probe'、call=0、"

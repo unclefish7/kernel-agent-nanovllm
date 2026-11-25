@@ -243,8 +243,15 @@ class Writer:
             item = dict(step=step, module=module, call=call, port=path, kind=kind)
             if kind == "tensor":
                 nbytes = data.numel() * data.element_size()
-                self.reserve(nbytes + 4096)
-                tensor = snapshot(data)
+                try:
+                    self.reserve(nbytes + 4096)
+                    tensor = snapshot(data)
+                except ValueError as exc:
+                    hint = "可只监看需要的模块。probe 模式仅需返回值时，显式传 watch=[]。"
+                    if module == "@probe":
+                        hint = "请在 probe 的返回字典中选取需要的张量或切片。"
+                    raise ValueError(f"{module!r} 的 {path}，step={step}，shape={list(data.shape)}，"
+                                     f"{nbytes} 字节。{exc}。{hint}") from exc
                 if tensor.is_complex():
                     # safetensors 的复数类型支持随版本变化，实部和虚部可无损地共用同一存储。
                     tensor = torch.view_as_real(tensor)

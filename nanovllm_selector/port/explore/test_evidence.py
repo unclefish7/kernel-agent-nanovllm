@@ -418,10 +418,25 @@ def probe(model, step, inputs, output):
 
         directory = self.runs / "capacity"
         directory.mkdir()
-        with patch.object(evidence, "MAX_TENSOR_BYTES", 4), self.assertRaisesRegex(ValueError, "张量"):
+        with patch.object(evidence, "MAX_TENSOR_BYTES", 4), self.assertRaisesRegex(ValueError, r"@probe.*output.large"):
             self.request("run_model", run_id="capacity", target="probe", prompt_ids=[1], watch=[],
                          probe="def probe(model, step, inputs, output): return {'large': torch.zeros(10)}")
         self.assertEqual([p.name for p in directory.iterdir()], [".started"])
+
+    def test_root_logits_limit_explains_how_to_collect_only_probe_outputs(self):
+        from nanovllm_selector.port.explore import evidence
+
+        probe = "def probe(model, step, inputs, output): return {'score': output.logits[:, -1, :1]}"
+        with patch.object(evidence, "MAX_TENSOR_BYTES", 128):
+            (self.runs / "with-root").mkdir()
+            with self.assertRaisesRegex(ValueError, r"output.logits.*watch=\[\]"):
+                self.request("run_model", target="probe", run_id="with-root", prompt_ids=[1, 2, 3], probe=probe)
+            (self.runs / "only-probe").mkdir()
+            run = self.request("run_model", target="probe", run_id="only-probe", prompt_ids=[1, 2, 3],
+                               probe=probe, watch=[])
+            self.assertTrue(run["ok"])
+            result = self.request("observe", **key("only-probe", 0, "@probe", "output.score"))
+            self.assertEqual(len(result["values"]), 1)
 
     def test_probe_dictionary_exposes_escaped_names_empty_and_complex_tensors(self):
         (self.runs / "numeric").mkdir()
