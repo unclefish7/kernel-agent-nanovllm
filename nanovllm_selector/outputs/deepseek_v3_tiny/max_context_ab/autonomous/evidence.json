@@ -1,0 +1,1101 @@
+{
+  "prompt_sha256": "2b128237cba420d9a15203a842fde003b2206b9e8ede87e5c6c09011722d5773",
+  "ledger_sha256": "68a74f43f8ddec781248dab68f98c1acf2ddaa35f51f684070bb875b6886c9d9",
+  "agent_model": "deepseek-flash",
+  "reasoning_effort": "max",
+  "source": "--explore；空会话；无 --graph、无 --from-candidate",
+  "counts": {
+    "read_code": 46,
+    "run_model": 16,
+    "observe": 14,
+    "compare": 14
+  },
+  "events": [
+    {
+      "turn": 1,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "tree",
+      "ref": "",
+      "status": "ok"
+    },
+    {
+      "turn": 1,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "tree",
+      "ref": "",
+      "status": "ok"
+    },
+    {
+      "turn": 2,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3Attention",
+      "status": "ok"
+    },
+    {
+      "turn": 2,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3MoE",
+      "status": "ok"
+    },
+    {
+      "turn": 3,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3Attention",
+      "status": "ok"
+    },
+    {
+      "turn": 3,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3TopkRouter",
+      "status": "ok"
+    },
+    {
+      "turn": 4,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3MLP",
+      "status": null,
+      "error": "ValueError: 未知参数：['source']"
+    },
+    {
+      "turn": 4,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3DecoderLayer",
+      "status": "ok"
+    },
+    {
+      "turn": 4,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3ForCausalLM",
+      "status": "ok"
+    },
+    {
+      "turn": 4,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "config",
+      "ref": "",
+      "status": "ok"
+    },
+    {
+      "turn": 5,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3MLP",
+      "status": "ok"
+    },
+    {
+      "turn": 5,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3RotaryEmbedding",
+      "status": "ok"
+    },
+    {
+      "turn": 5,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3RMSNorm",
+      "status": "ok"
+    },
+    {
+      "turn": 5,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.configuration_deepseek_v3.DeepseekV3Config",
+      "status": "ok"
+    },
+    {
+      "turn": 6,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.apply_rotary_pos_emb",
+      "status": "ok"
+    },
+    {
+      "turn": 6,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.apply_rotary_pos_emb_interleave",
+      "status": "ok"
+    },
+    {
+      "turn": 6,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.yarn_get_mscale",
+      "status": "ok"
+    },
+    {
+      "turn": 6,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.modeling_rope_utils._compute_yarn_parameters",
+      "status": "ok"
+    },
+    {
+      "turn": 7,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.configuration_deepseek_v3.DeepseekV3Config",
+      "status": "ok"
+    },
+    {
+      "turn": 7,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.modeling_rope_utils._compute_yarn_parameters",
+      "status": "ok"
+    },
+    {
+      "turn": 8,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.attention",
+      "status": "ok"
+    },
+    {
+      "turn": 8,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.engine.model_runner",
+      "status": "ok"
+    },
+    {
+      "turn": 9,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.attention",
+      "status": "ok"
+    },
+    {
+      "turn": 9,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.engine.model_runner",
+      "status": "ok"
+    },
+    {
+      "turn": 10,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.config",
+      "status": "ok"
+    },
+    {
+      "turn": 10,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.models",
+      "status": "ok"
+    },
+    {
+      "turn": 10,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.utils.loader",
+      "status": "ok"
+    },
+    {
+      "turn": 11,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.models",
+      "status": "ok"
+    },
+    {
+      "turn": 11,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "weights",
+      "ref": "",
+      "status": "ok"
+    },
+    {
+      "turn": 11,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.linear",
+      "status": "ok"
+    },
+    {
+      "turn": 12,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "weights",
+      "status": "ok"
+    },
+    {
+      "turn": 12,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.layernorm",
+      "status": "ok"
+    },
+    {
+      "turn": 12,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.embed_head",
+      "status": "ok"
+    },
+    {
+      "turn": 12,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.rotary_embedding",
+      "status": "ok"
+    },
+    {
+      "turn": 13,
+      "tool": "run_model",
+      "target": "hf",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        "model.layers.0.self_attn",
+        "model.layers.0.mlp",
+        "model.layers.1.mlp",
+        "model.norm"
+      ],
+      "run_id": "hf-161389d5206a4b85b1f7f9a3fd510a3b",
+      "status": "ok"
+    },
+    {
+      "turn": 13,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-667afdf83ccd473c889f2f43c5cfcb00",
+      "probe_sha256": "2492f8fc62ba832e5a2e429d6c0ba8ae1cb83fa8db9062280cf084b262140ce9",
+      "status": "ok"
+    },
+    {
+      "turn": 14,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+      "probe_sha256": "f2cc87661e70e435ed8bc07d9ed300fed83c5f618981e32bb241ae88c7866994",
+      "status": "ok"
+    },
+    {
+      "turn": 15,
+      "tool": "observe",
+      "selector": {
+        "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ids"
+      },
+      "shape": [
+        3
+      ],
+      "dtype": "torch.float32",
+      "values_read": 3,
+      "status": "ok"
+    },
+    {
+      "turn": 15,
+      "tool": "observe",
+      "selector": {
+        "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.scaling"
+      },
+      "shape": [
+        1
+      ],
+      "dtype": "torch.float32",
+      "values_read": 1,
+      "status": "ok"
+    },
+    {
+      "turn": 15,
+      "tool": "observe",
+      "selector": {
+        "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ref_all"
+      },
+      "shape": [
+        3,
+        102400
+      ],
+      "dtype": "torch.float32",
+      "values_read": 48,
+      "status": "ok"
+    },
+    {
+      "turn": 15,
+      "tool": "observe",
+      "selector": {
+        "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.inv_freq"
+      },
+      "shape": [
+        1
+      ],
+      "dtype": "torch.float32",
+      "values_read": 1,
+      "status": "ok"
+    },
+    {
+      "turn": 16,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+      "probe_sha256": "707ff9adf1de14409b69eab0db4ea0a49aaa04ff141bc2fa5994220e58edcdd1",
+      "status": "ok"
+    },
+    {
+      "turn": 17,
+      "tool": "compare",
+      "reference": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ref_last"
+      },
+      "actual": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.mine_default_nopad"
+      },
+      "status": "match"
+    },
+    {
+      "turn": 17,
+      "tool": "compare",
+      "reference": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ref_last"
+      },
+      "actual": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.mine_math_nopad"
+      },
+      "status": "mismatch"
+    },
+    {
+      "turn": 17,
+      "tool": "compare",
+      "reference": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ref_last"
+      },
+      "actual": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.mine_default_pad"
+      },
+      "status": "match"
+    },
+    {
+      "turn": 17,
+      "tool": "compare",
+      "reference": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.ref_last"
+      },
+      "actual": {
+        "run_id": "probe-5bddcf199a0d441f965f3970e9c5bcf9",
+        "step": 0,
+        "module": "@probe",
+        "call": 0,
+        "port": "output.mine_math_pad"
+      },
+      "status": "mismatch"
+    },
+    {
+      "turn": 18,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+      "probe_sha256": "59d5362d0e4e81f73ab35df11525ceddf1476b1478efb8ecc290a0ba358c6d68",
+      "status": "ok"
+    },
+    {
+      "turn": 19,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 1
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_nopad",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 1
+      },
+      "status": "match"
+    },
+    {
+      "turn": 19,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 1
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_pad",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 1
+      },
+      "status": "match"
+    },
+    {
+      "turn": 19,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 2
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_nopad",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 2
+      },
+      "status": "match"
+    },
+    {
+      "turn": 19,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.dbg",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 1
+      },
+      "shape": [
+        4
+      ],
+      "dtype": "torch.float32",
+      "values_read": 4,
+      "status": "ok"
+    },
+    {
+      "turn": 20,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.utils.compilation",
+      "status": "ok"
+    },
+    {
+      "turn": 20,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.engine.model_runner",
+      "status": "ok"
+    },
+    {
+      "turn": 20,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.linear",
+      "status": "ok"
+    },
+    {
+      "turn": 21,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.engine.model_runner",
+      "status": "ok"
+    },
+    {
+      "turn": 21,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.linear",
+      "status": "ok"
+    },
+    {
+      "turn": 21,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.utils.context",
+      "status": "ok"
+    },
+    {
+      "turn": 22,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.modeling_rope_utils.dynamic_rope_update",
+      "status": "ok"
+    },
+    {
+      "turn": 22,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.attn_factor",
+        "run_id": "probe-453f25c5fff5440f9565bbf3d01537eb",
+        "step": 0
+      },
+      "shape": [
+        1
+      ],
+      "dtype": "torch.float32",
+      "values_read": 1,
+      "status": "ok"
+    },
+    {
+      "turn": 22,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.kvcheck_nopad",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 2
+      },
+      "shape": [
+        1
+      ],
+      "dtype": "torch.float32",
+      "values_read": 1,
+      "status": "ok"
+    },
+    {
+      "turn": 22,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.dbg",
+        "run_id": "probe-a815213bf30d4190bbfc364f3333104c",
+        "step": 2
+      },
+      "shape": [
+        4
+      ],
+      "dtype": "torch.float32",
+      "values_read": 4,
+      "status": "ok"
+    },
+    {
+      "turn": 23,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 140,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+      "probe_sha256": "e7733f2caaa9a41c1b1fb1856d97d2c0d4135142c7462bcb3faefe63a7329be3",
+      "status": "ok"
+    },
+    {
+      "turn": 24,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 0
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_nopad",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 0
+      },
+      "status": "match"
+    },
+    {
+      "turn": 24,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 0
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_pad",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 0
+      },
+      "status": "match"
+    },
+    {
+      "turn": 24,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.yarn_check",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 0
+      },
+      "shape": [
+        3
+      ],
+      "dtype": "torch.float32",
+      "values_read": 3,
+      "status": "ok"
+    },
+    {
+      "turn": 24,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 2
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine_pad",
+        "run_id": "probe-c1d21e709b16439a937dde5fc05c246c",
+        "step": 2
+      },
+      "status": "match"
+    },
+    {
+      "turn": 25,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.rotate_half",
+      "status": "ok"
+    },
+    {
+      "turn": 25,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.models.deepseek_v3.modeling_deepseek_v3.DeepseekV3Model",
+      "status": "ok"
+    },
+    {
+      "turn": 26,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.models.qwen3",
+      "status": "ok"
+    },
+    {
+      "turn": 27,
+      "tool": "read_code",
+      "target": "engine",
+      "view": "source",
+      "ref": "nanovllm.layers.request_state",
+      "status": "ok"
+    },
+    {
+      "turn": 28,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-68f290d1bf2844ea8163a94931cc65b6",
+      "probe_sha256": "4dc26b159e7f34f4d1c37e414dcda1916f8e5e29798202aa4129492272b44995",
+      "status": "ok"
+    },
+    {
+      "turn": 29,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-68f290d1bf2844ea8163a94931cc65b6",
+        "step": 0
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine",
+        "run_id": "probe-68f290d1bf2844ea8163a94931cc65b6",
+        "step": 0
+      },
+      "status": "mismatch"
+    },
+    {
+      "turn": 29,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.scale_check",
+        "run_id": "probe-68f290d1bf2844ea8163a94931cc65b6",
+        "step": 0
+      },
+      "shape": [
+        2
+      ],
+      "dtype": "torch.float32",
+      "values_read": 2,
+      "status": "ok"
+    },
+    {
+      "turn": 30,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-779798660e94448589a839db01bff650",
+      "probe_sha256": "1247f454981f82365bb5ff844c944437f2e99d2ec240dec21b8fbad69d02958a",
+      "status": "error",
+      "error": "shape '[1, 4]' is invalid for input of size 8"
+    },
+    {
+      "turn": 31,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-7f1261d8bfa549f7abd4d8f537aaa672",
+      "probe_sha256": "60d7afb62a5ef7335887dd2718deeb8d85c6deb157825d78ba2c07b99b78f1ad",
+      "status": "ok"
+    },
+    {
+      "turn": 32,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.info",
+        "run_id": "probe-7f1261d8bfa549f7abd4d8f537aaa672",
+        "step": 0
+      },
+      "shape": [
+        10
+      ],
+      "dtype": "torch.float32",
+      "values_read": 10,
+      "status": "ok"
+    },
+    {
+      "turn": 32,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.info",
+        "run_id": "probe-7f1261d8bfa549f7abd4d8f537aaa672",
+        "step": 1
+      },
+      "shape": [
+        10
+      ],
+      "dtype": "torch.float32",
+      "values_read": 10,
+      "status": "ok"
+    },
+    {
+      "turn": 33,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+      "probe_sha256": "e03e6070fc59c7d08e93a70e6e1560a3b3626e41fada96569c6f446451835543",
+      "status": "ok"
+    },
+    {
+      "turn": 34,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 0
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 0
+      },
+      "status": "match"
+    },
+    {
+      "turn": 34,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 1
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 1
+      },
+      "status": "match"
+    },
+    {
+      "turn": 34,
+      "tool": "compare",
+      "reference": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.ref_last",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 2
+      },
+      "actual": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.mine",
+        "run_id": "probe-0a46f31cd75447609753324e87fc5088",
+        "step": 2
+      },
+      "status": "match"
+    },
+    {
+      "turn": 36,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 768,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-f323ab94cdda4e3992988e581b0d5a62",
+      "probe_sha256": "b5b9af1a16af291c90a4798814a8911ae2956cf0fd32e111f62ead41692de0fa",
+      "status": "error",
+      "error": "运行存储或可用磁盘不足，单次上限 268435456 字节，请缩短输入或缩小 watch"
+    },
+    {
+      "turn": 37,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-3ad6a1c7351f4cc4a7a52a247c2319b2",
+      "probe_sha256": "0343344dfe344ce18b62c36e6b1d55f4e1f468cd3d690e2a55b3043d240b64bb",
+      "status": "ok"
+    },
+    {
+      "turn": 38,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.diffs",
+        "run_id": "probe-3ad6a1c7351f4cc4a7a52a247c2319b2",
+        "step": 0
+      },
+      "shape": [
+        8
+      ],
+      "dtype": "torch.float32",
+      "values_read": 8,
+      "status": "ok"
+    },
+    {
+      "turn": 39,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-5a81c69b669946aea5bfde9ecc341d4a",
+      "probe_sha256": "423218e2460d5cd59bdb22d6cd1e91d75604f883b8e7e631c0cf69e6053a9b7f",
+      "status": "ok"
+    },
+    {
+      "turn": 41,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 2,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-bef20d555a7347b5b7521e0da8e9e511",
+      "probe_sha256": "021ed27e47f5b206a0ec953942a73720d2b7d811ecca62b6d3bd3ecd714d4050",
+      "status": "ok"
+    },
+    {
+      "turn": 43,
+      "tool": "observe",
+      "selector": {
+        "call": 0,
+        "module": "@probe",
+        "port": "output.diffs",
+        "run_id": "probe-5a81c69b669946aea5bfde9ecc341d4a",
+        "step": 0
+      },
+      "shape": [
+        11
+      ],
+      "dtype": "torch.float32",
+      "values_read": 11,
+      "status": "ok"
+    },
+    {
+      "turn": 43,
+      "tool": "read_code",
+      "target": "hf",
+      "view": "source",
+      "ref": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+      "status": "ok"
+    },
+    {
+      "turn": 45,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 768,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-f2c9cd48a99d4e279b86d16bb7201385",
+      "probe_sha256": "63038926447d430de959fb0962f8f57a04e0665ef7edf2e42bec208e01872bbd",
+      "status": "error",
+      "error": "'' 的 output.logits，step=0，shape=[1, 768, 102400]，314572800 字节。运行存储或可用磁盘不足，单次上限 268435456 字节，请缩短输入或缩小 watch。可只监看需要的模块。probe 模式仅需返回值时，显式传 watch=[]。"
+    },
+    {
+      "turn": 47,
+      "tool": "run_model",
+      "target": "probe",
+      "prompt_tokens": 3,
+      "decode_tokens": 1,
+      "watch": [
+        ""
+      ],
+      "run_id": "probe-8f4641817c0c401f8099e630b7c9fe82",
+      "probe_sha256": "f7e832989aaf42903385f28c9c5a4e3ae916593e0351b69b8d8de6a3ab3e73cb",
+      "status": "ok"
+    }
+  ]
+}
