@@ -63,6 +63,7 @@ class TestReference(unittest.TestCase):
         prefill, decode, info = self.trace(SegmentedKV(), prompts, [0, 3, 4], [8])
         self.assertFalse(info["crop"]["ok"])
         self.assertFalse(info["multi_token"]["ok"])
+        self.assertIn("后缀", info["reason"])
         self.assertEqual([v[0].item() for v in prefill + decode], [265, 212, 199, 217])
         self.assertFalse(ev.compare_logits(torch.tensor([218., -217.]), decode[0], exact=True)["ok"])
 
@@ -140,6 +141,10 @@ class TestReference(unittest.TestCase):
                 self.assertFalse(info["crop"]["ok"])
                 self.assertEqual(info["multi_token"]["ok"], not bad_chunk)
                 self.assertEqual(info["prefix_strategy"], "rebuild_and_step")
+                self.assertEqual(info["scored_input_shapes"], {
+                    "prefill": [{"input_ids": [1, 5]}, {"input_ids": [1, 1]}],
+                    "decode": [{"input_ids": [1, 1]}],
+                })
 
     def test_unreliable_serial_continuation_is_diagnosed_without_candidate(self):
         with self.assertRaisesRegex(ValueError, "HF"):
@@ -160,6 +165,11 @@ class TestReference(unittest.TestCase):
             after = model(torch.tensor([[7]]), past_key_values=last.past_key_values, logits_to_keep=1)
         a, b, info = self.trace(model, prompts, [0, 3, 4], [7])
         self.assertEqual(info["prefix_strategy"], "full_kv_snapshot")
+        self.assertIn("后缀", info["reason"])
+        self.assertEqual(info["scored_input_shapes"], {
+            "prefill": [{"input_ids": [1, 4]}, {"input_ids": [1, 2]}, {"input_ids": [1, 1]}],
+            "decode": [{"input_ids": [1, 1]}],
+        })
         for got, expected in zip(a + b, [prior, middle, last, after], strict=True):
             self.assertTrue(torch.equal(got, expected.logits[0, -1]))
 
@@ -222,11 +232,40 @@ class TestReference(unittest.TestCase):
                         prefill, decode, info = self.trace(model, [first, branch], [0, hit], continuation)
                         self.assertEqual((len(prefill), len(decode)), (2, 8))
                         self.assertEqual(info["cache_name"], cache_name)
+                        self.assertEqual(info["scored_input_shapes"], {
+                            "prefill": [{"input_ids": [1, 5]}, {"input_ids": [1, 1 if hit else 5]}],
+                            "decode": [{"input_ids": [1, 1]}] * 8,
+                        })
                         for row, cached, full in zip(prefill + decode, expected, full_rows, strict=True):
                             self.assertEqual(row.shape, (37,))
                             self.assertTrue(torch.isfinite(row).all())
                             torch.testing.assert_close(row, cached, atol=0, rtol=0)
                             torch.testing.assert_close(row, full, atol=1e-5, rtol=1e-5)
+
+    def test_scored_shapes_use_embeddings_prepared_by_hf_generation(self):
+        from transformers import MambaConfig, MambaForCausalLM
+
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(41)
+            config = MambaConfig(vocab_size=37, hidden_size=16, state_size=4, num_hidden_layers=2)
+            model = MambaForCausalLM(config).eval()
+        prepare = model.prepare_inputs_for_generation
+
+        def with_embeddings(*args, **kwargs):
+            inputs = prepare(*args, **kwargs)
+            inputs["inputs_embeds"] = model.get_input_embeddings()(inputs["input_ids"])
+            inputs["input_ids"] = None
+            return inputs
+
+        info = {}
+        with patch.object(model, "prepare_inputs_for_generation", with_embeddings), patch.object(
+            ev, "load_reference_model", return_value=model
+        ):
+            ev.reference_steps(".", [[5, 7, 11, 13, 17]], [0, 3], [29], 1, diagnostics=info)
+        self.assertEqual(info["scored_input_shapes"], {
+            "prefill": [{"inputs_embeds": [1, 5, 16]}, {"inputs_embeds": [1, 1, 16]}],
+            "decode": [{"inputs_embeds": [1, 1, 16]}],
+        })
 
     def test_verdict_distinguishes_candidate_and_reference_failures(self):
         # 仅替代引擎和权重装载，保留 evaluate 的完整判定。

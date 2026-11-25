@@ -209,6 +209,12 @@ def _probe_reuse(call, tokens, info, model_dtype):
     info["probe_prefix_tokens"] = n
 
 
+def _forward_with_input_shapes(model, **inputs):
+    shapes = {key: list(inputs[key].shape) for key in ("input_ids", "inputs_embeds")
+              if isinstance(inputs.get(key), torch.Tensor)}
+    return model(**inputs), shapes
+
+
 def _generation_steps(model, history, prompt_length, supports_keep, diagnostics):
     """由 HF 初始化本次请求并逐步接回其状态。每次只向模型暴露已消费的词元。"""
     from transformers.generation.configuration_utils import GenerationMode
@@ -226,7 +232,7 @@ def _generation_steps(model, history, prompt_length, supports_keep, diagnostics)
     for end in range(prompt_length, len(history) + 1):
         inputs = model.prepare_inputs_for_generation(ids[:, :end], **kwargs)
         inputs["return_dict"] = True
-        out = model(**inputs)
+        out, shapes = _forward_with_input_shapes(model, **inputs)
         cache_name = next((name for name in ALL_CACHE_NAMES if out.get(name) is not None), None)
         if cache_name is not None:
             diagnostics.update(cache_name=cache_name, cache_class=type(out[cache_name]).__name__)
@@ -234,12 +240,16 @@ def _generation_steps(model, history, prompt_length, supports_keep, diagnostics)
             kwargs = model._update_model_kwargs_for_generation(out, kwargs, is_encoder_decoder=False)
             if cache_name is None or not any(kwargs.get(name) is not None for name in ALL_CACHE_NAMES):
                 raise ValueError(f"HF 生成接口在长度 {end} 处未传回续写状态")
-        yield end, out
+        yield end, out, shapes
 
 
 @torch.inference_mode()
 def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
-    """按请求顺序计算各提示末位、最后一个提示的逐词续写。仅接受词元与命中长度。"""
+    """按请求顺序计算各提示末位和最后一个提示的逐词续写。
+
+    scored_input_shapes 与返回的两组分数逐项对应。reference_steps 请求续写时，
+    prefill 的末项对应生成请求的预填充。
+    """
     if not prompts or len(prefix_lengths) != len(prompts):
         raise ValueError("前缀长度记录与实际请求数不符")
     for seq, prefix in zip(prompts, prefix_lengths):
@@ -250,27 +260,31 @@ def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
     model_dtype = getattr(model, "dtype", None)
     diagnostics["dtype"] = str(model_dtype) if model_dtype is not None else None
     diagnostics["attention_backend"] = getattr(getattr(model, "config", None), "_attn_implementation", None)
+    diagnostics["scored_input_shapes"] = {"prefill": [], "decode": []}
 
     def call(ids, past=None, *, keep=1, use_cache=True):
         options = {"logits_to_keep": keep} if supports_keep else {}
         if past is not None or "past_key_values" in forward_params:
             options["past_key_values"] = past
-        return model(input_ids=torch.tensor([ids], device=model.device), use_cache=use_cache, **options)
+        return _forward_with_input_shapes(model, input_ids=torch.tensor([ids], device=model.device),
+                                          use_cache=use_cache, **options)
 
-    def score(output):
+    def score(output, shapes, phase):
         row = output.logits[0, -1]
         if row.ndim != 1 or not row.numel() or not torch.isfinite(row).all():
             raise ValueError("HF 未返回有限的完整词表分数")
-        return row.detach().to(device="cpu", copy=True)
+        row = row.detach().to(device="cpu", copy=True)
+        diagnostics["scored_input_shapes"][phase].append(shapes)
+        return row
 
     def check_history(out, history):
-        full = call(history, use_cache=False)
+        full, _ = call(history, use_cache=False)
         check = _hf_consistency(out.logits[0, -1], full.logits[0, -1], model_dtype or out.logits.dtype)
         if not check["ok"]:
             raise ValueError(f"HF 逐词缓存与从头计算在长度 {len(history)} 处不一致：{check}")
 
     sample = max(prompts, key=len)[:8]
-    cache = getattr(call(sample), "past_key_values", None)
+    cache = getattr(call(sample)[0], "past_key_values", None)
     if cache is None and callable(getattr(model, "prepare_inputs_for_generation", None)):
         diagnostics.update(prefix_strategy="rebuild_and_step", cache_class=None,
                            reason="通过原生生成接口重建前缀并逐词续写")
@@ -279,50 +293,50 @@ def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
         prefill, decode = [], []
         for index, (seq, prefix) in enumerate(zip(prompts, prefix_lengths)):
             history = [*seq, *continuation] if index == len(prompts) - 1 else seq
-            for end, out in _generation_steps(model, history, prefix or len(seq), supports_keep, diagnostics):
+            for end, out, shapes in _generation_steps(model, history, prefix or len(seq), supports_keep, diagnostics):
                 if end >= len(seq):
                     check_history(out, history[:end])
-                    rows = prefill if end == len(seq) else decode
-                    rows.append(score(out))
+                    phase, rows = ("prefill", prefill) if end == len(seq) else ("decode", decode)
+                    rows.append(score(out, shapes, phase))
         return prefill, decode
     if cache is None and (continuation or any(prefix_lengths)):
         raise ValueError("HF 未返回续写所需的历史缓存")
     full_kv = _full_kv(cache)
     diagnostics.update(cache_class=type(cache).__name__,
                        prefix_strategy="full_kv_snapshot" if full_kv else "rebuild_and_step",
-                       reason="逐层完整 DynamicLayer 键值历史" if full_kv else "缓存含其他或未知状态，独立重建目标前缀")
-    _probe_reuse(call, sample, diagnostics, model_dtype)
+                       reason="命中前缀时，取此前实际产生的前缀 KV 快照作为 past_key_values，"
+                              "将剩余后缀一次传入 HF 前向评分" if full_kv else "缓存含其他或未知状态，独立重建目标前缀")
+    _probe_reuse(lambda *args, **kwargs: call(*args, **kwargs)[0], sample, diagnostics, model_dtype)
     if full_kv and any(diagnostics[k]["ok"] is False for k in ("crop", "multi_token")):
-        diagnostics["reason"] = ("跨形状探针分数不一致。按已验证的完整 KV 结构复制原分段产生的逐位置键值，"
-                                 "保持实际命中的输入形状进行 HF 评分")
+        diagnostics["reason"] += "。跨形状探针分数不一致，快照保留原分段产生的逐位置键值"
     saved = []
     prefill, decode = [], []
     for seq, prefix in zip(prompts, prefix_lengths):
         if not prefix:
-            out = call(seq)
+            out, shapes = call(seq)
         elif full_kv:
             # 快照保留产生这些页时的实际分段、矩阵形状和舍入。
             prior = next(((tokens, past) for tokens, past in reversed(saved) if tokens[:prefix] == seq[:prefix]), None)
             if prior is None:
                 raise ValueError(f"HF 缺少匹配前 {prefix} 个词元的完整 KV 快照")
             tokens, past = prior
-            out = call(seq[prefix:], _kv_snapshot(past, len(tokens), prefix))
+            out, shapes = call(seq[prefix:], _kv_snapshot(past, len(tokens), prefix))
         else:
-            out = call(seq[:prefix])
+            out, shapes = call(seq[:prefix])
             for token in seq[prefix:]:
-                out = call([token], out.past_key_values)
+                out, shapes = call([token], out.past_key_values)
         if full_kv:
             saved.append((seq, out.past_key_values))
         else:
             check_history(out, seq)
-        prefill.append(score(out))
+        prefill.append(score(out, shapes, "prefill"))
     history = list(prompts[-1])
     for token in continuation:
         history.append(token)
-        out = call([token], out.past_key_values)
+        out, shapes = call([token], out.past_key_values)
         if not full_kv:
             check_history(out, history)
-        decode.append(score(out))
+        decode.append(score(out, shapes, "decode"))
     return prefill, decode
 
 
