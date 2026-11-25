@@ -58,12 +58,23 @@ def checked_prompt_chunks(inputs, decode):
     prompt = inputs.get("prompt_ids")
     check_ids(prompt, decode)
     chunks = inputs.get("prompt_chunks", [len(prompt)])
-    if (not isinstance(chunks, list) or not chunks or any(type(n) is not int or n < 1 for n in chunks)
-            or sum(chunks) != len(prompt)):
-        raise ValueError("prompt_chunks 需要正整数列表，长度之和须等于 prompt_ids 的词元数")
+    if not isinstance(chunks, list) or not chunks or any(type(n) is not int or n < 1 for n in chunks):
+        raise ValueError("prompt_chunks 需要非空的正整数列表")
+    total = sum(chunks)
+    if total != len(prompt):
+        message = f"当前提示有 {len(prompt)} 个词元，prompt_chunks 总和为 {total}。请将分段总和调为 {len(prompt)}。"
+        if total + len(decode) <= MAX_TOKENS and len(chunks) + len(decode) <= MAX_STEPS:
+            message += ("若要改用本次公开文本（无自定义用例时为默认文本），请在 run_model 指定 "
+                        f"public_prompt_length={total}，省略 prompt_ids。")
+        raise ValueError(message)
     if len(chunks) + len(decode) > MAX_STEPS:
         raise ValueError(f"prompt_chunks 分段与逐词续写合计最多 {MAX_STEPS} 步")
     return chunks
+
+
+def token_ids_sha256(ids):
+    """与 diagnose 的 token_ids_sha256 使用相同的 JSON 整数列表编码。"""
+    return hashlib.sha256(json.dumps(ids).encode()).hexdigest()
 
 
 def check_watch(watch):
@@ -371,6 +382,20 @@ def validate_provenance(run_id, p, calibration):
         raise ValueError("证据来源与宿主分配的运行身份不符")
     # 旧清单的提示总是一次前向。仅在内存中补全，保留原发布摘要。
     p["prompt_chunks"] = checked_prompt_chunks(p, p.get("decode_ids"))
+    source = p.get("prompt_source", "prompt_ids")
+    if source not in ("prompt_ids", "default_public", "public_case"):
+        raise ValueError("无效的提示词元来源")
+    if "prompt_source" in p or "token_ids_sha256" in p:
+        if p.get("token_ids_sha256") != token_ids_sha256(p["prompt_ids"]):
+            raise ValueError("提示词元与 token_ids_sha256 摘要不符")
+    public = source != "prompt_ids"
+    for field, required in (("prompt_sha256", public), ("public_case_sha256", source == "public_case")):
+        if (field in p) != required or (required and not (isinstance(p[field], str) and DIGEST.fullmatch(p[field]))):
+            raise ValueError(f"提示来源与 {field} 摘要不符")
+    length = p.get("public_prompt_length")
+    if (("public_prompt_length" in p) != public
+            or (public and (type(length) is not int or length != len(p["prompt_ids"])))):
+        raise ValueError("公开提示长度与实际词元不符")
     check_watch(p.get("watch"))
     for field in ("model_dir", "model_class", "model_type", "dtype", "device", "device_backend",
                   "torch_version", "transformers_version"):

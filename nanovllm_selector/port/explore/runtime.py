@@ -461,9 +461,24 @@ class DockerRuntime:
                 if name != "run_model":
                     result = self._invoke(job, command, request=request, mounts=mounts)
                 else:
-                    target = arguments.get("target")
-                    if target not in ("hf", "probe") or (target == "hf" and "probe" in arguments):
-                        raise ValueError("探针只能在 probe 运行中执行")
+                    if "target" not in arguments:
+                        raise ValueError("run_model 缺少 target，请指定 'hf' 或 'probe'")
+                    target = arguments["target"]
+                    if target not in ("hf", "probe"):
+                        raise ValueError("run_model 的 target 只接受 'hf' 或 'probe'")
+                    if target == "hf" and "probe" in arguments:
+                        raise ValueError("target='hf' 不能带 probe 源码。运行探针请指定 target='probe'")
+                    if "public_prompt_length" in arguments:
+                        case = self.public_case
+                        frozen = self.out_dir / "public_case.json"
+                        if case is None and os.path.lexists(frozen):
+                            case = PublicCase.read(frozen)
+                        if case is not None:
+                            path = job / "public_case.json"
+                            path.write_bytes(case.to_bytes())
+                            path.chmod(0o444)
+                            command.extend(["--public-case", "/public_case.json"])
+                            mounts.append((path, "/public_case.json"))
                     run_id = f"{target}-{uuid.uuid4().hex}"
                     arguments["run_id"] = run_id
                     destination = runs / run_id

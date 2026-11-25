@@ -57,6 +57,9 @@ def key(run_id, step, module, port, call=0):
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from tokenizers import Tokenizer, models, pre_tokenizers, processors
+        from transformers import PreTrainedTokenizerFast
+
         parent = Path(__file__).resolve().parents[3] / "tmp" / "explore-evidence-cpu"
         parent.mkdir(parents=True, exist_ok=True)
         temp = tempfile.TemporaryDirectory(dir=parent, prefix="fixture-")
@@ -70,15 +73,21 @@ class EvidenceTests(unittest.TestCase):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(17)
             LlamaForCausalLM(config).save_pretrained(cls.model, safe_serialization=True)
+        vocab = {"[UNK]": 0, "[BOS]": 1, "The": 2, "quick": 3, "field": 4, "公开": 5}
+        tokenizer = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
+        tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
+        tokenizer.post_processor = processors.TemplateProcessing(single="[BOS] $A", special_tokens=[("[BOS]", 1)])
+        cls.tokenizer = PreTrainedTokenizerFast(tokenizer_object=tokenizer, unk_token="[UNK]")
+        cls.tokenizer.save_pretrained(cls.model)
 
     def request(self, tool, **arguments):
         from nanovllm_selector.port.explore.worker import dispatch
 
         return dispatch(self.model, self.runs, {"tool": tool, "arguments": arguments})
 
-    def cli(self, tool, **arguments):
+    def cli(self, tool, *, worker_options=(), **arguments):
         process = subprocess.run(
-            [sys.executable, "-B", "-m", WORKER, "--model", str(self.model), "--runs", str(self.runs)],
+            [sys.executable, "-B", "-m", WORKER, "--model", str(self.model), "--runs", str(self.runs), *worker_options],
             input=json.dumps({"tool": tool, "arguments": arguments}), text=True,
             capture_output=True, timeout=90, check=True,
         )
@@ -162,7 +171,7 @@ def probe(model, step, inputs, output):
         script = """def probe(model, step, inputs, output):
     return {"ids": inputs["input_ids"], "positions": inputs["cache_position"], "logits": output.logits}
 """
-        measured = self.request("run_model", target="probe", run_id=probe, watch=[], probe=script, **args)
+        measured = self.cli("run_model", target="probe", run_id=probe, watch=[], probe=script, **args)
         for run in (native, measured):
             self.assertEqual(run["steps"], len(segments))
             self.assertEqual(run["provenance"]["prompt_chunks"], [2, 3, 1])
@@ -216,6 +225,96 @@ def probe(model, step, inputs, output):
         observed = self.request("observe", **key(directory.name, MAX_STEPS - 1, "@probe", "output.position"))
         self.assertEqual(observed["values"], [MAX_STEPS])
 
+    def test_public_prompt_length_replays_official_tokens_in_hf_and_probe(self):
+        from ..evaluate import FILLER_TEXT
+        from .judge import _inputs
+        from .public_case import PublicCase
+        from .worker import run_model
+
+        custom = PublicCase("公开 field " * 320, (256, 540))
+        case_file = self.root / "worker-public-case.json"
+        case_file.write_bytes(custom.to_bytes())
+        for source, case, text in (("default_public", None, FILLER_TEXT), ("public_case", custom, custom.text)):
+            with self.subTest(source=source):
+                args = dict(public_prompt_length=540, prompt_chunks=[256, 284], decode_ids=[6])
+                expected = _inputs(self.model, text, [540])[1][0]
+                self.assertEqual(expected, self.tokenizer.encode(text)[:540])
+                hf, probe = source + "-hf", source + "-probe"
+                (self.runs / hf).mkdir()
+                (self.runs / probe).mkdir()
+                native = run_model(self.model, self.runs, dict(args, run_id=hf, target="hf"), public_case=case)
+                self.assertTrue(native["hf_reliable"])
+                self.assertEqual([row["step"] for row in native["calibration"]["steps"]], [0, 1, 2])
+                measured = self.cli("run_model", worker_options=("--public-case", str(case_file)) if case else (),
+                                    run_id=probe, target="probe", watch=[], **args,
+                                    probe="def probe(model, step, inputs, output): return {'ids': inputs['input_ids']}")
+                self.assertTrue(measured["ok"], measured.get("error"))
+                for run_id in (hf, probe):
+                    p = self.request("observe", run_id=run_id, limit=0)["provenance"]
+                    self.assertEqual((p["prompt_source"], p["public_prompt_length"], p["prompt_chunks"]),
+                                     (source, 540, [256, 284]))
+                    self.assertEqual(p["prompt_ids"], expected)
+                    self.assertEqual(p["token_ids_sha256"], hashlib.sha256(json.dumps(expected).encode()).hexdigest())
+                    self.assertEqual(p["prompt_sha256"], hashlib.sha256(text.encode()).hexdigest())
+                    self.assertEqual(p.get("public_case_sha256"), case.sha256 if case else None)
+                for step, ids in enumerate((expected[:256], expected[256:], [6])):
+                    actual = key(probe, step, "@probe", "output.ids")
+                    values = []
+                    for offset in range(0, len(ids), 256):
+                        values.extend(self.request("observe", **actual, offset=offset, limit=256)["values"])
+                    self.assertEqual(values, ids)
+                    result = self.request("compare", reference=key(hf, step, "", "input.kwargs.input_ids"), actual=actual)
+                    self.assertEqual(result["status"], "match")
+        with self.assertRaisesRegex(ValueError, "分词器"):
+            run_model(self.model, self.runs, dict(args, run_id=hf, target="hf"),
+                      public_case=PublicCase("field", (1,)))
+
+    def test_prompt_choice_limits_and_chunk_error_give_an_explicit_public_alternative(self):
+        from .evidence import MAX_TOKENS
+        from .session import TOOLS
+
+        run_id = "invalid-prompt-choice"
+        (self.runs / run_id).mkdir()
+        for extra, error in [
+            ({}, "prompt_ids.*public_prompt_length"),
+            (dict(prompt_ids=[1], public_prompt_length=1), "prompt_ids.*public_prompt_length"),
+            *((dict(public_prompt_length=n), "public_prompt_length") for n in (None, 0, -1, True, 1.5, MAX_TOKENS + 1)),
+            (dict(public_prompt_length=MAX_TOKENS, decode_ids=[1]), "词元"),
+            (dict(public_prompt_length=3, holdout=True), "参数"),
+            (dict(public_prompt_length=3, public_case="/not-an-agent-input"), "参数"),
+        ]:
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, error):
+                self.request("run_model", target="hf", run_id=run_id, **extra)
+        with self.assertRaises(ValueError) as caught:
+            self.request("run_model", target="hf", run_id=run_id, prompt_ids=[1] * 762, prompt_chunks=[256, 284])
+        for phrase in ("762", "540", "prompt_chunks", "public_prompt_length=540", "公开文本", "prompt_ids"):
+            self.assertIn(phrase, str(caught.exception))
+        self.assertEqual(list((self.runs / run_id).iterdir()), [])
+        schema = next(t["function"]["parameters"] for t in TOOLS if t["function"]["name"] == "run_model")
+        self.assertEqual(schema["required"], ["target"])
+        self.assertEqual(schema["properties"]["public_prompt_length"]["minimum"], 1)
+        self.assertFalse({"holdout", "public_case", "text"} & schema["properties"].keys())
+
+    def test_prompt_id_digest_and_legacy_evidence(self):
+        run_id = "explicit-prompt-digest"
+        directory = self.runs / run_id
+        directory.mkdir()
+        args = dict(prompt_ids=[3, 1, 4], target="hf", run_id=run_id, watch=[])
+        result = self.request("run_model", **args)["provenance"]
+        self.assertEqual(result["prompt_source"], "prompt_ids")
+        self.assertNotIn("prompt_sha256", result)
+        path = directory / "manifest.json"
+        manifest = json.loads(path.read_bytes())
+        p = manifest["provenance"]
+        p["prompt_ids"].reverse()
+        self.seal(path, manifest)
+        with self.assertRaisesRegex(ValueError, "摘要"):
+            self.request("observe", run_id=run_id)
+        p["prompt_ids"] = args["prompt_ids"]
+        del p["prompt_source"], p["token_ids_sha256"]
+        self.seal(path, manifest)
+        self.assertEqual(self.request("observe", run_id=run_id)["provenance"]["prompt_ids"], args["prompt_ids"])
+
     def test_old_manifest_keeps_single_prefill_and_validates_new_step_counts(self):
         run_id = "legacy-chunks"
         (self.runs / run_id).mkdir()
@@ -256,17 +355,17 @@ def probe(model, step, inputs, output):
             state.pop("past_key_values")
             return state
 
-        cases = [("prepare_inputs_for_generation", shorten, [3], "prompt_chunks"),
-                 ("_update_model_kwargs_for_generation", drop_cache, [1, 2], "返回状态")]
-        for method, replacement, chunks, error in cases:
-            run_id = "incomplete-" + replacement.__name__
+        cases = [("prepare_inputs_for_generation", shorten, dict(prompt_ids=[1, 4, 7], prompt_chunks=[3]), "prompt_chunks"),
+                 ("prepare_inputs_for_generation", shorten, dict(public_prompt_length=3), "prompt_chunks"),
+                 ("_update_model_kwargs_for_generation", drop_cache, dict(prompt_ids=[1, 4, 7], prompt_chunks=[1, 2]), "返回状态")]
+        for index, (method, replacement, prompt, error) in enumerate(cases):
+            run_id = f"incomplete-{index}"
             directory = self.runs / run_id
             directory.mkdir()
             with self.subTest(method=method), patch.object(LlamaForCausalLM, method, replacement), self.assertRaisesRegex(
                 ValueError, error
             ):
-                self.request("run_model", run_id=run_id, target="hf", prompt_ids=[1, 4, 7],
-                             prompt_chunks=chunks, watch=[])
+                self.request("run_model", run_id=run_id, target="hf", watch=[], **prompt)
             self.assertFalse((directory / ".complete").exists())
 
     def test_saved_hf_run_lists_keys_and_compares_with_probe_in_a_fresh_worker(self):

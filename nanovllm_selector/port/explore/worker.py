@@ -11,6 +11,8 @@ from contextlib import ExitStack, redirect_stdout
 from copy import deepcopy
 from pathlib import Path
 
+from .public_case import PublicCase
+
 
 def checkpoint_files(model_dir):
     """记录本次实际选用的本地配置和 safetensors 权重，可复核分片来源。"""
@@ -362,21 +364,53 @@ def compact_run_reply(reply):
                 details_observe=dict(run_id=run_id, limit=0))
 
 
-def run_model(model_dir, runs, arguments):
+def resolve_prompt(model_dir, arguments, public_case):
+    from .evidence import MAX_TOKENS
+
+    if ("prompt_ids" in arguments) == ("public_prompt_length" in arguments):
+        raise ValueError("run_model 需要在 prompt_ids 与 public_prompt_length 中指定一项")
+    if "prompt_ids" in arguments:
+        return arguments["prompt_ids"], {"prompt_source": "prompt_ids"}
+    length = arguments["public_prompt_length"]
+    if type(length) is not int or not 1 <= length <= MAX_TOKENS:
+        raise ValueError(f"public_prompt_length 必须是 1 到 {MAX_TOKENS} 之间的正整数")
+    decode = arguments.get("decode_ids", [])
+    if not isinstance(decode, list) or length + len(decode) > MAX_TOKENS:
+        raise ValueError(f"提示和 decode_ids 合计最多 {MAX_TOKENS} 个词元")
+
+    from ..evaluate import FILLER_TEXT
+    from .judge import _inputs
+
+    text = FILLER_TEXT if public_case is None else public_case.text
+    _, (ids,) = _inputs(model_dir, text, [length])
+    info = dict(prompt_source="default_public", public_prompt_length=length,
+                prompt_sha256=hashlib.sha256(text.encode()).hexdigest())
+    if public_case is not None:
+        info.update(prompt_source="public_case", public_case_sha256=public_case.sha256)
+    return ids, info
+
+
+def run_model(model_dir, runs, arguments, *, public_case: PublicCase | None = None):
     import torch
 
     from .evidence import (
         MAX_RUN_BYTES, MAX_TENSOR_BYTES, Writer, check_watch, checked_prompt_chunks, run_directory, selector_page,
+        token_ids_sha256,
     )
 
-    allowed = {"run_id", "target", "prompt_ids", "prompt_chunks", "decode_ids", "watch", "probe"}
-    if set(arguments) - allowed or not {"run_id", "target", "prompt_ids"} <= arguments.keys():
+    allowed = {"run_id", "target", "prompt_ids", "public_prompt_length", "prompt_chunks", "decode_ids", "watch", "probe"}
+    if set(arguments) - allowed or not {"run_id", "target"} <= arguments.keys():
         raise ValueError("run_model 参数无效")
     target = arguments["target"]
     if target not in ("hf", "probe"):
         raise ValueError("target 需要为 hf 或 probe")
-    prompt, decode, watch = arguments["prompt_ids"], arguments.get("decode_ids", []), arguments.get("watch", [""])
+    prompt, prompt_info = resolve_prompt(model_dir, arguments, public_case)
+    arguments = dict(arguments, prompt_ids=prompt)
+    decode, watch = arguments.get("decode_ids", []), arguments.get("watch", [""])
     chunks = checked_prompt_chunks(arguments, decode)
+    if "public_prompt_length" in arguments:
+        arguments["prompt_chunks"] = chunks
+    prompt_info["token_ids_sha256"] = token_ids_sha256(prompt)
     check_watch(watch)
     source = arguments.get("probe")
     if target == "probe" and (not isinstance(source, str) or not 0 < len(source.encode()) <= 65536):
@@ -404,7 +438,7 @@ def run_model(model_dir, runs, arguments):
                           prompt_ids=prompt, prompt_chunks=chunks, decode_ids=decode, watch=watch, hf_reliable=reliable,
                           seed=0, state_scope="input 与 post_input 为调用前后实参；state 为直接 buffer 和张量属性；未公开的内部状态未知",
                           probe_sha256=hashlib.sha256(source.encode()).hexdigest() if source else None,
-                          tensor_limit_bytes=MAX_TENSOR_BYTES, run_limit_bytes=MAX_RUN_BYTES, **info)
+                          tensor_limit_bytes=MAX_TENSOR_BYTES, run_limit_bytes=MAX_RUN_BYTES, **prompt_info, **info)
         writer.finish(run_id, provenance, result)
         reply = dict(ok=True, status="unreliable" if reliable is False else "ok", hf_reliable=reliable,
                      run_id=run_id, steps=len(chunks) + len(decode), item_count=len(writer.items),
@@ -413,7 +447,7 @@ def run_model(model_dir, runs, arguments):
         return compact_run_reply(reply)
 
 
-def dispatch(model_dir: Path, runs: Path, request: dict) -> dict:
+def dispatch(model_dir: Path, runs: Path, request: dict, *, public_case: PublicCase | None = None) -> dict:
     if not isinstance(request, dict) or set(request) != {"tool", "arguments"} or not isinstance(request["arguments"], dict):
         raise ValueError("需要含 tool 和 arguments 的 JSON 对象")
     tool, arguments = request["tool"], request["arguments"]
@@ -422,7 +456,7 @@ def dispatch(model_dir: Path, runs: Path, request: dict) -> dict:
 
         return read_code(model_dir, arguments)
     if tool == "run_model":
-        return run_model(model_dir, runs, arguments)
+        return run_model(model_dir, runs, arguments, public_case=public_case)
     if tool == "observe":
         from .evidence import observe
 
@@ -438,13 +472,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--runs", required=True, type=Path)
+    parser.add_argument("--public-case", type=Path, help="宿主只读提供的本次公开用例")
     options = parser.parse_args()
     try:
         raw = sys.stdin.buffer.read(262145)
         if len(raw) > 262144:
             raise ValueError("工具请求超过 256 KiB")
         with redirect_stdout(sys.stderr):
-            result = dispatch(options.model, options.runs, json.loads(raw))
+            case = PublicCase.read(options.public_case) if options.public_case is not None else None
+            result = dispatch(options.model, options.runs, json.loads(raw), public_case=case)
         line = json.dumps(result, ensure_ascii=False, allow_nan=False)
     except Exception as exc:
         line = json.dumps({"ok": False, "status": "error", "error": str(exc)[:2000]}, ensure_ascii=False)

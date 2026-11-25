@@ -123,6 +123,56 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(list((self.out / "runs").iterdir()), [])
 
+    def test_run_model_explains_missing_invalid_and_incompatible_target(self):
+        for fields, words in [
+            ({}, ("缺少", "target", "hf", "probe")),
+            ({"target": "other"}, ("target", "hf", "probe")),
+            ({"target": "hf", "probe": "pass"}, ("target", "hf", "探针", "probe")),
+        ]:
+            args = dict(prompt_ids=[1], prompt_chunks=[1], watch=[], **fields)
+            with self.subTest(fields=fields), patch.object(self.runtime, "_invoke") as invoke:
+                result = self.runtime.call("run_model", args)
+                self.assertFalse(result["ok"])
+                for word in words:
+                    self.assertIn(word, result["error"])
+                invoke.assert_not_called()
+                self.assertEqual(args, dict(prompt_ids=[1], prompt_chunks=[1], watch=[], **fields))
+
+    def test_run_model_only_mounts_the_hosts_frozen_public_case_for_public_tokens(self):
+        from .public_case import PublicCase
+
+        case = PublicCase("公开的测量文本", (2, 4))
+        seen = []
+
+        def invoke(job, command, *, request, mounts, **options):
+            paths = {dst: src for src, dst in mounts}
+            extra = {dst: src for dst, src in paths.items() if dst != "/runs"}
+            if extra:
+                self.assertEqual(command[command.index("--public-case") + 1], "/public_case.json")
+                path = extra["/public_case.json"]
+                self.assertEqual(path.parent, job)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o444)
+                self.assertEqual(path.read_bytes(), case.to_bytes())
+            else:
+                self.assertNotIn("--public-case", command)
+            self.assertNotIn("--holdout", command)
+            self.assertNotIn(case.text, json.dumps(request, ensure_ascii=False))
+            seen.append(set(extra))
+            return {"ok": False, "error": "测试到达 worker"}
+
+        public = {"target": "hf", "public_prompt_length": 2}
+        with patch.object(self.runtime, "_invoke", side_effect=invoke):
+            self.runtime.call("run_model", public)
+            self.runtime.public_case = case
+            self.runtime.call("run_model", public)
+            self.runtime.call("run_model", {"target": "probe", "public_prompt_length": 4, "probe": "pass"})
+            self.runtime.call("run_model", {"target": "hf", "prompt_ids": [1]})
+            self.runtime.call("observe", {"run_id": "previous"})
+            (self.out / "public_case.json").write_bytes(case.to_bytes())
+            self.runtime.public_case = None
+            self.runtime.call("run_model", public)
+        self.assertEqual(seen, [set(), {"/public_case.json"}, {"/public_case.json"}, set(), set(), {"/public_case.json"}])
+
     def test_completed_hf_calibration_mismatch_can_still_be_observed(self):
         def unreliable(job, command, *, request, mounts, scratch, collect):
             collect.mkdir()
