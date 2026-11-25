@@ -53,6 +53,19 @@ def check_ids(prompt, decode):
         raise ValueError(f"需要非负整数词元、非空提示、最多 {MAX_TOKENS} 个词元及 {MAX_STEPS - 1} 步续写")
 
 
+def checked_prompt_chunks(inputs, decode):
+    """校验词元和总步数，返回每次预填充实际应消费的词元数。"""
+    prompt = inputs.get("prompt_ids")
+    check_ids(prompt, decode)
+    chunks = inputs.get("prompt_chunks", [len(prompt)])
+    if (not isinstance(chunks, list) or not chunks or any(type(n) is not int or n < 1 for n in chunks)
+            or sum(chunks) != len(prompt)):
+        raise ValueError("prompt_chunks 需要正整数列表，长度之和须等于 prompt_ids 的词元数")
+    if len(chunks) + len(decode) > MAX_STEPS:
+        raise ValueError(f"prompt_chunks 分段与逐词续写合计最多 {MAX_STEPS} 步")
+    return chunks
+
+
 def check_watch(watch):
     if (not isinstance(watch, list) or len(watch) > MAX_WATCH
             or any(not module_name(path) or path == "@probe" for path in watch)
@@ -290,7 +303,7 @@ def validate_item(item, index, run_id, provenance):
         raise ValueError("端口清单缺少字段")
     selector = {k: item[k] for k in KEY}
     validate_selector(dict(run_id=run_id, **selector))
-    if item["step"] > len(provenance["decode_ids"]):
+    if item["step"] >= len(provenance["prompt_chunks"]) + len(provenance["decode_ids"]):
         raise ValueError("清单中的 step 超过实际步数")
     if item["module"] == "@probe":
         if provenance["target"] != "probe" or item["call"] != 0:
@@ -356,7 +369,8 @@ def validate_provenance(run_id, p, calibration):
     issued = re.fullmatch(r"(hf|probe)-[a-f0-9]{32}", run_id)
     if issued and issued[1] != p["target"]:
         raise ValueError("证据来源与宿主分配的运行身份不符")
-    check_ids(p.get("prompt_ids"), p.get("decode_ids"))
+    # 旧清单的提示总是一次前向。仅在内存中补全，保留原发布摘要。
+    p["prompt_chunks"] = checked_prompt_chunks(p, p.get("decode_ids"))
     check_watch(p.get("watch"))
     for field in ("model_dir", "model_class", "model_type", "dtype", "device", "device_backend",
                   "torch_version", "transformers_version"):
@@ -377,7 +391,8 @@ def validate_provenance(run_id, p, calibration):
             raise ValueError("探针证据来源无效")
         return
     steps = calibration.get("steps")
-    if (probe_hash is not None or not isinstance(steps, list) or len(steps) != len(p["decode_ids"]) + 1
+    expected_steps = len(p["prompt_chunks"]) + len(p["decode_ids"])
+    if (probe_hash is not None or not isinstance(steps, list) or len(steps) != expected_steps
             or status not in ("match", "mismatch") or p["hf_reliable"] is not (status == "match")):
         raise ValueError("HF 证据校准状态无效")
     reliable = True

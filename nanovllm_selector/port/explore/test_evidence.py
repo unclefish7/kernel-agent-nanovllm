@@ -151,6 +151,124 @@ def probe(model, step, inputs, output):
         self.assertEqual(self.request("compare", reference=previous,
                                       actual=key("probe", 1, "", "input." + path))["status"], "match")
 
+    def test_prompt_chunks_match_independent_cached_forwards_and_probe_steps(self):
+        prompt = [1, 4, 7, 3, 5, 8]
+        segments = [[1, 4], [7, 3, 5], [8], [2], [6]]
+        args = dict(prompt_ids=prompt, prompt_chunks=[2, 3, 1], decode_ids=[2, 6])
+        hf, probe = "chunked-hf", "chunked-probe"
+        (self.runs / hf).mkdir()
+        (self.runs / probe).mkdir()
+        native = self.request("run_model", target="hf", run_id=hf, watch=[""], **args)
+        script = """def probe(model, step, inputs, output):
+    return {"ids": inputs["input_ids"], "positions": inputs["cache_position"], "logits": output.logits}
+"""
+        measured = self.request("run_model", target="probe", run_id=probe, watch=[], probe=script, **args)
+        for run in (native, measured):
+            self.assertEqual(run["steps"], len(segments))
+            self.assertEqual(run["provenance"]["prompt_chunks"], [2, 3, 1])
+        self.assertTrue(native["hf_reliable"])
+        self.assertEqual([row["step"] for row in native["calibration"]["steps"]], list(range(len(segments))))
+
+        model = LlamaForCausalLM.from_pretrained(self.model, local_files_only=True).eval()
+        start, past = 0, None
+        with torch.inference_mode():
+            for step, ids in enumerate(segments):
+                tokens = torch.tensor([ids])
+                end = start + len(ids)
+                expected = model(input_ids=tokens, past_key_values=past, use_cache=True,
+                                 attention_mask=torch.ones(1, end, dtype=torch.long))
+                past = expected.past_key_values
+                if step == 1:
+                    self.assertFalse(torch.equal(expected.logits, model(input_ids=tokens).logits))
+                for port, values in (("ids", ids), ("positions", list(range(start, end)))):
+                    observed = self.request("observe", **key(probe, step, "@probe", "output." + port))
+                    self.assertEqual(observed["values"], values)
+                selector = key(hf, step, "", "output.logits")
+                logits = self.request("observe", **selector, limit=256)
+                self.assertEqual(logits["item"]["shape"], list(expected.logits.shape))
+                self.assertEqual(logits["values"], expected.logits.flatten().tolist())
+                compared = self.request("compare", reference=selector, actual=key(probe, step, "@probe", "output.logits"))
+                self.assertEqual(compared["status"], "match")
+                start = end
+        self.assertEqual(self.request("compare", reference=key(hf, 0, "", "output.past_key_values.layers.0.keys"),
+                                     actual=key(hf, 1, "", "input.kwargs.past_key_values.layers.0.keys"))["status"],
+                         "match")
+
+    def test_prompt_chunks_validate_sizes_and_combined_step_limit(self):
+        from nanovllm_selector.port.explore.evidence import MAX_STEPS
+        from nanovllm_selector.port.explore.session import TOOLS
+
+        schema = next(t["function"]["parameters"] for t in TOOLS if t["function"]["name"] == "run_model")
+        self.assertEqual(schema["properties"]["prompt_chunks"]["items"], {"type": "integer", "minimum": 1})
+        self.assertNotIn("prompt_chunks", schema["required"])
+        directory = self.runs / "chunk-limits"
+        directory.mkdir()
+        args = dict(target="probe", run_id=directory.name, prompt_ids=[1, 4, 7], watch=[],
+                    probe="def probe(model, step, inputs, output): return {'position': inputs['cache_position']}")
+        for chunks in (None, [], "3", [1, 0, 2], [-1, 4], [True, 2], [1.0, 2], [1, 1], [4]):
+            with self.subTest(chunks=chunks), self.assertRaisesRegex(ValueError, "prompt_chunks"):
+                self.request("run_model", **args, prompt_chunks=chunks)
+        with self.assertRaisesRegex(ValueError, "步"):
+            self.request("run_model", **args, prompt_chunks=[1, 2], decode_ids=[2] * (MAX_STEPS - 1))
+        self.assertEqual(list(directory.iterdir()), [])
+        run = self.request("run_model", **args, prompt_chunks=[1, 2], decode_ids=[2] * (MAX_STEPS - 2))
+        self.assertEqual(run["steps"], MAX_STEPS)
+        observed = self.request("observe", **key(directory.name, MAX_STEPS - 1, "@probe", "output.position"))
+        self.assertEqual(observed["values"], [MAX_STEPS])
+
+    def test_old_manifest_keeps_single_prefill_and_validates_new_step_counts(self):
+        run_id = "legacy-chunks"
+        (self.runs / run_id).mkdir()
+        self.request("run_model", target="hf", run_id=run_id, prompt_ids=[1, 4, 7], decode_ids=[2], watch=[""])
+        path = self.runs / run_id / "manifest.json"
+        manifest = json.loads(path.read_bytes())
+        manifest["provenance"].pop("prompt_chunks", None)
+        self.seal(path, manifest)
+        original = path.read_bytes()
+        listing = self.request("observe", run_id=run_id, limit=0)
+        self.assertEqual(listing["provenance"]["prompt_chunks"], [3])
+        last = key(run_id, 1, "", "input.kwargs.input_ids")
+        self.assertEqual(self.request("observe", **last)["values"], [2])
+        self.assertEqual(self.request("compare", reference=last, actual=last)["status"], "match")
+        self.assertEqual(path.read_bytes(), original)
+        for chunks in ([2], [1, 2]):
+            manifest["provenance"]["prompt_chunks"] = chunks
+            self.seal(path, manifest)
+            with self.subTest(chunks=chunks), self.assertRaises(ValueError):
+                self.request("observe", run_id=run_id)
+        manifest["provenance"]["prompt_chunks"] = [3]
+        manifest["items"][0]["step"] = 2
+        self.seal(path, manifest)
+        with self.assertRaisesRegex(ValueError, "step"):
+            self.request("observe", run_id=run_id)
+
+    def test_chunked_run_rejects_shortened_inputs_and_lost_returned_state(self):
+        prepare = LlamaForCausalLM.prepare_inputs_for_generation
+        update = LlamaForCausalLM._update_model_kwargs_for_generation
+
+        def shorten(model, *args, **kwargs):
+            inputs = prepare(model, *args, **kwargs)
+            inputs["input_ids"] = inputs["input_ids"][:, -1:]
+            return inputs
+
+        def drop_cache(model, *args, **kwargs):
+            state = update(model, *args, **kwargs)
+            state.pop("past_key_values")
+            return state
+
+        cases = [("prepare_inputs_for_generation", shorten, [3], "prompt_chunks"),
+                 ("_update_model_kwargs_for_generation", drop_cache, [1, 2], "返回状态")]
+        for method, replacement, chunks, error in cases:
+            run_id = "incomplete-" + replacement.__name__
+            directory = self.runs / run_id
+            directory.mkdir()
+            with self.subTest(method=method), patch.object(LlamaForCausalLM, method, replacement), self.assertRaisesRegex(
+                ValueError, error
+            ):
+                self.request("run_model", run_id=run_id, target="hf", prompt_ids=[1, 4, 7],
+                             prompt_chunks=chunks, watch=[])
+            self.assertFalse((directory / ".complete").exists())
+
     def test_saved_hf_run_lists_keys_and_compares_with_probe_in_a_fresh_worker(self):
         self.capture()
         (self.runs / "native").mkdir()

@@ -38,21 +38,24 @@ TOOLS = [
           _params({"target": {"enum": ["hf", "engine"], "type": "string"},
                    "ref": STR, "view": {"enum": ["tree", "source", "config", "weights"], "type": "string"},
                    "method": STR, "offset": INT, "limit": INT}, ["target"])),
-    _tool("run_model", "运行当前 checkpoint 对应的 Transformers 原生模型。prompt_ids 一次预填充，"
-          "decode_ids 逐个输入，每步沿用返回的状态。watch 精确填写 hf 模块树中的路径，根模块是空字符串。"
+    _tool("run_model", "运行当前 checkpoint 对应的 Transformers 原生模型。prompt_ids 默认一次预填充。"
+          "可用 prompt_chunks 指定各段的正整数长度，长度之和须等于提示词元数。每段一次前向，"
+          "再逐个输入 decode_ids，各步沿用前一步返回的状态。提示分段与续写词元合计最多 65 步。"
+          "watch 精确填写 hf 模块树中的路径，根模块是空字符串。"
           "省略 watch 会记录根模块。probe 只需返回自选张量时请传 watch=[]，可保留长输入。"
           "probe 模式可提交 Python，定义 probe(model, step, inputs, output) 返回字典中的张量，"
           "setup 和 probe 的 model 都是该原生模型。可选 setup(model) 在运行前安装观测。"
           "probe 返回的 NAME 位于 module='@probe'、call=0、"
           "port='output.NAME'。可把返回的张量地址直接用于 observe 和 compare。",
           _params({"target": {"type": "string", "enum": ["hf", "probe"]}, "prompt_ids": IDS,
+                   "prompt_chunks": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1}},
                    "decode_ids": IDS, "watch": {"type": "array", "items": STR}, "probe": STR},
                   ["target", "prompt_ids"])),
     _tool("observe", "按 run_id 查看真实运行记录。将 run_model 返回的某个 selector 原样传入，"
           "读取张量的形状、类型、原始 stride（沿各轴移动一步在存储中跨过的元素数）和数值窗口。"
           "新旧形状下若有末位差异，可核对实际算子参数和输入布局。view='selectors' 可分页找更多张量地址，"
           "view='aliases' 查询同一模块的其他注册名。"
-          "第 0 步是预填充，call 是从 0 开始的调用序号。", _params(
+          "step 从 0 开始，每个提示分段和每个续写词元各占一步。call 是该步从 0 开始的调用序号。", _params(
               {**SELECTOR, "view": {"type": "string", "enum": ["selectors", "aliases"]},
                "offset": INT, "limit": INT}, ["run_id"])),
     _tool("compare", "在本地比较两个已保存的完整张量。先从 observe 获取两边的完整地址。"

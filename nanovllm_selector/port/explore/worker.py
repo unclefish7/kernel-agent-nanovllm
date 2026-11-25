@@ -233,7 +233,7 @@ class ProbeModuleLookupError(Exception):
         self.module_path = module_path
 
 
-def forwards(model, prompt, decode, writer, watch, callback, calibration):
+def forwards(model, prompt, decode, writer, watch, callback, calibration, *, prompt_chunks=None):
     import torch
     from transformers.generation.configuration_utils import GenerationMode
     from transformers.generation.utils import ALL_CACHE_NAMES
@@ -241,18 +241,42 @@ def forwards(model, prompt, decode, writer, watch, callback, calibration):
     from .evidence import MAX_ITEMS, name
 
     sequence = torch.tensor([prompt + decode], device=model.device, dtype=torch.long)
-    length = len(prompt)
+    chunks = [len(prompt)] if prompt_chunks is None else prompt_chunks
+    widths = chunks + [1] * len(decode)
     config = deepcopy(model.generation_config)
     config.use_cache = True
     config.num_beams = config.num_return_sequences = 1
-    kwargs = {"attention_mask": torch.ones_like(sequence[:, :length]), "use_cache": True}
+    kwargs = {"attention_mask": torch.ones_like(sequence[:, :widths[0]]), "use_cache": True}
     model._prepare_cache_for_generation(config, kwargs, GenerationMode.GREEDY_SEARCH, 1, sequence.shape[1])
-    kwargs = model._get_initial_cache_position(length, sequence.device, kwargs)
+    kwargs = model._get_initial_cache_position(widths[0], sequence.device, kwargs)
     capture = Capture(writer) if writer is not None else None
     with ExitStack() as stack:
         aliases = capture.instrument(stack, model, watch) if capture is not None else {}
-        for step in range(len(decode) + 1):
-            inputs = model.prepare_inputs_for_generation(sequence[:, :length + step], **kwargs)
+        end = 0
+        for step, width in enumerate(widths):
+            start, end = end, end + width
+            if step and width > 1:
+                # HF 的逐步更新已为下一词元准备好位置与掩码，扩展到这次完整的输入段。
+                position = kwargs.get("cache_position")
+                if position is not None:
+                    offsets = torch.arange(width, device=position.device, dtype=position.dtype)
+                    kwargs["cache_position"] = position[:1] + offsets
+                mask = kwargs.get("attention_mask")
+                if mask is not None:
+                    kwargs["attention_mask"] = torch.cat((mask, mask.new_ones((mask.shape[0], width - 1))), dim=-1)
+                types = kwargs.get("token_type_ids")
+                if types is not None:
+                    kwargs["token_type_ids"] = torch.cat((types, types[:, -1:].expand(-1, width - 1)), dim=-1)
+            inputs = model.prepare_inputs_for_generation(sequence[:, :end], **kwargs)
+            if prompt_chunks is not None:
+                ids = inputs.get("input_ids")
+                if ids is not None:
+                    matches = isinstance(ids, torch.Tensor) and torch.equal(ids, sequence[:, start:end])
+                else:
+                    embeds = inputs.get("inputs_embeds")
+                    matches = isinstance(embeds, torch.Tensor) and embeds.shape[:2] == (1, width)
+                if not matches:
+                    raise ValueError(f"HF 生成接口未按 prompt_chunks 准备第 {step} 步的 {width} 个词元")
             inputs["return_dict"] = True
             if capture is not None:
                 capture.begin(step)
@@ -267,11 +291,13 @@ def forwards(model, prompt, decode, writer, watch, callback, calibration):
                         any(not name(k, 192) or not isinstance(v, torch.Tensor) for k, v in values.items())):
                     raise ValueError("probe 需要返回名称映射到张量的字典")
                 writer.record(step, "@probe", 0, "output", values)
-            if step < len(decode):
+            if step + 1 < len(widths):
                 kwargs = model._update_model_kwargs_for_generation(output, kwargs, is_encoder_decoder=False)
                 carried = [v for k, v in output.items() if k != "logits" and v is not None]
-                if (not any(output.get(k) is not None for k in ALL_CACHE_NAMES)
-                        and not any(v is state for v in kwargs.values() for state in carried)):
+                named_cache = any(output.get(k) is not None for k in ALL_CACHE_NAMES)
+                if named_cache and prompt_chunks is not None:
+                    named_cache = any(kwargs.get(k) is not None for k in ALL_CACHE_NAMES)
+                if not named_cache and not any(v is state for v in kwargs.values() for state in carried):
                     raise ValueError("模型未向下一步传递可确认的返回状态")
     return aliases
 
@@ -303,7 +329,8 @@ def execute(model_dir, arguments, device, writer, calibration):
         with torch.inference_mode():
             probe = prepare_probe(arguments["probe"], model) if arguments["target"] == "probe" else None
             info["module_aliases"] = forwards(model, arguments["prompt_ids"], arguments.get("decode_ids", []),
-                                              writer, arguments.get("watch", [""]), probe, calibration)
+                                              writer, arguments.get("watch", [""]), probe, calibration,
+                                              prompt_chunks=arguments.get("prompt_chunks"))
     except AttributeError as exc:
         if arguments["target"] == "probe" and isinstance(exc.obj, torch.nn.Module):
             path = next((path for path, child in native_modules if child is exc.obj), None)
@@ -338,16 +365,18 @@ def compact_run_reply(reply):
 def run_model(model_dir, runs, arguments):
     import torch
 
-    from .evidence import MAX_RUN_BYTES, MAX_TENSOR_BYTES, Writer, check_ids, check_watch, run_directory, selector_page
+    from .evidence import (
+        MAX_RUN_BYTES, MAX_TENSOR_BYTES, Writer, check_watch, checked_prompt_chunks, run_directory, selector_page,
+    )
 
-    allowed = {"run_id", "target", "prompt_ids", "decode_ids", "watch", "probe"}
+    allowed = {"run_id", "target", "prompt_ids", "prompt_chunks", "decode_ids", "watch", "probe"}
     if set(arguments) - allowed or not {"run_id", "target", "prompt_ids"} <= arguments.keys():
         raise ValueError("run_model 参数无效")
     target = arguments["target"]
     if target not in ("hf", "probe"):
         raise ValueError("target 需要为 hf 或 probe")
     prompt, decode, watch = arguments["prompt_ids"], arguments.get("decode_ids", []), arguments.get("watch", [""])
-    check_ids(prompt, decode)
+    chunks = checked_prompt_chunks(arguments, decode)
     check_watch(watch)
     source = arguments.get("probe")
     if target == "probe" and (not isinstance(source, str) or not 0 < len(source.encode()) <= 65536):
@@ -372,13 +401,13 @@ def run_model(model_dir, runs, arguments):
         result = calibration.result() if calibration is not None else {"status": "probe_derived"}
         reliable = result["status"] == "match" if calibration is not None else None
         provenance = dict(target=target, model_dir=str(model_dir), checkpoint_files=files,
-                          prompt_ids=prompt, decode_ids=decode, watch=watch, hf_reliable=reliable,
+                          prompt_ids=prompt, prompt_chunks=chunks, decode_ids=decode, watch=watch, hf_reliable=reliable,
                           seed=0, state_scope="input 与 post_input 为调用前后实参；state 为直接 buffer 和张量属性；未公开的内部状态未知",
                           probe_sha256=hashlib.sha256(source.encode()).hexdigest() if source else None,
                           tensor_limit_bytes=MAX_TENSOR_BYTES, run_limit_bytes=MAX_RUN_BYTES, **info)
         writer.finish(run_id, provenance, result)
         reply = dict(ok=True, status="unreliable" if reliable is False else "ok", hf_reliable=reliable,
-                     run_id=run_id, steps=len(decode) + 1, item_count=len(writer.items),
+                     run_id=run_id, steps=len(chunks) + len(decode), item_count=len(writer.items),
                      **selector_page(writer.items, {"run_id": run_id}, provenance),
                      provenance=provenance, calibration=result)
         return compact_run_reply(reply)
