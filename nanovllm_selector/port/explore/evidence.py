@@ -259,7 +259,7 @@ class Writer:
                 raw = save({"value": tensor})
                 filename = f"tensor-{len(self.items):05}.safetensors"
                 write_new(self.fd, filename, raw)
-                item.update(file=filename, shape=list(data.shape), dtype=str(data.dtype),
+                item.update(file=filename, shape=list(data.shape), stride=list(data.stride()), dtype=str(data.dtype),
                             nbytes=nbytes, size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
                 self.size += len(raw)
             else:
@@ -302,10 +302,16 @@ def validate_item(item, index, run_id, provenance):
               "scalar": {"type", "value"}, "container": {"type"}, "unknown": {"type", "reason"}}
     if kind == "tensor" and item.get("encoding") == "complex_parts":
         fields["tensor"].add("encoding")
+    if kind == "tensor" and "stride" in item:
+        fields["tensor"].add("stride")
     if not isinstance(kind, str) or kind not in fields or set(item) != {*KEY, "kind", *fields[kind]}:
         raise ValueError("无效的端口元数据")
     if kind == "tensor":
         shape = item["shape"]
+        if "stride" in item and (not isinstance(shape, list) or not isinstance(item["stride"], list)
+                                 or len(item["stride"]) != len(shape)
+                                 or any(not integer(s, 2**63 - 1) for s in item["stride"])):
+            raise ValueError("张量的原始 stride 与维数不符或含有无效步幅")
         if (item["file"] != f"tensor-{index:05}.safetensors" or not name(item["dtype"], 64)
                 or not isinstance(shape, list) or len(shape) > 64
                 or any(not integer(n, 2**63 - 1) for n in shape) or math.prod(shape) > MAX_TENSOR_BYTES

@@ -365,6 +365,33 @@ def probe(model, step, inputs, output):
         self.assertEqual(page["values"], [2**54 + 298])
         self.assertEqual(page["total"], 300)
 
+    def test_observe_keeps_live_strides_before_materializing_values(self):
+        from nanovllm_selector.port.explore import evidence
+
+        source = """
+def probe(model, step, inputs, output):
+    view = torch.arange(15).reshape(3, 5)[:, 1:4].transpose(0, 1)
+    return {"view": view, "dense": view.contiguous(), "expanded": view[:1].expand(3, -1)}
+"""
+        run_id = "layout"
+        (self.runs / run_id).mkdir()
+        self.request("run_model", target="probe", run_id=run_id, prompt_ids=[1], watch=[], probe=source)
+        view = key(run_id, 0, "@probe", "output.view")
+        dense = dict(view, port="output.dense")
+        self.assertEqual(self.request("compare", reference=view, actual=dense)["status"], "match")
+        for selector, stride in ((view, [1, 5]), (dense, [3, 1]), (dict(view, port="output.expanded"), [0, 5])):
+            item = self.request("observe", **selector)["item"]
+            self.assertEqual(item["stride"], stride)
+        manifest = json.loads((self.runs / run_id / "manifest.json").read_bytes())
+        for index, item in enumerate(manifest["items"]):
+            if item.get("port") != "output.view":
+                continue
+            old = {k: v for k, v in item.items() if k != "stride"}
+            evidence.validate_item(old, index, run_id, manifest["provenance"])
+            for invalid in (None, [1], [1, -1], [True, 5]):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    evidence.validate_item(dict(old, stride=invalid), index, run_id, manifest["provenance"])
+
     def test_refuses_run_reuse_incomplete_data_and_unsafe_file_references(self):
         self.capture()
         run = dict(target="hf", prompt_ids=[1], decode_ids=[], watch=[""], run_id="probe")

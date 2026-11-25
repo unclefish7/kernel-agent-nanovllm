@@ -49,12 +49,14 @@ TOOLS = [
                    "decode_ids": IDS, "watch": {"type": "array", "items": STR}, "probe": STR},
                   ["target", "prompt_ids"])),
     _tool("observe", "按 run_id 查看真实运行记录。将 run_model 返回的某个 selector 原样传入，"
-          "读取该张量的形状、类型和数值窗口。view='selectors' 可分页找更多张量地址，"
+          "读取张量的形状、类型、原始 stride（沿各轴移动一步在存储中跨过的元素数）和数值窗口。"
+          "新旧形状下若有末位差异，可核对实际算子参数和输入布局。view='selectors' 可分页找更多张量地址，"
           "view='aliases' 查询同一模块的其他注册名。"
           "第 0 步是预填充，call 是从 0 开始的调用序号。", _params(
               {**SELECTOR, "view": {"type": "string", "enum": ["selectors", "aliases"]},
                "offset": INT, "limit": INT}, ["run_id"])),
     _tool("compare", "在本地比较两个已保存的完整张量。先从 observe 获取两边的完整地址。"
+          "独立原生基准可取自单独的 target='hf' 运行。两个 @probe 结果的比较只核对探针返回的两项。"
           "检查形状、数据类型、有限性和数值，给出差异位置。",
           _params({"reference": ITEM, "actual": ITEM}, ["reference", "actual"])),
 ]
