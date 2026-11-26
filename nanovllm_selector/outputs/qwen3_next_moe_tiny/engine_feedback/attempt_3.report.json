@@ -1,0 +1,489 @@
+{
+  "ok": true,
+  "stage": "compare",
+  "outcome": "passed",
+  "criterion": "exact",
+  "tensor_parallel_size": 1,
+  "lengths": [
+    128,
+    256,
+    768
+  ],
+  "holdout": false,
+  "matched": 12,
+  "total": 12,
+  "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+  "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+  "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+  "request_sha256": "3d30dff837b73de81167b89488f71140a0686a3bc84d648f5320845802b1f94e",
+  "deterministic_algorithms": true,
+  "cached_prefix_tokens": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "prefix_reuse": {
+    "enabled": false,
+    "block_size": 256,
+    "reason": "固定请求状态没有前缀块快照，无法从共享 KV 前缀恢复。"
+  },
+  "generated_ids": [
+    61834,
+    131226,
+    17977,
+    22433,
+    65958,
+    73344,
+    44175,
+    103927,
+    26537
+  ],
+  "reference": {
+    "dtype": "torch.bfloat16",
+    "attention_backend": "sdpa",
+    "scored_input_shapes": {
+      "prefill": [
+        {
+          "input_ids": [
+            1,
+            128
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            256
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            768
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            768
+          ]
+        }
+      ],
+      "decode": [
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "cache_class": "Qwen3NextDynamicCache",
+    "prefix_strategy": "rebuild_and_step",
+    "reason": "缓存含其他或未知状态，独立重建目标前缀",
+    "crop": {
+      "ok": false,
+      "reason": "AttributeError: 'Qwen3NextDynamicCache' object has no attribute 'crop'"
+    },
+    "multi_token": {
+      "ok": false,
+      "max_abs_diff": 0.162109375,
+      "limit": 0.0390625
+    },
+    "probe_prefix_tokens": 6
+  },
+  "logits_sha256": "cc3227a6156256e101ffb05f3ed758f3d8acb18621d6f1661008e5e85fe290b2",
+  "engine_json_sha256": "3c3f09f098bd8426af2db70753ebb06cb040a2ede6c16977ad6261f3edd6855f",
+  "architecture": "Qwen3NextForCausalLM",
+  "comparisons": [
+    {
+      "argmax_actual": 44175,
+      "argmax_expected": 44175,
+      "argmax_match": true,
+      "max_abs_diff": 0.0,
+      "cosine": 0.9999955892562866,
+      "vocab_size": 151936,
+      "exact": true,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        44175,
+        75538,
+        111409,
+        148319,
+        111640
+      ],
+      "top5_expected": [
+        44175,
+        75538,
+        111409,
+        148319,
+        111640
+      ],
+      "ok": true,
+      "length": 128
+    },
+    {
+      "argmax_actual": 17247,
+      "argmax_expected": 17247,
+      "argmax_match": true,
+      "max_abs_diff": 0.0,
+      "cosine": 0.9999974966049194,
+      "vocab_size": 151936,
+      "exact": true,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        17247,
+        143228,
+        78610,
+        59701,
+        49477
+      ],
+      "top5_expected": [
+        17247,
+        143228,
+        78610,
+        59701,
+        49477
+      ],
+      "ok": true,
+      "length": 256
+    },
+    {
+      "argmax_actual": 61834,
+      "argmax_expected": 61834,
+      "argmax_match": true,
+      "max_abs_diff": 0.0,
+      "cosine": 0.9999954700469971,
+      "vocab_size": 151936,
+      "exact": true,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        61834,
+        111409,
+        44175,
+        75538,
+        121037
+      ],
+      "top5_expected": [
+        61834,
+        111409,
+        44175,
+        75538,
+        121037
+      ],
+      "ok": true,
+      "length": 768
+    }
+  ],
+  "generation_prefill": {
+    "argmax_actual": 61834,
+    "argmax_expected": 61834,
+    "argmax_match": true,
+    "max_abs_diff": 0.0,
+    "cosine": 0.9999954700469971,
+    "vocab_size": 151936,
+    "exact": true,
+    "dtype_actual": "torch.bfloat16",
+    "dtype_expected": "torch.bfloat16",
+    "top5_actual": [
+      61834,
+      111409,
+      44175,
+      75538,
+      121037
+    ],
+    "top5_expected": [
+      61834,
+      111409,
+      44175,
+      75538,
+      121037
+    ],
+    "ok": true
+  },
+  "decode": {
+    "steps": 8,
+    "matched": 8,
+    "expected_steps": 8,
+    "items": [
+      {
+        "argmax_actual": 131226,
+        "argmax_expected": 131226,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000015497207642,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          131226,
+          848,
+          140663,
+          68328,
+          86291
+        ],
+        "top5_expected": [
+          131226,
+          848,
+          140663,
+          68328,
+          86291
+        ],
+        "ok": true,
+        "step": 1,
+        "position": 768,
+        "input_token": 61834
+      },
+      {
+        "argmax_actual": 17977,
+        "argmax_expected": 17977,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999961256980896,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          17977,
+          245,
+          28564,
+          856,
+          29819
+        ],
+        "top5_expected": [
+          17977,
+          245,
+          28564,
+          856,
+          29819
+        ],
+        "ok": true,
+        "step": 2,
+        "position": 769,
+        "input_token": 131226
+      },
+      {
+        "argmax_actual": 22433,
+        "argmax_expected": 22433,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999942779541016,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          22433,
+          18100,
+          13626,
+          113678,
+          37405
+        ],
+        "top5_expected": [
+          22433,
+          18100,
+          13626,
+          113678,
+          37405
+        ],
+        "ok": true,
+        "step": 3,
+        "position": 770,
+        "input_token": 17977
+      },
+      {
+        "argmax_actual": 65958,
+        "argmax_expected": 65958,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999972581863403,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          65958,
+          132433,
+          46044,
+          109351,
+          22662
+        ],
+        "top5_expected": [
+          65958,
+          132433,
+          46044,
+          109351,
+          22662
+        ],
+        "ok": true,
+        "step": 4,
+        "position": 771,
+        "input_token": 22433
+      },
+      {
+        "argmax_actual": 73344,
+        "argmax_expected": 73344,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999960660934448,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          73344,
+          80810,
+          92356,
+          60770,
+          45929
+        ],
+        "top5_expected": [
+          73344,
+          80810,
+          92356,
+          60770,
+          45929
+        ],
+        "ok": true,
+        "step": 5,
+        "position": 772,
+        "input_token": 65958
+      },
+      {
+        "argmax_actual": 44175,
+        "argmax_expected": 44175,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999979734420776,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          44175,
+          29268,
+          75538,
+          68328,
+          58609
+        ],
+        "top5_expected": [
+          44175,
+          29268,
+          75538,
+          68328,
+          58609
+        ],
+        "ok": true,
+        "step": 6,
+        "position": 773,
+        "input_token": 73344
+      },
+      {
+        "argmax_actual": 103927,
+        "argmax_expected": 103927,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.999998927116394,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          103927,
+          10994,
+          75904,
+          27261,
+          228
+        ],
+        "top5_expected": [
+          103927,
+          10994,
+          75904,
+          27261,
+          228
+        ],
+        "ok": true,
+        "step": 7,
+        "position": 774,
+        "input_token": 44175
+      },
+      {
+        "argmax_actual": 26537,
+        "argmax_expected": 26537,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999990463256836,
+        "vocab_size": 151936,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          26537,
+          107970,
+          81167,
+          132433,
+          89645
+        ],
+        "top5_expected": [
+          26537,
+          107970,
+          81167,
+          132433,
+          89645
+        ],
+        "ok": true,
+        "step": 8,
+        "position": 775,
+        "input_token": 103927
+      }
+    ],
+    "ok": true
+  }
+}

@@ -104,7 +104,7 @@ printf '%s\n' '{"target":"hf","view":"tree","limit":8}' | \
 | 2 | Qwen3.5-0.8B-Base | Gated DeltaNet 跨步读写矩阵状态，完整注意力的输出门控 | 待执行，先用纯文本 tiny，再验官方 0.8B 文本路径 |
 | 3 | GLM-5 架构 tiny-random | DSA 索引器按当前输入筛选历史位置 | 待执行，覆盖 64 个可见位置前后 |
 
-另用原生 Transformers 支持的 Qwen3-Next MoE tiny 实测了 Gated DeltaNet。清零三层历史矩阵后，下一步有 138,203 / 151,936 个词表分数变化，最高分 token 相同。内部 DeepSeek 首次提交的是工具调用文本，Python 解析失败，端到端数值尚未评分。[引擎能力、原生对照与首份提交](outputs/qwen3_next_moe_tiny/README.md)
+另用原生 Transformers 支持的 Qwen3-Next MoE tiny 实测了 Gated DeltaNet。内部 DeepSeek 从空会话根据权重加载异常、前向张量维数异常修订两次，第三份候选通过公开 12/12、独立 10/10、分块边界 12/12，共 5,165,824 个 BF16 词表分数逐项相等。原生对照中清零三层历史矩阵后，有 138,203 / 151,936 个下一步词表分数变化，最高分 token 相同。[最终模型、三次提交与原生对照](outputs/qwen3_next_moe_tiny/README.md)
 
 每个模型分别记录结构证据、引擎能力、agent 生成结果与单卡数值验收。Qwen3、Llama-3.2、MiniCPM5、LFM2.5 的既有候选已在同一引擎 main 复验，共 88/88 个位置，10,478,336 个 BF16 分数逐项相等。[既有模型回归](outputs/explore_regression/engine_ba57abd/summary.json) · [分阶段计划与用例](../docs/superpowers/plans/2026-11-23-attention-models.md)
 

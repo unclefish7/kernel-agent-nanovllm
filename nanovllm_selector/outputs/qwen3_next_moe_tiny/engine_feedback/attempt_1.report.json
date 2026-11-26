@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "782c4e8a1e0eb2b9b39c36d619ea70be2de47a346f8066e81e37efae0edef627",
+  "error": "Traceback (most recent call last):\n  File \"/workspace/nanovllm_selector/port/explore/judge.py\", line 429, in main\n    artifacts = _capture(args, config, sequences, lengths, identity, source, files)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nanovllm_selector/port/explore/judge.py\", line 188, in _capture\n    eng = ev.engine_run(cls, str(args.model), sequences, arch, max_model_len=max(lengths) + DECODE_STEPS + 64,\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nanovllm_selector/port/evaluate.py\", line 414, in engine_run\n    llm = LLM(\n          ^^^^\n  File \"/workspace/nano-vllm/nanovllm/engine/llm_engine.py\", line 46, in __init__\n    self.model_runner = ModelRunner(config, 0, self.events)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nano-vllm/nanovllm/engine/model_runner.py\", line 52, in __init__\n    load_model(self.model, config.model)\n  File \"/workspace/nano-vllm/nanovllm/utils/loader.py\", line 63, in load_model\n    raise ValueError(f\"checkpoint 里的 {weight_name!r} 找不到对应参数或持久缓冲区 {name!r}{hint}\")\nValueError: checkpoint 里的 'mtp.fc.weight' 找不到对应参数或持久缓冲区 'mtp.fc.weight'"
+}

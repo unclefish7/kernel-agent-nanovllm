@@ -1,4 +1,31 @@
-# Qwen3-Next tiny 首次适配实验
+# Qwen3-Next tiny 适配实验
+
+项目内部 DeepSeek 用公开引擎反馈完成了单卡适配。第三份候选在公开、独立和额外分块边界用例上分别通过 12/12、10/10 和 12/12。三份报告绑定同一个模型文件，共 5,165,824 个 BF16 词表分数与 Transformers 逐项相等。[最终模型](engine_feedback/model_qwen3_next.py) · [会话记录](engine_feedback/trace.json)
+
+## 根据引擎实测修订
+
+这次使用 GPU 0、同一模型权重和隔离镜像，从空会话运行内部 `deepseek-flash`，思考强度为 `max`，预算为 40 轮和 3 份候选。第 18 轮结束，共调用工具 45 次。agent 收到公开验收的引擎异常，自行修改代码。
+
+| 候选 | 提交轮次 | 引擎实测与修订 |
+| --- | --- | --- |
+| 第一份 | 14 | 权重加载报错，检查点里的 `mtp.fc.weight` 没有对应的参数或缓冲区。随后 agent 查询实际权重和原模型模块。[错误](engine_feedback/attempt_1.report.json) |
+| 第二份 | 17 | 候选声明跳过当前推理路径未使用的 `mtp.*` 权重，进入 GatedDeltaNet 前向。候选将三维张量按第 4 个轴拆分，异常指向 `fix_query_key_value_ordering` 的 `torch.split`。[错误](engine_feedback/attempt_2.report.json) |
+| 第三份 | 18 | 保留输入的前导维度，按最后一个轴拆出各组投影。候选在本地用 PyTorch 实现分块与逐词两条 Gated Delta Rule 路径，用引擎状态槽保存卷积历史与 FP32 递推矩阵。[公开评分](engine_feedback/attempt_3.report.json) · [独立评分](engine_feedback/attempt_3.holdout.json) |
+
+冻结第三份候选后，用新文本和长度 63、64、65 检查原生实现的 64-token 分块边界，并从 65 个 token 的提示连续执行 8 步 decode。这个附加用例没有参与修订。[额外用例](chunk_boundary/public_case.json) · [额外评分](chunk_boundary/report.json)
+
+从仓库根目录用新的输出目录复现本次迭代：
+
+```bash
+python -B -u -m nanovllm_selector.port.iterate --explore \
+  --model tmp/models/qwen3-next-moe-tiny --device 0 \
+  --out-dir nanovllm_selector/outputs/qwen3_next_moe_tiny/feedback_reproduction \
+  --llm-model deepseek-flash --reasoning-effort max --max-iters 3 --max-turns 40 --timeout 480
+```
+
+本地的 `engine_feedback.log`、`engine_feedback/tools.jsonl`、`engine_feedback/runs/` 和 `engine_feedback/.chat-replay/` 分别存放运行日志、工具回执、张量和私有续跑数据，可在无需复查或恢复本次会话后删除。
+
+## 早期单次提交实验
 
 项目内部的 DeepSeek 在空会话中探索了模型。第 40 轮要求提交完整 Python 文件时，回复正文包含两条 DeepSeek 工具调用标记，分别请求 `read_code` 和 `run_model`。其中的 Python 片段是观测探针。第一行无法作为 Python 解析，整模型没有进入 nano-vLLM，公开和独立输入均未评分。[首份回复原文](cold/attempt_1.py) · [验收错误](cold/attempt_1.report.json) · [会话结果与候选摘要](cold/trace.json)
 

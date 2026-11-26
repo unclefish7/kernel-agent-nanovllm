@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 14,
+      "sha256": "782c4e8a1e0eb2b9b39c36d619ea70be2de47a346f8066e81e37efae0edef627",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 17,
+      "sha256": "fe174460685018cbfd4605023ab94c706ffc3ba5a1cf0b8f5b11bd23788accd7",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_3.py",
+      "turn": 18,
+      "sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+      "stage": "compare",
+      "ok": true
+    }
+  ],
+  "tool_calls": 45,
+  "turns": 18,
+  "stage": "holdout",
+  "path": "attempt_3.py",
+  "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+  "accepted_model": "model_qwen3_next.py"
+}
