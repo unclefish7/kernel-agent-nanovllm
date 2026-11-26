@@ -514,20 +514,25 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
         pending_done = any(item["path"] == pending for item in summary["history"])
         force_next = previous.get("stage") == "turn_limit" or (previous.get("synthesis_due") and not pending_done)
         for turn in range(turns + 1, max_turns + 1):
-            # 每次提交失败后，为重新查证和下一次提交各预留一轮。
+            # 从上个候选开始分配本阶段的预算，连续查工具不会推迟本次截止轮。
             remaining_attempts = max_attempts - len(summary["history"])
-            deadline = max(2, max_turns - 2 * (remaining_attempts - 1))
+            start = summary["history"][-1]["turn"] if summary["history"] else 0
+            span = (max_turns - start + remaining_attempts - 1) // remaining_attempts
+            deadline = min(max_turns, max(2, start + span))
             code_only = force_next or turn >= deadline or turn == max_turns
             force_next = False
             summary.update(turns=turn, stage="chat", synthesis_due=bool(code_only))
             summary.pop("error", None)
             _write(trace, summary, replace=True)
-            request = messages
+            instruction = (f"第 {turn}/{max_turns} 轮。当前是第 {len(summary['history']) + 1}/{max_attempts} 份候选，"
+                           f"最迟第 {deadline} 轮提交完整 Python 文件。")
             if code_only:
-                request = [*messages, {"role": "user", "content": "本轮请根据已有证据直接提交完整 Python 候选文件。"}]
-            elif turn == 1 or turn == deadline - 1:
-                request = [*messages, {"role": "user", "content": f"请最迟在第 {deadline} 轮提交下一份完整 Python 候选。"
-                           "若验收发现差异，之后仍可使用工具查证。"}]
+                instruction += "本轮直接提交完整模型源码，含配置声明的入口类；工具请求或观测探针无法作为引擎模型运行。"
+            elif summary["history"]:
+                instruction += "先读上一份公开引擎报告。只查能区分当前故障原因的证据，随后提交完整修订。"
+            else:
+                instruction += "先实现能装入引擎并走通前向的完整版本，查清主要计算与状态后即可提前提交。"
+            request = [*messages, {"role": "user", "content": instruction}]
             log(f"请求 agent，第 {turn}/{max_turns} 轮")
             try:
                 response = chat(request, [] if code_only else TOOLS)

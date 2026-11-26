@@ -68,6 +68,8 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
   --max-iters 6 --max-turns 44
 ```
 
+每轮请求会给出当前轮次、候选次数和本版截止轮。默认 40 轮、最多 3 份候选，持续查工具时分别在第 14、27、40 轮要求提交完整模型。提前提交后，剩余候选平分余下的轮数。第一版的目标是让引擎实际装入模型并运行；后续版本根据公开报告中的异常或首个数值分歧修订。
+
 主动探索默认使用 `max` 思考强度。通过 `--llm-model deepseek-flash --reasoning-effort max` 可显式指定本次配置，`--reasoning-effort off` 可复现原先关闭思考的配置。服务返回的模型名、思考 token 计数和结束原因写到标准输出。供同一 API 续跑的私有响应数据存放在本次输出目录的 `.chat-replay/`，它与可分享的工具调用和验收报告分开。删除该目录会丢失相应的完整续跑上下文。[DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)
 
 每次使用新的输出目录，保留最初的上下文 `prompt.json`、逐次工具调用 `tools.jsonl`、各版 `attempt_N.py`、常规与独立验收报告和会话汇总 `trace.json`。两个用例均通过后，宿主在同一目录生成最终 `model_<model_type>.py`，并在汇总的 `accepted_model` 字段记录文件名。运行记录和张量也归入本次输出目录。

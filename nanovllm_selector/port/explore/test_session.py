@@ -200,7 +200,9 @@ class ThinkingChatTests(unittest.TestCase):
             with patch("urllib.request.urlopen", return_value=completion({"role": "assistant", "content": CODE})) as wire:
                 self.assertTrue(run_session(chat=make_chat(**client), runtime=runtime, resume=True, **args)["ok"])
                 after = json.loads(wire.call_args.args[0].data)["messages"]
-            self.assertEqual(after, before)
+            self.assertEqual(after[:-1], before[:-1])
+            self.assertIn("第 3/8 轮", before[-1]["content"])
+            self.assertEqual(after[-1]["content"], before[-1]["content"].replace("第 3/8 轮", "第 4/8 轮"))
             self.assertEqual([m for m in after if m["role"] == "assistant"], [tool, code])
             self.assertEqual(runtime.calls, [])
             private_files = [p for p in out.rglob("*") if p.is_file() and b"fixture-private" in p.read_bytes()]
@@ -591,6 +593,26 @@ class SessionTests(unittest.TestCase):
             again = run_session(messages=[], chat=chat, runtime=runtime, out_dir=out,
                                 max_attempts=4, max_turns=20, resume=True)
             self.assertEqual((len(seen), again["turns"]), (before, result["turns"]))
+
+    def test_default_budget_runs_engine_early_then_revises_from_the_failure(self):
+        with TemporaryDirectory() as directory:
+            submissions = []
+            turns = []
+            def chat(messages, tools):
+                turns.append(messages[-1]["content"])
+                if tools:
+                    return {"role": "assistant", "tool_calls": [call_message("read_code", {}, str(len(turns)))]}
+                submissions.append(len(turns))
+                if len(submissions) > 1:
+                    self.assertTrue(any("shape from candidate.forward" in str(m.get("content")) for m in messages))
+                return {"role": "assistant", "content": CODE + f"# {len(submissions)}\n"}
+            runtime = Runtime([{"ok": False, "stage": "engine", "error": "shape from candidate.forward"},
+                               {"ok": False, "stage": "compare"}, {"ok": True}, {"ok": True}])
+            result = run_session(messages=[], chat=chat, runtime=runtime, out_dir=Path(directory),
+                                 max_attempts=3, max_turns=40)
+            self.assertTrue(result["ok"])
+            self.assertEqual(submissions, [14, 27, 40])
+            self.assertIn("第 2/40 轮", turns[1])
 
     def test_last_turn_cannot_dispatch_tools_even_if_provider_returns_them(self):
         with TemporaryDirectory() as directory:
