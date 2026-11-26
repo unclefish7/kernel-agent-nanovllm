@@ -1,0 +1,51 @@
+{
+  "status": "ok",
+  "item": {
+    "step": 0,
+    "module": "@probe",
+    "call": 0,
+    "port": "output.metrics",
+    "kind": "tensor",
+    "shape": [
+      18
+    ],
+    "stride": [
+      1
+    ],
+    "dtype": "torch.float64",
+    "nbytes": 144,
+    "origin": "probe_callback",
+    "run_id": "probe-336cd6807b2d4ad7b7989c3dc93e2a98",
+    "selector": {
+      "run_id": "probe-336cd6807b2d4ad7b7989c3dc93e2a98",
+      "step": 0,
+      "module": "@probe",
+      "call": 0,
+      "port": "output.metrics"
+    },
+    "probe_derived": true,
+    "hf_reliable": null
+  },
+  "offset": 0,
+  "total": 18,
+  "values": [
+    3.0,
+    1.0,
+    16.0,
+    128.0,
+    128.0,
+    4.0,
+    1.0,
+    4096.0,
+    4.0,
+    2.0,
+    786432.0,
+    151936.0,
+    1.0,
+    1.0,
+    138203.0,
+    0.0263671875,
+    12441.0,
+    12441.0
+  ]
+}

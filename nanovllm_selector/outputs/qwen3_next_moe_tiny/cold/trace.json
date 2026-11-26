@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 40,
+      "sha256": "261399534e2fae8410e03dfeb761a4618d135131bfb73aab20ae02a998d760c3",
+      "stage": "class",
+      "ok": false
+    }
+  ],
+  "tool_calls": 115,
+  "turns": 40,
+  "stage": "class",
+  "path": "attempt_1.py",
+  "candidate_sha256": "261399534e2fae8410e03dfeb761a4618d135131bfb73aab20ae02a998d760c3"
+}

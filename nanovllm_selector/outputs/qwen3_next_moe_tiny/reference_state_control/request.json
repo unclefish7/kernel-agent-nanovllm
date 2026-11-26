@@ -1,0 +1,6 @@
+{
+  "target": "probe",
+  "public_prompt_length": 65,
+  "watch": [],
+  "probe": "def probe(model, step, inputs, output):\n    import copy\n    original = output.past_key_values\n    live = [i for i, s in enumerate(original.recurrent_states) if s is not None]\n    a = copy.deepcopy(original)\n    b = copy.deepcopy(original)\n    first = a.recurrent_states[live[0]]\n    conv = a.conv_states[live[0]]\n    for i in live:\n        b.recurrent_states[i].zero_()\n    new_id = torch.tensor([[11]], device=output.logits.device)\n    pos = torch.tensor([inputs['input_ids'].shape[1]], device=new_id.device)\n    def next_logits(cache):\n        return model(input_ids=new_id, past_key_values=cache, cache_position=pos, use_cache=True, logits_to_keep=1).logits.flatten().float()\n    y = next_logits(a)\n    z = next_logits(b)\n    return {'metrics': torch.tensor([len(live), *first.shape, first.element_size(), *conv.shape, conv.element_size(), sum(torch.count_nonzero(original.recurrent_states[i]).item() for i in live), y.numel(), torch.isfinite(y).all().item(), torch.isfinite(z).all().item(), (y != z).sum().item(), (y-z).abs().max().item(), y.argmax().item(), z.argmax().item()], dtype=torch.float64, device=new_id.device)}\n"
+}
