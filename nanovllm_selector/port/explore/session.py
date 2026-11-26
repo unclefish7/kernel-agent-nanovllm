@@ -314,25 +314,47 @@ def _diagnostic_length(report):
     return None
 
 
-def _diagnose(candidate, digest, length, runtime, run_missing):
+def _decode_history(report):
+    # 从头重放只能对应本次生成请求未命中共享前缀的执行形状。
+    hits = report.get("cached_prefix_tokens") or []
+    if (not hits or hits[-1] != 0 or (report.get("generation_prefill") or {}).get("ok") is not True
+            or not all(row.get("ok") is True for row in report.get("comparisons", []))):
+        return []
+    ids = []
+    for row in (report.get("decode") or {}).get("items", []):
+        token = row.get("input_token")
+        if row.get("step") != len(ids) + 1 or type(token) is not int or token < 0:
+            break
+        ids.append(token)
+        if row.get("ok") is False:
+            return ids
+    return []
+
+
+def _diagnose(candidate, digest, length, runtime, run_missing, decode_ids):
     path = candidate.with_suffix(".diagnosis.json")
     saved = path.exists()
     diagnose = getattr(runtime, "diagnose", None)
     if not saved and not (run_missing and callable(diagnose)):
         return None
     try:
-        data = json.loads(path.read_bytes()) if saved else diagnose(candidate, length)
+        options = {"decode_ids": decode_ids} if decode_ids else {}
+        data = json.loads(path.read_bytes()) if saved else diagnose(candidate, length, **options)
         if (not isinstance(data, dict) or data.get("candidate_sha256", digest) != digest
                 or data.get("length", length) != length):
             raise ValueError("附加诊断与本次候选或提示长度不符")
+        if data.get("purpose") == "decode_diagnostic" and (not decode_ids or data.get("decode_ids") != decode_ids):
+            raise ValueError("附加诊断的 decode 词元历史不符")
         if not saved:
             _write(path, data)
     except Exception as exc:
-        data = {"purpose": "prefill_diagnostic", "length": length, "candidate_sha256": digest,
+        data = {"purpose": "decode_diagnostic" if decode_ids else "prefill_diagnostic",
+                "decode_ids": decode_ids, "length": length, "candidate_sha256": digest,
                 "error": f"{type(exc).__name__}: {exc}"[:2000]}
         if not saved and not path.exists():
             _write(path, data)
-    fields = ("length", "first_difference", "first_numeric_difference", "logits", "error")
+    fields = ("purpose", "length", "decode_ids", "compared", "unpaired", "first_difference",
+              "first_numeric_difference", "logits", "error")
     focused = {key: data[key] for key in fields if key in data}
     if focused.get("first_numeric_difference") == focused.get("first_difference"):
         focused.pop("first_numeric_difference", None)
@@ -407,16 +429,34 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
         return True
     if candidate.with_suffix(".holdout.json").exists():
         raise ValueError("公开验收未通过的候选已有独立验收记录")
-    feedback = "候选验收失败。可继续调用工具，定位后回复完整修订文件。\n" + json.dumps(report, ensure_ascii=False)[:18000]
+    guidance = {
+        "class": "候选在装入引擎前失败。按解析错误或入口类要求提交可导入的完整 Python 文件。",
+        "engine": "先按异常和候选代码行复核触发异常的输入、权重或引擎接口，再提交修订。",
+        "compare": "引擎已运行。先定位最早失败的公开用例，再围绕该位置修订候选。",
+    }
+    feedback = guidance.get(report.get("stage"), "候选公开验收失败。")
+    failed_step = next((row for row in (report.get("decode") or {}).get("items", [])
+                        if row.get("ok") is False), None)
+    if failed_step and type(failed_step.get("step")) is int:
+        feedback += (f" 首个失败的 decode 第 {failed_step['step']} 步，输入 token 为 {failed_step.get('input_token')}。"
+                     "用公开报告中截至该步的 input_token 序列核对历史状态的写入、读取与本步运算。")
+    feedback += "\n" + json.dumps(report, ensure_ascii=False)[:18000]
     length = _diagnostic_length(report) if public_case is None else None
     if length is not None:
-        diagnosis = _diagnose(candidate, digest, length, runtime, diagnose_missing)
+        history = _decode_history(report)
+        diagnosis = _diagnose(candidate, digest, length, runtime, diagnose_missing, history)
         if diagnosis is not None:
             if candidate.read_bytes() != original:
                 summary.update(_invalid_report("诊断期间候选文件发生变化"))
                 return True
             summary["history"][-1]["diagnosis_file"] = candidate.with_suffix(".diagnosis.json").name
-            feedback += "\n附加的单请求预填充诊断：\n" + json.dumps(diagnosis, ensure_ascii=False)
+            if diagnosis.get("error"):
+                scope = "附加诊断未能完成。"
+            elif diagnosis.get("purpose") == "decode_diagnostic":
+                scope = f"附加诊断对照了 decode 第 {len(history)} 步的可配对模块边界，logits 给出该次重放的最终差值。"
+            else:
+                scope = "附加诊断只观测了 prefill 的可配对模块边界。decode 的层内计算和跨步状态仍需单独查证。"
+            feedback += "\n" + scope + "\n" + json.dumps(diagnosis, ensure_ascii=False)
             if diagnosis.get("first_difference"):
                 feedback += ("\nfirst_difference 是按候选执行顺序遇到的首项分歧。形状或 dtype 不同时，"
                              "先核对两侧选取的张量各表示什么。first_numeric_difference 给出形状可对齐、"

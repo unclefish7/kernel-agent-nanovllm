@@ -78,7 +78,9 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
 
 恢复中断的探索时，使用原命令、相同的输出目录并加 `--resume`。`--max-turns` 和 `--max-iters` 是整个会话的累计上限。宿主重建已完成的工具对话，复用同一批张量地址，并为产生候选和根据验收报告修订代码留出轮次。
 
-引擎版本更新后，可以指定一个新输出目录并加 `--from-candidate 上一轮/attempt_N.py`。宿主会原样保存这份文件，在新环境重新验收，再把真实失败反馈给 agent。报告中 `reference.scored_input_shapes` 记录每个评分位置实际送入 Transformers 的张量形状，包括命中历史前缀时剩余的后缀。标准公开输入出现数值差异时，额外的 `attempt_N.diagnosis.json` 会对单个提示从头运行，分别记录首处接口差异、首处形状和类型可对齐的数值差异。独立输入只用于检验冻结候选。
+引擎版本更新后，可以指定一个新输出目录并加 `--from-candidate 上一轮/attempt_N.py`。宿主会原样保存这份文件，在新环境重新验收，再把真实失败反馈给 agent。报告中 `reference.scored_input_shapes` 记录每个评分位置实际送入 Transformers 的张量形状，包括命中历史前缀时剩余的后缀。独立输入只用于检验冻结候选。
+
+标准公开输入发生数值差异时，`attempt_N.diagnosis.json` 对照可配对的模块输入和输出。prefill 失败时重跑相应提示；各次 prefill 均通过且生成请求未复用共享前缀时，按报告中的 token 重建历史，只观测最早失败的 decode 步。重放得到的 token 历史须与公开报告一致。共享前缀或旧报告缺少必要历史时，给 agent 的反馈标明只观测了 prefill。自定义公开文本目前通过正式报告提供逐步分数差异。诊断报告还列出前一个匹配边界、首个数值差异以及未配对的路径数量。状态缓冲区内部的读写仍需结合源码和探针判断。LFM 的旧候选在第一个 decode 步首次出现可比较的数值差异，位置是第 0 层卷积的输出投影输入，2,048 个元素中有 2,046 个不同。[失败候选的层诊断](outputs/engine_feedback_checks/lfm_attempt_1_decode_1.json) · [通过候选的对照](outputs/engine_feedback_checks/lfm_attempt_2_decode_2.json)
 
 要让内部 agent 排查另一段实际文本或不同的历史前缀比例，可以加 `--public-case 用例.json`。文件的 `text` 存放文本，`lengths` 是依次请求的前缀长度，例如 `[300, 540, 777]`。宿主把用例与候选一起冻结，将公开失败报告送回 agent。续跑沿用冻结用例。通过后，独立验收仍使用预先指定的另一段文本。[可复现的公开用例](outputs/deepseek_v3_tiny/max_context_ab/public_case.json)
 

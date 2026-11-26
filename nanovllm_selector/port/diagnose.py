@@ -1,4 +1,4 @@
-"""单请求 prefill 诊断，记录首项边界分歧和首个可作数值比较的分歧。"""
+"""对照单请求 prefill 或指定 decode 步，记录可以配对的模块边界分歧。"""
 
 import argparse
 import atexit
@@ -13,7 +13,7 @@ from unittest.mock import patch
 import torch
 
 from nanovllm_selector.port.evaluate import (
-    FILLER_TEXT, GREEDY_TEMPERATURE, load_candidate, load_reference_model, pick_model_class,
+    FILLER_TEXT, GREEDY_TEMPERATURE, _generation_steps, load_candidate, load_reference_model, pick_model_class,
 )
 
 
@@ -245,7 +245,7 @@ def diagnose_runs(run_hf, run_engine, packed_mapping):
     return report
 
 
-def diagnose(model_dir, candidate, length=128, prompt_file=None, *, arch=None):
+def diagnose(model_dir, candidate, length=128, prompt_file=None, *, arch=None, decode_ids=()):
     from nanovllm import LLM
     from nanovllm.models import ARCH
     from nanovllm.sampling_params import SamplingParams
@@ -259,17 +259,36 @@ def diagnose(model_dir, candidate, length=128, prompt_file=None, *, arch=None):
     arch = arch or AutoConfig.from_pretrained(model_dir, local_files_only=True).architectures[0]
     cls = pick_model_class(load_candidate(Path(candidate)), arch)
 
+    decode_ids = list(decode_ids)
+
+    @torch.inference_mode()
     def hf(sink):
         model = load_reference_model(model_dir)
         tokens = torch.tensor([ids], device=model.device)
         options = {"logits_to_keep": 1} if "logits_to_keep" in inspect.signature(model.forward).parameters else {}
-        trace(model, lambda: model(input_ids=tokens, use_cache=True, **options).logits[:, -1:], "hf", sink)
+        def forward(tokens, **kwargs):
+            return model(input_ids=tokens, use_cache=True, **options, **kwargs)
+
+        if not decode_ids:
+            trace(model, lambda: forward(tokens).logits[:, -1:], "hf", sink)
+            return
+        cache = getattr(forward(tokens), "past_key_values", None)
+        if cache is None:
+            steps = _generation_steps(model, ids + decode_ids, length, bool(options), {})
+            for _ in decode_ids:
+                next(steps)
+            trace(model, lambda: next(steps)[1].logits[:, -1:], "hf", sink)
+            return
+        for token in decode_ids[:-1]:
+            cache = forward(tokens.new_tensor([[token]]), past_key_values=cache).past_key_values
+        last = tokens.new_tensor([[decode_ids[-1]]])
+        trace(model, lambda: forward(last, past_key_values=cache).logits[:, -1:], "hf", sink)
 
     def engine(sink):
         torch.cuda.empty_cache()
         with patch.dict(ARCH, {arch: cls}):
             llm = LLM(str(model_dir), enforce_eager=True, tensor_parallel_size=1, max_num_seqs=1,
-                      max_model_len=length + 64, gpu_memory_utilization=0.35)
+                      max_model_len=length + len(decode_ids) + 64, gpu_memory_utilization=0.35)
             try:
                 model = llm.model_runner.model
                 if type(model) is not cls:
@@ -282,10 +301,17 @@ def diagnose(model_dir, candidate, length=128, prompt_file=None, *, arch=None):
                     scores.append(out.detach().cpu().clone())
                     return out
 
+                llm.add_request(ids, SamplingParams(temperature=GREEDY_TEMPERATURE, max_tokens=len(decode_ids) + 1,
+                                                    ignore_eos=True))
+                for _ in decode_ids:
+                    llm.step()
+
                 def run():
-                    llm.generate([ids], SamplingParams(temperature=GREEDY_TEMPERATURE, max_tokens=1), use_tqdm=False)
+                    finished, _ = llm.step()
+                    if len(finished) != 1 or finished[0][1][:-1] != decode_ids:
+                        raise ValueError("引擎重放产生的词元历史与公开报告不同，无法定位此步")
                     if len(scores) != 1:
-                        raise ValueError("期望单次完整 prefill")
+                        raise ValueError("目标步骤应只产生一份词表分数")
                     return scores[0]
 
                 with patch.object(model, "compute_logits", capture):
@@ -300,7 +326,8 @@ def diagnose(model_dir, candidate, length=128, prompt_file=None, *, arch=None):
         report = diagnose_runs(hf, engine, getattr(cls, "packed_modules_mapping", {}))
     finally:
         torch.set_deterministic_debug_mode(previous)
-    return {"purpose": "prefill_diagnostic", "candidate": str(candidate),
+    return {"purpose": "decode_diagnostic" if decode_ids else "prefill_diagnostic",
+            "decode_ids": decode_ids, "candidate": str(candidate),
             "candidate_sha256": hashlib.sha256(Path(candidate).read_bytes()).hexdigest(),
             "length": length, "token_ids_sha256": hashlib.sha256(json.dumps(ids).encode()).hexdigest(), **report}
 

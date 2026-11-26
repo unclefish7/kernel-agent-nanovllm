@@ -614,6 +614,49 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(submissions, [14, 27, 40])
             self.assertIn("第 2/40 轮", turns[1])
 
+    def test_decode_feedback_identifies_step_and_scope_of_layer_observations(self):
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            class Diagnostics(Runtime):
+                def diagnose(self, candidate, length):
+                    return {"length": length, "compared": 278, "unpaired": {"engine_paths": 7},
+                            "first_numeric_difference": None, "logits": {"max_abs_diff": 0}}
+            report = {"ok": False, "stage": "compare", "lengths": [128],
+                      "comparisons": [{"ok": True, "length": 128}], "generation_prefill": {"ok": True},
+                      "decode": {"ok": False, "items": [{"ok": True, "step": 1, "input_token": 11},
+                                                        {"ok": False, "step": 2, "input_token": 23}]}}
+            runtime = Diagnostics([report, {"ok": True}, {"ok": True}])
+            instructions = []
+            def chat(messages, tools):
+                instructions.append("\n".join(m["content"] for m in messages if m["role"] == "user"))
+                return {"role": "assistant", "content": CODE}
+            result = run_session(messages=[], chat=chat, runtime=runtime, out_dir=out, max_attempts=2, max_turns=4)
+            self.assertTrue(result["ok"])
+            for fragment in ("decode 第 2 步", "23", "只观测了 prefill", '"compared": 278', '"engine_paths": 7'):
+                self.assertIn(fragment, instructions[1])
+
+    def test_decode_replay_uses_public_tokens_through_first_failure_without_a_shared_prefix(self):
+        for prefix in (0, 64):
+            with self.subTest(prefix=prefix), TemporaryDirectory() as directory:
+                steps = []
+                class Diagnostics(Runtime):
+                    def diagnose(self, candidate, length, *, decode_ids=()):
+                        steps.append((length, list(decode_ids)))
+                        return {"purpose": "decode_diagnostic" if decode_ids else "prefill_diagnostic",
+                                "decode_ids": list(decode_ids), "length": length, "compared": 12}
+                report = {"stage": "compare", "ok": False, "lengths": [128], "cached_prefix_tokens": [0, prefix],
+                          "comparisons": [{"ok": True, "length": 128}], "generation_prefill": {"ok": True},
+                          "decode": {"ok": False, "items": [
+                              {"step": i, "ok": i == 1, "input_token": i + 10} for i in (1, 2, 3)]}}
+                runtime = Diagnostics([report, {"ok": True}, {"ok": True}])
+                feedback = []
+                def chat(messages, tools):
+                    feedback.append(str(messages))
+                    return {"role": "assistant", "content": CODE}
+                run_session(messages=[], chat=chat, runtime=runtime, out_dir=Path(directory), max_attempts=2, max_turns=4)
+                self.assertEqual(steps, [(128, [] if prefix else [11, 12])])
+                self.assertIn("只观测了 prefill" if prefix else "decode 第 2 步的可配对模块边界", feedback[-1])
+
     def test_last_turn_cannot_dispatch_tools_even_if_provider_returns_them(self):
         with TemporaryDirectory() as directory:
             runtime = Runtime([])

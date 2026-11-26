@@ -94,7 +94,8 @@ from pathlib import Path
 os.environ.update(GLOO_SOCKET_IFNAME="lo", NCCL_SOCKET_IFNAME="lo")
 with redirect_stdout(sys.stderr):
     from nanovllm_selector.port.diagnose import diagnose
-    report = diagnose(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))
+    ids = json.loads(sys.argv[4]) if len(sys.argv) > 4 else []
+    report = diagnose(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), decode_ids=ids)
 print(json.dumps(report, ensure_ascii=False, allow_nan=False), flush=True)
 """
 
@@ -510,23 +511,31 @@ class DockerRuntime:
                 subprocess.SubprocessError) as exc:
             return self._failure(exc)
 
-    def diagnose(self, candidate: Path, length: int = 128) -> dict:
-        """在单独的候选进程中比较一次 prefill 的层边界，诊断信息供数值排查使用。"""
+    def diagnose(self, candidate: Path, length: int = 128, *, decode_ids=()) -> dict:
+        """用单个请求重演公开 prefill 或指定 decode 步，独立验收另行执行。"""
         self.last_error = None
-        header = {"purpose": "prefill_diagnostic", "length": length, "trusted_for_acceptance": False}
+        header = {"purpose": "decode_diagnostic" if decode_ids else "prefill_diagnostic",
+                  "length": length, "trusted_for_acceptance": False}
         try:
             source = _candidate_bytes(candidate)
             header["candidate_sha256"] = hashlib.sha256(source).hexdigest()
             if type(length) is not int or not 1 <= length <= MAX_DIAGNOSE_LENGTH:
                 raise ValueError(f"诊断长度必须是 1 到 {MAX_DIAGNOSE_LENGTH} 之间的整数")
+            if (not isinstance(decode_ids, (tuple, list)) or len(decode_ids) > MAX_DIAGNOSE_LENGTH
+                    or any(type(i) is not int or not 0 <= i < 2**31 for i in decode_ids)):
+                raise ValueError("无效的 decode 诊断词元")
+            args = ["/model", "/candidate.py", str(length)]
+            if decode_ids:
+                header["decode_ids"] = list(decode_ids)
+                args.append(json.dumps(header["decode_ids"]))
             with tempfile.TemporaryDirectory(prefix=".diagnose-", dir=_safe_dir(self.out_dir)) as temp:
                 job = Path(temp)
                 snapshot = _write_snapshot(job, source)
-                report = self._invoke(job, [PYTHON, "-B", "-c", DIAGNOSE, "/model", "/candidate.py", str(length)],
+                report = self._invoke(job, [PYTHON, "-B", "-c", DIAGNOSE, *args],
                                       mounts=[(snapshot, "/candidate.py")], reply_limit=MAX_DIAGNOSE_REPLY)
             if "error" in report:
                 raise ValueError(str(report["error"])[-2000:])
-            _check_identity("diagnose", report, {k: header[k] for k in ("purpose", "length", "candidate_sha256")})
+            _check_identity("diagnose", report, {k: v for k, v in header.items() if k != "trusted_for_acceptance"})
             if not isinstance(report.get("logits"), dict):
                 raise ValueError("诊断报告缺少输出 logits 的比较信息")
             fields = ("candidate", "token_ids_sha256", "compared", "first_difference", "first_numeric_difference",

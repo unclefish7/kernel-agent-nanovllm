@@ -1,0 +1,90 @@
+{
+  "purpose": "decode_diagnostic",
+  "length": 768,
+  "trusted_for_acceptance": false,
+  "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+  "decode_ids": [
+    46199,
+    4949
+  ],
+  "candidate": "/candidate.py",
+  "token_ids_sha256": "748a70d145a63372a60997fecc1602d600abafe5c775cbc0c8c8ca676316be6c",
+  "compared": 278,
+  "first_difference": {
+    "engine_path": "model.pos_emb",
+    "engine_phase": "input",
+    "hf_path": "model.pos_emb",
+    "hf_phase": "input",
+    "call_index": 0,
+    "engine_shape": [
+      1
+    ],
+    "hf_shape": [
+      1,
+      1,
+      2048
+    ],
+    "engine_dtype": "torch.int64",
+    "hf_dtype": "torch.bfloat16",
+    "engine": {
+      "class": "Lfm2RotaryEmbedding",
+      "raw_shapes": {
+        "positions": [
+          1
+        ],
+        "dtype": null
+      },
+      "view": "主输入"
+    },
+    "hf": {
+      "class": "Lfm2RotaryEmbedding",
+      "raw_shapes": {
+        "x": [
+          1,
+          1,
+          2048
+        ],
+        "position_ids": [
+          1,
+          1
+        ]
+      },
+      "view": "主输入"
+    },
+    "shape_match": false,
+    "dtype_match": false,
+    "previous_match": [
+      "model.embed_tokens",
+      "output",
+      "model.embed_tokens"
+    ],
+    "kind": "shape_mismatch",
+    "reason": "除 HF 的单请求批次轴外，形状仍不同"
+  },
+  "first_numeric_difference": null,
+  "unpaired": {
+    "engine_paths": 7,
+    "hf_paths": 50,
+    "engine_examples": [
+      "model.layers.10.self_attn.attn",
+      "model.layers.12.self_attn.attn",
+      "model.layers.14.self_attn.attn",
+      "model.layers.2.self_attn.attn",
+      "model.layers.5.self_attn.attn",
+      "model.layers.8.self_attn.attn"
+    ],
+    "hf_examples": [
+      "model.layers.0.feed_forward.w1",
+      "model.layers.0.feed_forward.w3",
+      "model.layers.1.feed_forward.w1",
+      "model.layers.1.feed_forward.w3",
+      "model.layers.10.feed_forward.w1",
+      "model.layers.10.feed_forward.w3"
+    ]
+  },
+  "logits": {
+    "different_elements": 0,
+    "elements": 65536,
+    "max_abs_diff": 0.0
+  }
+}

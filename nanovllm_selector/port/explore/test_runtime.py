@@ -416,6 +416,19 @@ class RuntimeTests(unittest.TestCase):
         self.assertNotIn("outcome", report)
         self.assertEqual(list(self.out.iterdir()), [])
 
+    def test_decode_diagnosis_binds_the_ordered_token_history_to_report(self):
+        candidate = self.root / "layer.py"
+        candidate.write_bytes(b"# candidate")
+        base = {"purpose": "decode_diagnostic", "length": 65, "decode_ids": [4, 11],
+                "candidate_sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(), "logits": {}}
+        for history in ([4, 11], [11, 4]):
+            with self.subTest(history=history), patch.object(self.runtime, "_invoke",
+                    return_value={**base, "decode_ids": history}) as worker:
+                report = self.runtime.diagnose(candidate, 65, decode_ids=[4, 11])
+                self.assertEqual(json.loads(worker.call_args.args[1][-1]), [4, 11])
+                self.assertEqual("error" in report, history != [4, 11])
+                self.assertFalse(report["trusted_for_acceptance"])
+
     def test_diagnosis_rejects_excess_length_and_a_report_from_another_candidate(self):
         candidate = self.root / "layer.py"
         candidate.write_text("pass")
