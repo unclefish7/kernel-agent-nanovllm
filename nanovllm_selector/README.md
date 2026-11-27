@@ -162,13 +162,17 @@ python -B -m nanovllm_selector.port.demo \
 
 ## 4. `demo.py`：最直观的那个入口
 
-它回答一个问题：**agent 写的这份代码，在引擎里到底能不能正常说话？**
+用 `demo` 手动运行 agent 生成的 Python 模型。以下命令在宿主机执行，使用已启动的项目容器和 GPU 0。它直接读取已有权重与候选文件，无需调用生成代码的 API。
 
-一条命令做三件事：
+```bash
+docker exec -w /workspace -e HIP_VISIBLE_DEVICES=0 nanovllm-selector-rocm-dev \
+  python -B -m nanovllm_selector.port.demo \
+  --model tmp/models/qwen3-next-moe-tiny \
+  --candidate nanovllm_selector/outputs/qwen3_next_moe_tiny/engine_feedback/model_qwen3_next.py \
+  --prompt 'The capital of France is' --max-tokens 8 --teacher-forced 8 --exact
+```
 
-1. **HF 参考**：用 transformers 贪心生成一段文本，作为参照；
-2. **引擎自由生成**：把候选类注入 `models.ARCH`，构造 `LLM(...)`，用引擎的采样器生成同样长度的文本；
-3. **同前缀逐位置比对**：把 HF 自己生成的前缀逐段喂回引擎，看每一步的 argmax 是否相同。
+前两行生成结果分别是 Hugging Face Transformers 的贪心续写和 nano-vLLM 加载候选后的自由续写。随后按引擎实际生成的 token 历史重新运行 HF 参照，逐步对照采样前的完整词表分数。第一行 `prefill` 预测第一个新 token；后面的 `decode` 行逐个读取历史缓存。Qwen3-Next tiny 的权重为随机值。要观察训练模型的自然语言，把上面的两个路径换成 `tmp/models/llama-3.2-1B` 和 `nanovllm_selector/outputs/explore_baselines_20261125/llama/model_llama.py`。
 
 ### 参数
 
@@ -176,11 +180,12 @@ python -B -m nanovllm_selector.port.demo \
 | --- | --- | --- |
 | `--model` | 必填 | HF 模型目录，**必须含权重**（demo 要真跑） |
 | `--candidate` | 必填 | 候选 `.py` 文件，在文件中定义 checkpoint 配置声明的模型类 |
-| `--arch` | 候选类名 | 注册到 `models.ARCH` 的名字 |
+| `--arch` | 检查点声明的架构 | 注册到 `models.ARCH` 的名字 |
 | `--prompt` | `The capital of France is` | 提示词 |
 | `--max-tokens` | `40` | 生成多少个 token |
-| `--temperature` | `1e-8` | 引擎不允许贪心（`assert temperature > 1e-10`），`1e-8` 在数值上等价于贪心 |
-| `--teacher-forced` | `24` | 逐位置比对的位置数，`0` 表示关闭 |
+| `--temperature` | `1e-8` | 引擎的极低温采样接近贪心，并列时可能选出不同词元 |
+| `--teacher-forced` | `24` | 最多比较多少个实际生成位置，包含 prefill；`0` 表示只看文本 |
+| `--exact` | 关 | 开启后，所有被检查位置的分数类型和值逐项相同才返回 0；默认比较首选 token |
 | `--no-hf` | 关 | 跳过 HF 参照，只让引擎生成 |
 
 ### 早期候选的实际输出（`iter_llama2/attempt_3.py`）
@@ -200,17 +205,13 @@ python -B -m nanovllm_selector.port.demo \
 
 ### 怎么读这个结果
 
-- **分叉不等于算错**。bf16 下很多位置 top-2 只差一点点（这一处 HF 的 top-3 是 `[It, The, Paris]`），
-  谁先谁后由几十个 ulp 决定。所以自由生成比 token 相同率意义有限。
-- **同一前缀逐位置 argmax 才是判据**：两边看同样的上文，预测的下一个 token 是否相同。
-- 想要更严格的整体判断，用 `evaluate.py` 的三档长度 logits 比对（第 6 节），那里有 `max_abs` 和 `cosine`。
+- 自由生成一旦选了不同的 token，后续两边就会读到不同的上文。分数表始终给两边相同的上文。
+- `cosine` 是两个完整词表向量的余弦相似度，`max_abs_diff` 是其中最大的逐项绝对误差。最后一列显示 HF 首选 token 在两边的原始 logit。只看相似度或首选 token 可能漏掉其他词元的分数差异，`--exact` 会检查整个词表。
+- 需要把每个词元的原始分数保存下来时，使用第 6.4 节的 `evaluate --logits-out`。
 
 ### 一个已经踩过的坑
 
-demo 一个进程里先后构造 HF 和引擎**两份**模型。PyTorch 的缓存分配器不会自动把显存退回系统，
-第二份在 `allocate_kv_cache` 里可能算出 `num_kvcache_blocks == 0`，直接
-`AssertionError`。所以每次用完都显式 `gc.collect() + torch.cuda.empty_cache()`（文件里的 `_free_gpu()`）。
-`evaluate.py` 没这个问题，因为它每个候选单开子进程。
+demo 先运行引擎，将需要比较的分数复制到 CPU；退出引擎并清理显存后再加载 HF 模型。两份模型顺序使用同一张卡。
 
 ---
 
