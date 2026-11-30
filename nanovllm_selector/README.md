@@ -61,6 +61,8 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
 
 **在 GPU 0 复现 GLM-5 tiny 的一次原生观测。** 以下命令从本地模型目录读入权重，先送 64 个词元，再依次送入词元 100、200。观察第一层注意力的索引器（为每个查询位置选出要关注的历史位置）。完整 agent 会话的 `iterate --explore` 也接受同一个镜像参数。
 
+内部 DeepSeek 已写出该模型的单卡 nano-vLLM 候选。公开用例中，四次预填充与八步续写的最高分词元全部一致，完整词表严格相等为 0/12。长度 128 的层对照把首个可见差异定位在第 4 层路由专家集合的输出，该模型仍待严格验收。[GLM-5 tiny 适配实测、代码和分数](outputs/glm5_dsa_tiny/README.md)
+
 ```sh
 python -B -m nanovllm_selector.port.explore \
   --model tmp/models/glm5-dsa-tiny --device 0 \
