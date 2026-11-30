@@ -57,7 +57,30 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
 
 **项目与容器。** 源码位于 `port/explore/`。原有 `nanovllm-selector-rocm-dev` 用于日常开发和既有回归。隔离执行镜像沿用开发容器的 ROCm 基础层，额外安装锁定的 Python 依赖。构建命令和离线 wheel 准备方法见 [Dockerfile](port/explore/Dockerfile)。宿主机进程持有接口配置，临时容器只取得此次调用需要的只读代码、模型和本次写入位置。更换模型时可复用该镜像。
 
-当前模型入口使用 Transformers 的 `AutoModelForCausalLM`，验收范围是单卡文本自回归推理。新架构需要更高版本的 Transformers 时，更新锁定依赖并重建共享执行镜像，再对既有模型运行同一套验收。
+当前模型入口使用 Transformers 的 `AutoModelForCausalLM`，验收范围是单卡文本自回归推理。可按模型选择执行镜像，同一镜像可以服务多个模型。默认的 `nanovllm-explore-worker:local` 使用 Transformers 4.57.3。需要 5.3.0 原生实现的模型可加 `--worker-image nanovllm-explore-worker:hf5.3.0`。两个镜像共享 ROCm 和 PyTorch 基础层，分别用带 SHA-256 的依赖锁构建。宿主在本次运行第一次调用时解析本地镜像 ID，后续容器使用该 ID。`run_model` 的返回和候选验收报告记录 `worker_image`，HF 观测与评分报告还记录实际的 `transformers_version`。
+
+**在 GPU 0 复现 GLM-5 tiny 的一次原生观测。** 以下命令从本地模型目录读入权重，先送 64 个词元，再依次送入词元 100、200。观察第一层注意力的索引器（为每个查询位置选出要关注的历史位置）。完整 agent 会话的 `iterate --explore` 也接受同一个镜像参数。
+
+```sh
+python -B -m nanovllm_selector.port.explore \
+  --model tmp/models/glm5-dsa-tiny --device 0 \
+  --worker-image nanovllm-explore-worker:hf5.3.0 --hf-attention eager \
+  --out-dir nanovllm_selector/outputs/glm5_manual --tool run_model <<'JSON'
+{"target":"hf","public_prompt_length":64,"decode_ids":[100,200],"watch":["model.layers.0.self_attn.indexer"]}
+JSON
+```
+
+两版使用相同的工具参数。宿主指定执行环境，worker 根据 Transformers 的原生方法准备本步输入，并检查实际送入的词元与请求末段一致。本例三次索引器输出的形状依次为 `[1,64,64]`、`[1,1,64]`、`[1,1,64]`，三个维度依次是批大小、本步查询数和每个查询选出的位置数。[固定权重、镜像 ID 与实测结果](outputs/hf53_compat/summary.json)
+
+`--hf-attention` 由操作者选择 Transformers 的注意力实现，适用于源码探查、观测和验收参照。省略时使用模型在该版本的默认实现。GLM-5 tiny 的默认 `sdpa` 在第 65 个词元处，逐词续写与从头计算的最大分数差为 0.04883，超过参照自检上限 0.03491。`eager`（逐项执行原生 PyTorch 操作）通过了同一自检。要再核对这三步的完整词表分数，可以运行下列探针。它独立调用官方 `generate`、项目验收参照和探索前向，要求三者在相同词元历史上逐项相等。更换镜像或注意力实现时请使用新的会话输出目录。
+
+```sh
+python -B -m nanovllm_selector.port.explore \
+  --model tmp/models/glm5-dsa-tiny --device 0 \
+  --worker-image nanovllm-explore-worker:hf5.3.0 --hf-attention eager \
+  --out-dir nanovllm_selector/outputs/glm5_manual --tool run_model \
+  < nanovllm_selector/outputs/hf53_compat/compare_request.json
+```
 
 从仓库根目录运行，宿主机 Python 需要 PyYAML 和 Docker CLI。
 
