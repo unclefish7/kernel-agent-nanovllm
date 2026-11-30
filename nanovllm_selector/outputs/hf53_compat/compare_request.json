@@ -1,0 +1,10 @@
+{
+  "target": "probe",
+  "public_prompt_length": 64,
+  "decode_ids": [
+    100,
+    200
+  ],
+  "watch": [],
+  "probe": "from nanovllm_selector.port.evaluate import load_reference_model, reference_trace\n\ndef setup(model):\n    global oracle\n    oracle = load_reference_model(\"/model\")\n\ndef probe(model, step, inputs, output):\n    global reference, native, forced\n    if step == 0:\n        prompt = inputs[\"input_ids\"][0].tolist()\n        forced = [100, 200, 1]\n        prefill, decode = reference_trace(oracle, [prompt], [0], forced[:2], {})\n        reference = prefill + decode\n        ids = inputs[\"input_ids\"]\n        generation = oracle.generate(\n            ids, attention_mask=torch.ones_like(ids), do_sample=False, max_new_tokens=3,\n            prefix_allowed_tokens_fn=lambda _, history: [forced[len(history) - len(prompt)]],\n            return_dict_in_generate=True, output_logits=True,\n        )\n        assert generation.sequences[0, -3:].tolist() == forced\n        native = [row[0].cpu() for row in generation.logits]\n    actual = output.logits[0, -1].cpu()\n    assert torch.isfinite(actual).all()\n    assert actual.dtype == reference[step].dtype\n    assert torch.equal(actual, reference[step]) and torch.equal(actual, native[step]), step\n    return {\n        \"input_ids\": inputs[\"input_ids\"],\n        \"reference_max_abs_diff\": (actual.float() - reference[step].float()).abs().max(),\n        \"generate_max_abs_diff\": (actual.float() - native[step].float()).abs().max(),\n    }\n"
+}

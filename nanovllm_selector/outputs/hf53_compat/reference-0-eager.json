@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "diagnostics": {
+    "transformers_version": "5.3.0",
+    "dtype": "torch.bfloat16",
+    "attention_backend": "eager",
+    "scored_input_shapes": {
+      "prefill": [
+        {
+          "input_ids": [
+            1,
+            64
+          ]
+        }
+      ],
+      "decode": [
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "prefix_strategy": "rebuild_and_step",
+    "cache_class": "DynamicCache",
+    "reason": "\u901a\u8fc7\u539f\u751f\u751f\u6210\u63a5\u53e3\u91cd\u5efa\u524d\u7f00\u5e76\u9010\u8bcd\u7eed\u5199",
+    "module_state_paths": [
+      "model.layers.0.self_attn.indexer._cached_keys",
+      "model.layers.1.self_attn.indexer._cached_keys",
+      "model.layers.2.self_attn.indexer._cached_keys",
+      "model.layers.3.self_attn.indexer._cached_keys"
+    ],
+    "crop": {
+      "ok": null,
+      "reason": "\u8be5\u8def\u5f84\u6309\u539f\u751f\u751f\u6210\u534f\u8bae\u9010\u8bcd\u7eed\u5199"
+    },
+    "multi_token": {
+      "ok": null,
+      "reason": "\u8be5\u8def\u5f84\u6309\u539f\u751f\u751f\u6210\u534f\u8bae\u9010\u8bcd\u7eed\u5199"
+    },
+    "cache_name": "past_key_values"
+  }
+}

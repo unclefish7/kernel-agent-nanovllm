@@ -1,0 +1,277 @@
+{
+  "ok": true,
+  "status": "ok",
+  "hf_reliable": true,
+  "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+  "steps": 3,
+  "item_count": 62,
+  "selectors": [
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "output"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 1,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "output"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 2,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "output"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "input.args.0"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "input.args.1"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "input.args.2.0"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "input.args.2.1"
+    },
+    {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "step": 0,
+      "module": "model.layers.0.self_attn.indexer",
+      "call": 0,
+      "port": "input.args.3"
+    }
+  ],
+  "selector_page": {
+    "offset": 0,
+    "total": 38,
+    "next_observe": {
+      "run_id": "hf-6a028ecef6414ea5a438504a761c1261",
+      "view": "selectors",
+      "offset": 8,
+      "limit": 8
+    },
+    "provenance": {
+      "target": "hf",
+      "probe_derived": false,
+      "hf_reliable": true,
+      "probe_sha256": null,
+      "module_paths": "canonical_registration",
+      "caller_status": "unknown"
+    }
+  },
+  "provenance": {
+    "target": "hf",
+    "model_dir": "/model",
+    "checkpoint_files": {
+      "config.json": "39d56fdec2e8b57d0e829c431771377615abd5e22c4812aec1bfc6a6fd4418f8",
+      "model.safetensors": "de66ba3e9fe9144eb25713cd6d334e9f616fb8773c4162e3a326de4f49cc15bf",
+      "generation_config.json": "96c39fcad53dafee59c3c171b24bfaa0e18857ea4922a25d81fb57773cdde70a"
+    },
+    "prompt_ids": [
+      785,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627,
+      34041,
+      916,
+      279,
+      15666,
+      5562,
+      13,
+      576,
+      3974,
+      13867,
+      38627
+    ],
+    "prompt_chunks": [
+      64
+    ],
+    "decode_ids": [
+      100,
+      200
+    ],
+    "watch": [
+      "model.layers.0.self_attn.indexer"
+    ],
+    "hf_reliable": true,
+    "seed": 0,
+    "state_scope": "input 与 post_input 为调用前后实参；state 为直接 buffer 和张量属性；未公开的内部状态未知",
+    "probe_sha256": null,
+    "tensor_limit_bytes": 67108864,
+    "run_limit_bytes": 268435456,
+    "prompt_source": "default_public",
+    "public_prompt_length": 64,
+    "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+    "token_ids_sha256": "118ff740056ba7c906bd4dc66b56d05aa7f2e387236855250564dab77ff44662",
+    "model_class": "transformers.models.glm_moe_dsa.modeling_glm_moe_dsa.GlmMoeDsaForCausalLM",
+    "model_type": "glm_moe_dsa",
+    "dtype": "torch.bfloat16",
+    "device": "cuda:0",
+    "deterministic_algorithms": true,
+    "parameter_dtypes": [
+      "torch.bfloat16"
+    ],
+    "device_backend": "rocm",
+    "attn_implementation": "eager",
+    "torch_version": "2.12.0+rocm10.0.0",
+    "transformers_version": "5.3.0",
+    "device_name": "AMD Instinct MI100",
+    "module_aliases": {
+      "model.layers.0.self_attn.indexer": [
+        "model.layers.0.self_attn.indexer"
+      ]
+    }
+  },
+  "calibration": {
+    "status": "match",
+    "steps": [
+      {
+        "step": 0,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 15,
+          "fields": 35,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 1,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 15,
+          "fields": 35,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      },
+      {
+        "step": 2,
+        "finite": true,
+        "dtype_match": true,
+        "shape_match": true,
+        "exact": true,
+        "logits": {
+          "status": "match",
+          "reason": "equal",
+          "finite": true,
+          "mismatch_count": 0,
+          "mismatches": []
+        },
+        "state": {
+          "status": "match",
+          "tensors": 15,
+          "fields": 35,
+          "changed_count": 0,
+          "changed_paths": [],
+          "unknown_count": 0,
+          "unknown_paths": []
+        }
+      }
+    ],
+    "state_scope": "返回的非 logits 字段、已注册 buffer 和模块直接张量属性；其他内部状态未知"
+  },
+  "target": "hf",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "ok": false,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/utils/_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nanovllm_selector/port/evaluate.py\", line 352, in reference_trace\n    check_row(row, history[:end])\n  File \"/workspace/nanovllm_selector/port/evaluate.py\", line 310, in check_row\n    raise ValueError(f\"HF \u9010\u8bcd\u7f13\u5b58\u4e0e\u4ece\u5934\u8ba1\u7b97\u5728\u957f\u5ea6 {len(history)} \u5904\u4e0d\u4e00\u81f4\uff1a{check}\")\nValueError: HF \u9010\u8bcd\u7f13\u5b58\u4e0e\u4ece\u5934\u8ba1\u7b97\u5728\u957f\u5ea6 65 \u5904\u4e0d\u4e00\u81f4\uff1a{'ok': False, 'max_abs_diff': 0.048828125, 'limit': 0.034912109375}\n",
+  "diagnostics": {
+    "transformers_version": "5.3.0",
+    "dtype": "torch.bfloat16",
+    "attention_backend": "sdpa",
+    "scored_input_shapes": {
+      "prefill": [
+        {
+          "input_ids": [
+            1,
+            64
+          ]
+        }
+      ],
+      "decode": [
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "prefix_strategy": "rebuild_and_step",
+    "cache_class": "DynamicCache",
+    "reason": "\u901a\u8fc7\u539f\u751f\u751f\u6210\u63a5\u53e3\u91cd\u5efa\u524d\u7f00\u5e76\u9010\u8bcd\u7eed\u5199",
+    "module_state_paths": [
+      "model.layers.0.self_attn.indexer._cached_keys",
+      "model.layers.1.self_attn.indexer._cached_keys",
+      "model.layers.2.self_attn.indexer._cached_keys",
+      "model.layers.3.self_attn.indexer._cached_keys"
+    ],
+    "crop": {
+      "ok": null,
+      "reason": "\u8be5\u8def\u5f84\u6309\u539f\u751f\u751f\u6210\u534f\u8bae\u9010\u8bcd\u7eed\u5199"
+    },
+    "multi_token": {
+      "ok": null,
+      "reason": "\u8be5\u8def\u5f84\u6309\u539f\u751f\u751f\u6210\u534f\u8bae\u9010\u8bcd\u7eed\u5199"
+    },
+    "cache_name": "past_key_values"
+  }
+}

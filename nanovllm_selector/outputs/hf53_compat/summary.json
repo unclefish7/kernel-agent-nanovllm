@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30",
+  "scope": "单卡原生模型观测与验收参照兼容性；旧模型候选回归",
+  "source_commit": "34faecdac0eadd9a83c672564769e93b30f2b3c2",
+  "engine_commit": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149",
+  "physical_gpu": 0,
+  "device_name": "AMD Instinct MI100",
+  "torch_version": "2.12.0+rocm10.0.0",
+  "glm": {
+    "model": "hyper-accel/tiny-random-glm-moe-dsa",
+    "revision": "98c5ab5fc16e183aa27611939407ce8a5adc0f2f",
+    "weights_sha256": "de66ba3e9fe9144eb25713cd6d334e9f616fb8773c4162e3a326de4f49cc15bf",
+    "worker_image": {
+      "name": "nanovllm-explore-worker:hf5.3.0",
+      "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+    },
+    "transformers_version": "5.3.0",
+    "backend": "eager",
+    "dtype": "torch.bfloat16",
+    "public_prompt_length": 64,
+    "decode_ids": [
+      100,
+      200
+    ],
+    "vocab_size": 154880,
+    "rows": [
+      {
+        "input_shape": [
+          1,
+          64
+        ],
+        "reference_max_abs_diff": 0.0,
+        "generate_max_abs_diff": 0.0,
+        "indexer_shape": [
+          1,
+          64,
+          64
+        ],
+        "unique_last_query_indices": 64,
+        "omitted_last_query_positions": []
+      },
+      {
+        "input_shape": [
+          1,
+          1
+        ],
+        "reference_max_abs_diff": 0.0,
+        "generate_max_abs_diff": 0.0,
+        "indexer_shape": [
+          1,
+          1,
+          64
+        ],
+        "unique_last_query_indices": 64,
+        "omitted_last_query_positions": [
+          13
+        ]
+      },
+      {
+        "input_shape": [
+          1,
+          1
+        ],
+        "reference_max_abs_diff": 0.0,
+        "generate_max_abs_diff": 0.0,
+        "indexer_shape": [
+          1,
+          1,
+          64
+        ],
+        "unique_last_query_indices": 64,
+        "omitted_last_query_positions": [
+          12,
+          49
+        ]
+      }
+    ],
+    "observed_calibration": "三步完整分数和可见状态均一致",
+    "module_state_paths": [
+      "model.layers.0.self_attn.indexer._cached_keys",
+      "model.layers.1.self_attn.indexer._cached_keys",
+      "model.layers.2.self_attn.indexer._cached_keys",
+      "model.layers.3.self_attn.indexer._cached_keys"
+    ],
+    "default_sdpa_crosscheck": "ValueError: HF 逐词缓存与从头计算在长度 65 处不一致：{'ok': False, 'max_abs_diff': 0.048828125, 'limit': 0.034912109375}",
+    "eager_crosscheck": "通过",
+    "reference_report": "reference-0-eager.json",
+    "observation_report": "green-eager.json",
+    "comparison_request": "compare_request.json",
+    "comparison_report": "compare_cli.json",
+    "engine_candidate_evaluated": false
+  },
+  "qwen3": {
+    "public": {
+      "matched": 12,
+      "full_vocab_values": 1823232,
+      "max_abs_diff": 0.0,
+      "report": "old-public.json"
+    },
+    "holdout": {
+      "matched": 10,
+      "full_vocab_values": 1519360,
+      "max_abs_diff": 0.0,
+      "report": "old-holdout.json"
+    },
+    "worker_image": {
+      "name": "nanovllm-explore-worker:local",
+      "id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4"
+    },
+    "transformers_version": "4.57.3",
+    "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372"
+  },
+  "tests_passed_without_skips": {
+    "suite-5.3.0.log": 80,
+    "suite-4.57.3.log": 80,
+    "runtime-final.log": 23,
+    "engine-tests.log": 33
+  }
+}
