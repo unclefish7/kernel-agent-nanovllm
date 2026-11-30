@@ -56,6 +56,31 @@ def key(run_id, step, module, port, call=0):
 
 class GenerationInputTests(unittest.TestCase):
     @torch.inference_mode()
+    def test_reference_preserves_tensor_history_owned_by_a_module(self):
+        from ..evaluate import reference_trace
+
+        config = LlamaConfig(vocab_size=16, hidden_size=16, intermediate_size=24,
+                             num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=1)
+        model = LlamaForCausalLM(config).eval()
+        def record_history(module, args, kwargs):
+            ids = kwargs["input_ids"]
+            past = kwargs.get("past_key_values")
+            length = past.get_seq_length() if past is not None else 0
+            if length:
+                self.assertEqual(module.token_history.shape[1], length)
+                ids = torch.cat((module.token_history, ids), dim=1)
+            module.token_history = ids.clone()
+
+        handle = model.register_forward_pre_hook(record_history, with_kwargs=True)
+        self.addCleanup(handle.remove)
+        info = {}
+        prefill, decode = reference_trace(model, [[2, 4, 6], [2, 4, 9]], [0, 2], [7, 5], info)
+        self.assertEqual([len(prefill), len(decode)], [2, 2])
+        self.assertEqual(info["prefix_strategy"], "rebuild_and_step")
+        self.assertEqual(info["module_state_paths"], ["token_history"])
+        self.assertFalse(hasattr(model, "token_history"))
+
+    @torch.inference_mode()
     def test_exploration_and_reference_feed_only_new_tokens_at_their_positions(self):
         from ..evaluate import _generation_steps
         from .worker import forwards

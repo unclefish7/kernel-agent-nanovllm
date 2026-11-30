@@ -210,7 +210,9 @@ class TestReference(unittest.TestCase):
                             num_attention_heads=4, num_key_value_heads=2, attn_layer_period=2, attn_layer_offset=1,
                             num_experts=1, num_experts_per_tok=1, mamba_d_state=4, use_mamba_kernels=False)
         mamba = MambaConfig(vocab_size=37, hidden_size=16, state_size=4, num_hidden_layers=2)
-        zamba = ZambaConfig(vocab_size=37, hidden_size=16, intermediate_size=32, num_hidden_layers=3,
+        # 两个 hybrid 层才能构成 Zamba 的共享注意力权重对。
+        zamba = ZambaConfig(vocab_size=37, hidden_size=16, intermediate_size=32, num_hidden_layers=4,
+                            attn_layer_period=1, attn_layer_offset=0,
                             num_attention_heads=4, num_key_value_heads=2, mamba_d_state=4, use_mamba_kernels=False)
         first, branch = [5, 7, 11, 13, 17], [5, 7, 11, 19, 23]
         continuation = [29, 8, 3, 21, 4, 12, 6, 10]

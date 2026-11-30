@@ -303,32 +303,60 @@ def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
         diagnostics["scored_input_shapes"][phase].append(shapes)
         return row
 
-    def check_history(out, history):
+    def check_row(row, history):
         full, _ = call(history, use_cache=False)
-        check = _hf_consistency(out.logits[0, -1], full.logits[0, -1], model_dtype or out.logits.dtype)
+        check = _hf_consistency(row.to(full.logits.device), full.logits[0, -1], model_dtype or row.dtype)
         if not check["ok"]:
             raise ValueError(f"HF 逐词缓存与从头计算在长度 {len(history)} 处不一致：{check}")
 
+    # 有些注意力实现把请求历史写入模块自身，返回的 KV 对象只涵盖部分状态。
+    # 比较对象身份即可发现新增或替换的直接张量属性，无需复制模型权重。
+    missing = object()
+    before = [(path, mod, vars(mod).copy()) for path, mod in model.named_modules()]
     sample = max(prompts, key=len)[:8]
     cache = getattr(call(sample)[0], "past_key_values", None)
-    if cache is None and callable(getattr(model, "prepare_inputs_for_generation", None)):
-        diagnostics.update(prefix_strategy="rebuild_and_step", cache_class=None,
+    changed = [(path, mod, key, fields.get(key, missing)) for path, mod, fields in before
+               for key, value in vars(mod).items()
+               if isinstance(value, torch.Tensor) and value is not fields.get(key, missing)]
+    del before
+
+    def reset_module_state():
+        for _, mod, key, original in changed:
+            if original is missing:
+                if key in vars(mod):
+                    delattr(mod, key)
+            else:
+                setattr(mod, key, original)
+
+    if (changed or cache is None) and callable(getattr(model, "prepare_inputs_for_generation", None)):
+        diagnostics.update(prefix_strategy="rebuild_and_step", cache_class=type(cache).__name__ if cache is not None else None,
                            reason="通过原生生成接口重建前缀并逐词续写")
+        if changed:
+            diagnostics["module_state_paths"] = [f"{p}.{k}" if p else k for p, _, k, _ in changed]
         for name in ("crop", "multi_token"):
             diagnostics[name] = {"ok": None, "reason": "该路径按原生生成协议逐词续写"}
         prefill, decode = [], []
-        for index, (seq, prefix) in enumerate(zip(prompts, prefix_lengths)):
-            history = [*seq, *continuation] if index == len(prompts) - 1 else seq
-            for end, out, shapes in _generation_steps(model, history, prefix or len(seq), supports_keep, diagnostics):
-                if end >= len(seq):
-                    check_history(out, history[:end])
-                    phase, rows = ("prefill", prefill) if end == len(seq) else ("decode", decode)
-                    rows.append(score(out, shapes, phase))
+        try:
+            for index, (seq, prefix) in enumerate(zip(prompts, prefix_lengths)):
+                reset_module_state()
+                history = [*seq, *continuation] if index == len(prompts) - 1 else seq
+                checks = []
+                for end, out, shapes in _generation_steps(model, history, prefix or len(seq), supports_keep, diagnostics):
+                    if end >= len(seq):
+                        phase, rows = ("prefill", prefill) if end == len(seq) else ("decode", decode)
+                        rows.append(score(out, shapes, phase))
+                        checks.append((end, rows[-1]))
+                # 从头重算也可能改写模块中的历史，放在整段续写结束后独立进行。
+                for end, row in checks:
+                    reset_module_state()
+                    check_row(row, history[:end])
+        finally:
+            reset_module_state()
         return prefill, decode
     if cache is None and (continuation or any(prefix_lengths)):
         raise ValueError("HF 未返回续写所需的历史缓存")
     full_kv = _full_kv(cache)
-    diagnostics.update(cache_class=type(cache).__name__,
+    diagnostics.update(cache_name="past_key_values", cache_class=type(cache).__name__,
                        prefix_strategy="full_kv_snapshot" if full_kv else "rebuild_and_step",
                        reason="命中前缀时，取此前实际产生的前缀 KV 快照作为 past_key_values，"
                               "将剩余后缀一次传入 HF 前向评分" if full_kv else "缓存含其他或未知状态，独立重建目标前缀")
@@ -354,14 +382,14 @@ def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
         if full_kv:
             saved.append((seq, out.past_key_values))
         else:
-            check_history(out, seq)
+            check_row(out.logits[0, -1], seq)
         prefill.append(score(out, shapes, "prefill"))
     history = list(prompts[-1])
     for token in continuation:
         history.append(token)
         out, shapes = call([token], out.past_key_values)
         if not full_kv:
-            check_history(out, history)
+            check_row(out.logits[0, -1], history)
         decode.append(score(out, shapes, "decode"))
     return prefill, decode
 
