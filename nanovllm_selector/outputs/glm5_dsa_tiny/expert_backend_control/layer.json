@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "attention": "eager",
+  "backend": "grouped_mm",
+  "function": "grouped_mm_experts_forward",
+  "dtype": "torch.bfloat16",
+  "weights_equal": true,
+  "inputs": [
+    [
+      128,
+      512
+    ],
+    [
+      128,
+      2
+    ],
+    [
+      128,
+      2
+    ]
+  ],
+  "candidate_vs_native": {
+    "different": 24541,
+    "elements": 65536,
+    "max_abs_diff": 0.001953125
+  },
+  "candidate_vs_eager": {
+    "different": 0,
+    "elements": 65536,
+    "max_abs_diff": 0.0
+  },
+  "eager_vs_native": {
+    "different": 24541,
+    "elements": 65536,
+    "max_abs_diff": 0.001953125
+  },
+  "weight_dtype": "torch.float32",
+  "round_each_vs_candidate": {
+    "different": 0,
+    "elements": 65536,
+    "max_abs_diff": 0.0
+  },
+  "round_after_sum_vs_native": {
+    "different": 0,
+    "elements": 65536,
+    "max_abs_diff": 0.0
+  },
+  "candidate_sha256": "c03706051c6abbd8929c4b9f14623e2f647dfe55b66db82e8de706e97d72fc73"
+}

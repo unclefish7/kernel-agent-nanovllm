@@ -1,0 +1,122 @@
+{
+  "ok": true,
+  "candidate_sha256": "c03706051c6abbd8929c4b9f14623e2f647dfe55b66db82e8de706e97d72fc73",
+  "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+  "request_sha256": "3b88c79cedd7d94dc948c06dbfe942abf04b16e279415093bf6bec05ca13cc2c",
+  "lengths": [
+    128,
+    256,
+    768
+  ],
+  "reports": {
+    "default": {
+      "attention": "eager",
+      "experts": "grouped_mm",
+      "rows": {
+        "prefill_0": {
+          "exact": false,
+          "max_abs_diff": 0.00390625
+        },
+        "prefill_1": {
+          "exact": false,
+          "max_abs_diff": 0.00390625
+        },
+        "prefill_2": {
+          "exact": false,
+          "max_abs_diff": 0.0078125
+        },
+        "generation_prefill": {
+          "exact": false,
+          "max_abs_diff": 0.01806640625
+        },
+        "decode_1": {
+          "exact": false,
+          "max_abs_diff": 0.01171875
+        },
+        "decode_2": {
+          "exact": false,
+          "max_abs_diff": 0.005859375
+        },
+        "decode_3": {
+          "exact": false,
+          "max_abs_diff": 0.0078125
+        },
+        "decode_4": {
+          "exact": false,
+          "max_abs_diff": 0.009765625
+        },
+        "decode_5": {
+          "exact": false,
+          "max_abs_diff": 0.015625
+        },
+        "decode_6": {
+          "exact": false,
+          "max_abs_diff": 0.0078125
+        },
+        "decode_7": {
+          "exact": false,
+          "max_abs_diff": 0.02001953125
+        },
+        "decode_8": {
+          "exact": false,
+          "max_abs_diff": 0.01171875
+        }
+      }
+    },
+    "override_eager": {
+      "attention": "eager",
+      "experts": "eager",
+      "rows": {
+        "prefill_0": {
+          "exact": true,
+          "max_abs_diff": 0.0
+        },
+        "prefill_1": {
+          "exact": true,
+          "max_abs_diff": 0.0
+        },
+        "prefill_2": {
+          "exact": false,
+          "max_abs_diff": 0.008544921875
+        },
+        "generation_prefill": {
+          "exact": false,
+          "max_abs_diff": 0.017578125
+        },
+        "decode_1": {
+          "exact": false,
+          "max_abs_diff": 0.01171875
+        },
+        "decode_2": {
+          "exact": false,
+          "max_abs_diff": 0.00634765625
+        },
+        "decode_3": {
+          "exact": false,
+          "max_abs_diff": 0.005859375
+        },
+        "decode_4": {
+          "exact": false,
+          "max_abs_diff": 0.009765625
+        },
+        "decode_5": {
+          "exact": false,
+          "max_abs_diff": 0.015625
+        },
+        "decode_6": {
+          "exact": false,
+          "max_abs_diff": 0.0078125
+        },
+        "decode_7": {
+          "exact": false,
+          "max_abs_diff": 0.01953125
+        },
+        "decode_8": {
+          "exact": false,
+          "max_abs_diff": 0.01171875
+        }
+      }
+    }
+  },
+  "purpose": "专家后端诊断，独立于正式验收"
+}
