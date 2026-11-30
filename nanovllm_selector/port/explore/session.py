@@ -432,7 +432,16 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     guidance = {
         "class": "候选在装入引擎前失败。按解析错误或入口类要求提交可导入的完整 Python 文件。",
         "engine": "先按异常和候选代码行复核触发异常的输入、权重或引擎接口，再提交修订。",
-        "compare": "引擎已运行。先定位最早失败的公开用例，再围绕该位置修订候选。",
+        "compare": (
+            "引擎已运行。围绕最早失败的公开位置设计一次能区分原因的对照。"
+            "先核对层诊断是否重现了正式请求的差异，包括前缀命中、输入分段和历史状态；"
+            "若单请求重放的最终分数相同，先复现原请求的执行条件。"
+            "若已定位到模块，确认前向中实际调用的函数。存在后端分派时，让 probe 返回所选实现的可解码标识"
+            "（例如把函数全名的 UTF-8 字节存为 uint8 张量），并用 observe 读取。"
+            "检查所有影响输出的输入，包括辅助张量、权重和历史；层诊断通常只比对主输入。"
+            "用同一组输入，只改变一个因素，如运算顺序、舍入位置或缓存布局，比较完整输出。"
+            "已有证据覆盖的步骤直接复用。按结果作最小修订并保留已通过的路径。"
+        ),
     }
     feedback = guidance.get(report.get("stage"), "候选公开验收失败。")
     failed_step = next((row for row in (report.get("decode") or {}).get("items", [])
@@ -567,11 +576,14 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
             instruction = (f"第 {turn}/{max_turns} 轮。当前是第 {len(summary['history']) + 1}/{max_attempts} 份候选，"
                            f"最迟第 {deadline} 轮提交完整 Python 文件。")
             if code_only:
-                instruction += "本轮直接提交完整模型源码，含配置声明的入口类；工具请求或观测探针无法作为引擎模型运行。"
+                instruction += "本轮工具已关闭，唯一有效的回复是含配置声明入口类的完整 Python 源码。"
             elif summary["history"]:
                 instruction += "先读上一份公开引擎报告。只查能区分当前故障原因的证据，随后提交完整修订。"
             else:
                 instruction += "先实现能装入引擎并走通前向的完整版本，查清主要计算与状态后即可提前提交。"
+            if not code_only:
+                instruction += "需要取证时必须通过 API 的 tool_calls 字段真实调用工具；提交时一次给出完整 Python 源码。"
+            instruction += "源码会直接保存为 .py。正文禁止解释文字、Markdown 围栏和模拟工具调用的标签。发送前检查全文可被 Python 解析。"
             request = [*messages, {"role": "user", "content": instruction}]
             log(f"请求 agent，第 {turn}/{max_turns} 轮")
             try:

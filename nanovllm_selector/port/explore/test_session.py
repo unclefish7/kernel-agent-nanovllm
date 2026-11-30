@@ -334,6 +334,8 @@ class SessionTests(unittest.TestCase):
                 self.assertEqual(len(feedback), 2)
                 for content in feedback:
                     self.assertIn('"decoder.proj"', content)
+                    for evidence in ("实际调用的函数", "所有影响输出的输入", "只改变一个因素", "前缀命中"):
+                        self.assertIn(evidence, content)
                     payload = json.loads(next(line for line in content.splitlines()
                                               if line.startswith("{") and '"first_difference"' in line))
                     self.assertEqual(payload["first_difference"]["kind"], first["kind"])
@@ -586,6 +588,13 @@ class SessionTests(unittest.TestCase):
             result = run_session(messages=[], chat=chat, runtime=runtime, out_dir=out, max_attempts=4, max_turns=9)
             self.assertEqual(len(runtime.judged), 4)
             first_code = next(i for i, (_, tools) in enumerate(seen) if not tools)
+            for instruction, tools in seen:
+                self.assertIn("完整 Python 源码", instruction)
+                self.assertIn("正文禁止", instruction)
+                if tools:
+                    self.assertIn("tool_calls", instruction)
+                else:
+                    self.assertIn("工具已关闭", instruction)
             self.assertLessEqual(first_code + 1, 6)
             self.assertIn("完整", seen[first_code - 1][0])
             self.assertTrue(seen[first_code + 1][1], "收到数值失败后必须能继续查询差异来源")
