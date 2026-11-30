@@ -306,6 +306,7 @@ def forwards(model, prompt, decode, writer, watch, callback, calibration, *, pro
     from transformers.generation.configuration_utils import GenerationMode
     from transformers.generation.utils import ALL_CACHE_NAMES
 
+    from ..evaluate import prepare_hf_step
     from .evidence import MAX_ITEMS, name
 
     sequence = torch.tensor([prompt + decode], device=model.device, dtype=torch.long)
@@ -322,30 +323,20 @@ def forwards(model, prompt, decode, writer, watch, callback, calibration, *, pro
         aliases = capture.instrument(stack, model, watch) if capture is not None else {}
         end = 0
         for step, width in enumerate(widths):
-            start, end = end, end + width
+            end += width
             if step and width > 1:
                 # HF 的逐步更新已为下一词元准备好位置与掩码，扩展到这次完整的输入段。
                 position = kwargs.get("cache_position")
                 if position is not None:
                     offsets = torch.arange(width, device=position.device, dtype=position.dtype)
-                    kwargs["cache_position"] = position[:1] + offsets
+                    kwargs["cache_position"] = position[-1:] + offsets
                 mask = kwargs.get("attention_mask")
                 if mask is not None:
                     kwargs["attention_mask"] = torch.cat((mask, mask.new_ones((mask.shape[0], width - 1))), dim=-1)
                 types = kwargs.get("token_type_ids")
                 if types is not None:
                     kwargs["token_type_ids"] = torch.cat((types, types[:, -1:].expand(-1, width - 1)), dim=-1)
-            inputs = model.prepare_inputs_for_generation(sequence[:, :end], **kwargs)
-            if prompt_chunks is not None:
-                ids = inputs.get("input_ids")
-                if ids is not None:
-                    matches = isinstance(ids, torch.Tensor) and torch.equal(ids, sequence[:, start:end])
-                else:
-                    embeds = inputs.get("inputs_embeds")
-                    matches = isinstance(embeds, torch.Tensor) and embeds.shape[:2] == (1, width)
-                if not matches:
-                    raise ValueError(f"HF 生成接口未按 prompt_chunks 准备第 {step} 步的 {width} 个词元")
-            inputs["return_dict"] = True
+            inputs = prepare_hf_step(model, sequence[:, :end], width, kwargs, first=step == 0)
             if capture is not None:
                 capture.begin(step)
             output = model(**inputs)

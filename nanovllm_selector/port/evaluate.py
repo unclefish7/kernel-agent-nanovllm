@@ -215,6 +215,30 @@ def _forward_with_input_shapes(model, **inputs):
     return model(**inputs), shapes
 
 
+def prepare_hf_step(model, prefix, width, model_kwargs, *, first):
+    """由 HF 准备一次前向，并核对真实输入恰为本次新增的词元。"""
+    from transformers.generation import GenerationMixin
+
+    prepare = model.prepare_inputs_for_generation
+    params = inspect.signature(prepare).parameters
+    # 部分模型用 **kwargs 将生成参数转交给当前版本的 GenerationMixin。
+    forwarded = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    inherited = inspect.signature(GenerationMixin.prepare_inputs_for_generation).parameters if forwarded else {}
+    options = {k: v for k, v in (("next_sequence_length", width), ("is_first_iteration", first))
+               if k in params or k in inherited}
+    inputs = prepare(prefix, **model_kwargs, **options)
+    ids = inputs.get("input_ids")
+    if ids is not None:
+        valid = isinstance(ids, torch.Tensor) and torch.equal(ids, prefix[:, -width:])
+    else:
+        embeds = inputs.get("inputs_embeds")
+        valid = isinstance(embeds, torch.Tensor) and embeds.shape[:2] == (prefix.shape[0], width)
+    if not valid:
+        raise ValueError(f"HF 生成接口未按 prompt_chunks 和续写步长准备末尾的 {width} 个词元")
+    inputs["return_dict"] = True
+    return inputs
+
+
 def _generation_steps(model, history, prompt_length, supports_keep, diagnostics):
     """由 HF 初始化本次请求并逐步接回其状态。每次只向模型暴露已消费的词元。"""
     from transformers.generation.configuration_utils import GenerationMode
@@ -230,8 +254,8 @@ def _generation_steps(model, history, prompt_length, supports_keep, diagnostics)
     model._prepare_cache_for_generation(config, kwargs, GenerationMode.GREEDY_SEARCH, 1, len(history))
     kwargs = model._get_initial_cache_position(prompt_length, model.device, kwargs)
     for end in range(prompt_length, len(history) + 1):
-        inputs = model.prepare_inputs_for_generation(ids[:, :end], **kwargs)
-        inputs["return_dict"] = True
+        first = end == prompt_length
+        inputs = prepare_hf_step(model, ids[:, :end], prompt_length if first else 1, kwargs, first=first)
         out, shapes = _forward_with_input_shapes(model, **inputs)
         cache_name = next((name for name in ALL_CACHE_NAMES if out.get(name) is not None), None)
         if cache_name is not None:

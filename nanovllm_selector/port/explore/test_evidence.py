@@ -54,6 +54,38 @@ def key(run_id, step, module, port, call=0):
     return dict(run_id=run_id, step=step, module=module, call=call, port=port)
 
 
+class GenerationInputTests(unittest.TestCase):
+    @torch.inference_mode()
+    def test_exploration_and_reference_feed_only_new_tokens_at_their_positions(self):
+        from ..evaluate import _generation_steps
+        from .worker import forwards
+
+        history = [5, 2, 4, 7, 1, 3, 6]
+        for path, widths in (("explore", [2, 3, 1, 1]), ("reference", [5, 1, 1])):
+            with self.subTest(path=path):
+                config = LlamaConfig(vocab_size=16, hidden_size=16, intermediate_size=24,
+                                     num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=1)
+                model = LlamaForCausalLM(config).eval()
+                seen = []
+
+                def check_step(_module, args, kwargs):
+                    start = sum(seen)
+                    width = widths[len(seen)]
+                    self.assertEqual(kwargs["input_ids"].tolist(), [history[start:start + width]])
+                    self.assertEqual(kwargs["cache_position"].tolist(), list(range(start, start + width)))
+                    seen.append(width)
+
+                hook = model.register_forward_pre_hook(check_step, with_kwargs=True)
+                try:
+                    if path == "explore":
+                        forwards(model, history[:5], history[5:], None, [], None, None, prompt_chunks=[2, 3])
+                    else:
+                        list(_generation_steps(model, history, 5, False, {}))
+                finally:
+                    hook.remove()
+                self.assertEqual(seen, widths)
+
+
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
