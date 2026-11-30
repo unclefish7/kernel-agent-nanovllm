@@ -316,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-iters", type=int, default=3)
     parser.add_argument("--max-turns", type=int, default=40, help="探索模式最多调用 agent 的轮数")
     parser.add_argument("--worker-image", default="nanovllm-explore-worker:local", help="本机的隔离执行镜像")
+    parser.add_argument("--hf-attention", choices=("eager", "sdpa"), help="本次探索与验收的 Transformers 注意力实现")
     parser.add_argument("--device", default="0", help="探索模式使用的物理 GPU 编号")
     parser.add_argument("--diagnose-length", type=int, help="严格数值验收失败后，追加指定词元长度的单请求 prefill 诊断")
     parser.add_argument("--exact", action=argparse.BooleanOptionalAction, default=True,
@@ -381,7 +382,8 @@ def main(argv: list[str] | None = None) -> int:
             if client is None:
                 client = make_chat(**chat_options)
             return client(turn_messages, tools)
-        runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device, public_case=public_case)
+        runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device, public_case=public_case,
+                                hf_attention=args.hf_attention)
         result = run_session(messages=messages, chat=call, runtime=runtime, out_dir=args.out_dir,
                              max_attempts=args.max_iters, max_turns=args.max_turns, resume=args.resume,
                              from_candidate=args.from_candidate, log=print)

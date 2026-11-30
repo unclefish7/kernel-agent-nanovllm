@@ -70,7 +70,7 @@ def _config(root):
 
 
 @lru_cache(maxsize=1)
-def _meta_model(config_file, config_hash):
+def _meta_model(config_file, config_hash, attention):
     """同一配置在连续翻页时共用只含元数据的实例；文件内容变化时重新解析。"""
     import torch
     from transformers import AutoConfig, AutoModelForCausalLM
@@ -80,7 +80,8 @@ def _meta_model(config_file, config_hash):
     try:
         config = AutoConfig.from_pretrained(str(config_file), local_files_only=True, trust_remote_code=False)
         with torch.device("meta"):
-            model = AutoModelForCausalLM.from_config(config, trust_remote_code=False)
+            kwargs = {"attn_implementation": attention} if attention else {}
+            model = AutoModelForCausalLM.from_config(config, trust_remote_code=False, **kwargs)
     except (ValueError, KeyError) as exc:
         if remote:
             raise ValueError(f"无法用已安装的原生实现解析 {raw.get('model_type')!r}；"
@@ -95,7 +96,8 @@ def _meta_model(config_file, config_hash):
 
 def _model(root):
     path, _, digest = _config(root)
-    return _meta_model(path, digest)
+    from ..evaluate import hf_attention_options
+    return _meta_model(path, digest, hf_attention_options().get("attn_implementation"))
 
 
 def _checkpoint(root):

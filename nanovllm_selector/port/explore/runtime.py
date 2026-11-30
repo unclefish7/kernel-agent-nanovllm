@@ -327,7 +327,8 @@ class DockerRuntime:
     """每次调用新建容器。device 为 rocm-smi 物理卡号，默认 0；cpu 仅供 CPU 工具使用。"""
 
     def __init__(self, model_dir: Path, out_dir: Path, *, image: str,
-                 device: str | None = None, timeout: float = 600, public_case: PublicCase | None = None):
+                 device: str | None = None, timeout: float = 600, public_case: PublicCase | None = None,
+                 hf_attention: str | None = None):
         self.model_dir = Path(model_dir).resolve(strict=True)
         if not (self.model_dir / "config.json").is_file() or not self.model_dir.is_dir():
             raise ValueError("模型目录必须含有 config.json")
@@ -343,6 +344,9 @@ class DockerRuntime:
             raise ValueError("模型挂载不能包含宿主输出或仓库根目录")
         self.out_dir = _safe_dir(out_dir)
         self.public_case = public_case
+        if hf_attention not in (None, "eager", "sdpa"):
+            raise ValueError("HF 注意力实现只接受 eager 或 sdpa")
+        self.hf_attention = hf_attention
         self.image = image
         self._image_id = None
         self._image_lock = threading.Lock()
@@ -397,6 +401,8 @@ class DockerRuntime:
                    _bind(sources, "/workspace/nanovllm_selector"),
                    _bind(ROOT / "nano-vllm/nanovllm", "/workspace/nano-vllm/nanovllm")]
         options.extend(_bind(src, dst) for src, dst in mounts)
+        if self.hf_attention is not None:
+            options.append("--env=NANOVLLM_HF_ATTENTION=" + self.hf_attention)
         if scratch:
             quota = "size=66m,nr_inodes=64" if scratch == "/trial" else "size=320m,nr_inodes=16512"
             options.append(f"--tmpfs={scratch}:rw,nosuid,nodev,noexec,uid=65534,gid=65534,"

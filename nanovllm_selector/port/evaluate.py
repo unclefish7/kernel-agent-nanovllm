@@ -106,6 +106,11 @@ def compare_logits(actual: torch.Tensor, expected: torch.Tensor,
     return report
 
 
+def hf_attention_options():
+    backend = os.environ.get("NANOVLLM_HF_ATTENTION")
+    return {"attn_implementation": backend} if backend else {}
+
+
 def load_reference_model(model_dir):
     """与 ModelRunner 使用相同的检查点精度与旧卡 FP32 回退，只装载本地原生模型。"""
     from transformers import AutoConfig, AutoModelForCausalLM
@@ -113,7 +118,7 @@ def load_reference_model(model_dir):
     config = AutoConfig.from_pretrained(model_dir, local_files_only=True, trust_remote_code=False)
     dtype = torch.float32 if torch.cuda.get_device_capability(0)[0] < 8 else config.dtype or "auto"
     return AutoModelForCausalLM.from_pretrained(
-        model_dir, config=config, dtype=dtype, local_files_only=True, trust_remote_code=False
+        model_dir, config=config, dtype=dtype, local_files_only=True, trust_remote_code=False, **hf_attention_options()
     ).cuda().eval()
 
 

@@ -75,6 +75,20 @@ class RuntimeTests(unittest.TestCase):
         for reply in (evidence, report):
             self.assertEqual(reply["worker_image"], {"name": "local-worker", "id": image_id})
 
+    def test_attention_choice_is_passed_to_each_worker(self):
+        runtime = self.module.DockerRuntime(self.model, self.out, image="local-worker", device="cpu",
+                                            hf_attention="eager")
+        calls = []
+        def docker(cmd, *args, **kwargs):
+            calls.append(cmd)
+            if cmd[:3] == ["docker", "image", "inspect"]:
+                return 0, b"sha256:" + b"a" * 64, b""
+            return 0, b'{"ok":true}', b""
+        with patch.object(self.module, "_bounded_command", side_effect=docker):
+            runtime.call("read_code", {"target": "hf", "view": "tree"})
+        launch, = [cmd for cmd in calls if cmd[:2] == ["docker", "run"]]
+        self.assertIn("--env=NANOVLLM_HF_ATTENTION=eager", launch)
+
     def test_archive_accepts_only_bounded_regular_files_under_fresh_root(self):
         def archive(members):
             buf = io.BytesIO()

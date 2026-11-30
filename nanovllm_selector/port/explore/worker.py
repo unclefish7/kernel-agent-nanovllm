@@ -365,11 +365,12 @@ def execute(model_dir, arguments, device, writer, calibration):
     import torch
     import transformers
     from transformers import AutoModelForCausalLM
+    from ..evaluate import hf_attention_options
 
     # 两次加载的初始随机状态一致，兼容从配置重建的非持久 buffer。
     torch.manual_seed(0)
     model = AutoModelForCausalLM.from_pretrained(model_dir, dtype="auto", local_files_only=True,
-                                                 trust_remote_code=False, use_safetensors=True)
+                                                 trust_remote_code=False, use_safetensors=True, **hf_attention_options())
     model = model.to(device).eval()
     actual_device = model.device
     backend = actual_device.type
