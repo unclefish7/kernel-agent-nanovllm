@@ -1,0 +1,40 @@
+{
+  "ok": false,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 0,
+      "sha256": "bd6e1dc005b1d426f1c06bb0ffa52779ebf37e51f27e574f66611cfaf18bf80a",
+      "stage": "compare",
+      "ok": false,
+      "diagnosis_file": "attempt_1.diagnosis.json"
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 4,
+      "sha256": "11431daa8f702b6f0b4f282686788aa8e1e64811b4211f8538ff581a06ba391e",
+      "stage": "class",
+      "ok": false
+    },
+    {
+      "path": "attempt_3.py",
+      "turn": 7,
+      "sha256": "91be1ebd7e615fadd95b075b30af08a9ee7ed539d618a2e90c2c38cc5ea92f5e",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_4.py",
+      "turn": 11,
+      "sha256": "426b1dc8726f764869c52471d0564a492eda943e9069f3e1d01447ff78502943",
+      "stage": "compare",
+      "ok": false,
+      "diagnosis_file": "attempt_4.diagnosis.json"
+    }
+  ],
+  "tool_calls": 16,
+  "turns": 11,
+  "path": "attempt_4.py",
+  "stage": "compare",
+  "candidate_sha256": "426b1dc8726f764869c52471d0564a492eda943e9069f3e1d01447ff78502943"
+}

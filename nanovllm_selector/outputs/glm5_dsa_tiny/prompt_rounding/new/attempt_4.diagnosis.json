@@ -1,0 +1,81 @@
+{
+  "purpose": "prefill_diagnostic",
+  "length": 768,
+  "trusted_for_acceptance": false,
+  "candidate_sha256": "bc81d05ea3a8c417756db8bdaf52058fa4f6960219efdf390f3f6824846dbeeb",
+  "candidate": "/candidate.py",
+  "token_ids_sha256": "db7742be2dc8bd0700de182a340d062ce6b65b63f1d30cefd84ebbf8a8508856",
+  "compared": 168,
+  "first_difference": {
+    "engine_path": "model.rotary_emb",
+    "engine_phase": "input",
+    "hf_path": "model.rotary_emb",
+    "hf_phase": "input",
+    "call_index": 0,
+    "engine_shape": [
+      768
+    ],
+    "hf_shape": [
+      1,
+      768,
+      512
+    ],
+    "engine_dtype": "torch.int64",
+    "hf_dtype": "torch.bfloat16",
+    "engine": {
+      "class": "GlmMoeDsaRotaryEmbedding",
+      "raw_shapes": {
+        "positions": [
+          768
+        ],
+        "dtype": null
+      },
+      "view": "主输入"
+    },
+    "hf": {
+      "class": "GlmMoeDsaRotaryEmbedding",
+      "raw_shapes": {
+        "x": [
+          1,
+          768,
+          512
+        ],
+        "position_ids": [
+          1,
+          768
+        ]
+      },
+      "view": "主输入"
+    },
+    "shape_match": false,
+    "dtype_match": false,
+    "previous_match": [
+      "model.embed_tokens",
+      "output",
+      "model.embed_tokens"
+    ],
+    "kind": "shape_mismatch",
+    "reason": "除 HF 的单请求批次轴外，形状仍不同"
+  },
+  "first_numeric_difference": null,
+  "unpaired": {
+    "engine_paths": 1,
+    "hf_paths": 9,
+    "engine_examples": [
+      "model.rotary_emb"
+    ],
+    "hf_examples": [
+      "model.layers.0.mlp.act_fn",
+      "model.layers.0.self_attn.indexer",
+      "model.layers.1.mlp.act_fn",
+      "model.layers.1.self_attn.indexer",
+      "model.layers.2.mlp.act_fn",
+      "model.layers.2.self_attn.indexer"
+    ]
+  },
+  "logits": {
+    "different_elements": 0,
+    "elements": 154880,
+    "max_abs_diff": 0.0
+  }
+}

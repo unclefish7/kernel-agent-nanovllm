@@ -1,0 +1,270 @@
+{
+  "model": "glm5-dsa-tiny",
+  "backend": "deepseek-flash",
+  "reasoning_effort": "max",
+  "gpu": 0,
+  "base_candidate_sha256": "c03706051c6abbd8929c4b9f14623e2f647dfe55b66db82e8de706e97d72fc73",
+  "corrected_seed_sha256": "bd6e1dc005b1d426f1c06bb0ffa52779ebf37e51f27e574f66611cfaf18bf80a",
+  "max_turns": 12,
+  "max_candidates_including_seed": 4,
+  "runs": {
+    "old": {
+      "prompt_commit": "6f4c435",
+      "turns": 11,
+      "tool_calls": 16,
+      "public_and_holdout_passed": false,
+      "submissions": [
+        {
+          "file": "attempt_1.py",
+          "turn": 0,
+          "source": "seed",
+          "sha256": "bd6e1dc005b1d426f1c06bb0ffa52779ebf37e51f27e574f66611cfaf18bf80a",
+          "stage": "compare",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "exact": 2,
+          "total": 12,
+          "top1": 12,
+          "max_abs_diff": 0.01953125,
+          "min_cosine": 0.999800443649292,
+          "cached_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "generated_ids": [
+            116150,
+            5361,
+            2243,
+            18448,
+            25170,
+            140854,
+            123667,
+            100533,
+            10761
+          ]
+        },
+        {
+          "file": "attempt_2.py",
+          "turn": 4,
+          "source": "agent",
+          "sha256": "11431daa8f702b6f0b4f282686788aa8e1e64811b4211f8538ff581a06ba391e",
+          "stage": "class",
+          "parsed_model_source": false,
+          "holdout_measured": false,
+          "reply_plain_model_source": false,
+          "reply_sha256": "8d543d20bd830a6d9851c4d06c984a2d79e78dd6c373fe4191744429220b10ca",
+          "text_tool_markup": true
+        },
+        {
+          "file": "attempt_3.py",
+          "turn": 7,
+          "source": "agent",
+          "sha256": "91be1ebd7e615fadd95b075b30af08a9ee7ed539d618a2e90c2c38cc5ea92f5e",
+          "stage": "engine",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "reply_plain_model_source": false,
+          "reply_sha256": "e623c00c4446a2267dc15c79eb54e7c3b3c29708ba9a155aeedd45807bdf72fc",
+          "text_tool_markup": false
+        },
+        {
+          "file": "attempt_4.py",
+          "turn": 11,
+          "source": "agent",
+          "sha256": "426b1dc8726f764869c52471d0564a492eda943e9069f3e1d01447ff78502943",
+          "stage": "compare",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "reply_plain_model_source": false,
+          "reply_sha256": "9b582879ac1a3d1e36907b97671ec1406cded654cd6455e63ac616b37e70c85b",
+          "text_tool_markup": false,
+          "exact": 2,
+          "total": 12,
+          "top1": 5,
+          "max_abs_diff": 1.19140625,
+          "min_cosine": 0.37343284487724304,
+          "cached_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "generated_ids": [
+            90950,
+            36326,
+            916,
+            102455,
+            68704,
+            35267,
+            101071,
+            138717,
+            84377
+          ]
+        }
+      ],
+      "tools_by_name": {
+        "read_code": 16
+      },
+      "probe_comparisons": []
+    },
+    "new": {
+      "prompt_commit": "761c97c",
+      "turns": 11,
+      "tool_calls": 13,
+      "public_and_holdout_passed": false,
+      "submissions": [
+        {
+          "file": "attempt_1.py",
+          "turn": 0,
+          "source": "seed",
+          "sha256": "bd6e1dc005b1d426f1c06bb0ffa52779ebf37e51f27e574f66611cfaf18bf80a",
+          "stage": "compare",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "exact": 2,
+          "total": 12,
+          "top1": 12,
+          "max_abs_diff": 0.01953125,
+          "min_cosine": 0.999800443649292,
+          "cached_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "generated_ids": [
+            116150,
+            5361,
+            2243,
+            18448,
+            25170,
+            140854,
+            123667,
+            100533,
+            10761
+          ]
+        },
+        {
+          "file": "attempt_2.py",
+          "turn": 4,
+          "source": "agent",
+          "sha256": "cdbbdd6c52ca7d5c39bbcba0364ed5f7cf956df1bd4dc5bdfd96a3b676534a29",
+          "stage": "engine",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "reply_plain_model_source": true,
+          "reply_sha256": "651571e395d3afb650abf4569b02757e606a4548336eeea4d22b91fb01f0e0be",
+          "text_tool_markup": false
+        },
+        {
+          "file": "attempt_3.py",
+          "turn": 5,
+          "source": "agent",
+          "sha256": "a8514ae6b523222d5140af73c393636cdc67983ec55b1a8d5028c3b4995007b2",
+          "stage": "compare",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "reply_plain_model_source": true,
+          "reply_sha256": "f254442ae5787ec4d413309a2cf178a681c7f252ec38151910848164d54f7714",
+          "text_tool_markup": false,
+          "exact": 0,
+          "total": 12,
+          "top1": 9,
+          "max_abs_diff": 0.2255859375,
+          "min_cosine": 0.9763873815536499,
+          "cached_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "generated_ids": [
+            116150,
+            5361,
+            2243,
+            50036,
+            63380,
+            16051,
+            15253,
+            79983,
+            83103
+          ]
+        },
+        {
+          "file": "attempt_4.py",
+          "turn": 11,
+          "source": "agent",
+          "sha256": "bc81d05ea3a8c417756db8bdaf52058fa4f6960219efdf390f3f6824846dbeeb",
+          "stage": "compare",
+          "parsed_model_source": true,
+          "holdout_measured": false,
+          "reply_plain_model_source": true,
+          "reply_sha256": "f6116d7be89710d112b8b8fdf306260c251146fba81fa7b12d93081e0e049a2a",
+          "text_tool_markup": false,
+          "exact": 2,
+          "total": 12,
+          "top1": 12,
+          "max_abs_diff": 0.01953125,
+          "min_cosine": 0.999800443649292,
+          "cached_prefix_tokens": [
+            0,
+            0,
+            256,
+            512
+          ],
+          "generated_ids": [
+            116150,
+            5361,
+            2243,
+            18448,
+            25170,
+            140854,
+            123667,
+            100533,
+            10761
+          ]
+        }
+      ],
+      "tools_by_name": {
+        "compare": 4,
+        "read_code": 6,
+        "run_model": 3
+      },
+      "probe_comparisons": [
+        {
+          "turn": 7,
+          "reference": "output.hf_out",
+          "actual": "output.my_out",
+          "status": "mismatch"
+        },
+        {
+          "turn": 7,
+          "reference": "output.hf_sel",
+          "actual": "output.my_sel",
+          "status": "match"
+        },
+        {
+          "turn": 10,
+          "reference": "output.p_hf_out",
+          "actual": "output.p_my_out",
+          "status": "match"
+        },
+        {
+          "turn": 10,
+          "reference": "output.d_hf_out",
+          "actual": "output.d_my_out",
+          "status": "match"
+        }
+      ]
+    }
+  },
+  "request_sha256": "3b88c79cedd7d94dc948c06dbfe942abf04b16e279415093bf6bec05ca13cc2c",
+  "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  },
+  "engine_commit": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149"
+}

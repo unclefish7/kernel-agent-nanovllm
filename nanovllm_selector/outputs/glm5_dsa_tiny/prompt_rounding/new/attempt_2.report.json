@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "cdbbdd6c52ca7d5c39bbcba0364ed5f7cf956df1bd4dc5bdfd96a3b676534a29",
+  "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 471, in forward\n    self._decode_row(\n  File \"/candidate.py\", line 298, in _decode_row\n    index_scores, _ = self._dsa_selected(\n                      ^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 278, in _dsa_selected\n    scores = torch.einsum(\"bshd,btd->bsht\", scores_q, scores_k)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/functional.py\", line 361, in einsum\n    return handle_torch_function(einsum, operands, equation, *operands)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/overrides.py\", line 1774, in handle_torch_function\n    result = mode.__torch_function__(public_api, types, args, kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/functional.py\", line 373, in einsum\n    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: einsum(): subscript d has size 32 for operand 1 which does not broadcast with previously seen size 48",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}

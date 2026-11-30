@@ -1,0 +1,136 @@
+{
+  "purpose": "prefill_diagnostic",
+  "length": 128,
+  "trusted_for_acceptance": false,
+  "candidate_sha256": "a8514ae6b523222d5140af73c393636cdc67983ec55b1a8d5028c3b4995007b2",
+  "candidate": "/candidate.py",
+  "token_ids_sha256": "363beea2ea62ace680c9084e85db4d7435d4047a40a4e97354dc77f29dd547b9",
+  "compared": 168,
+  "first_difference": {
+    "engine_path": "model.rotary_emb",
+    "engine_phase": "input",
+    "hf_path": "model.rotary_emb",
+    "hf_phase": "input",
+    "call_index": 0,
+    "engine_shape": [
+      128
+    ],
+    "hf_shape": [
+      1,
+      128,
+      512
+    ],
+    "engine_dtype": "torch.int64",
+    "hf_dtype": "torch.bfloat16",
+    "engine": {
+      "class": "GlmMoeDsaRotaryEmbedding",
+      "raw_shapes": {
+        "positions": [
+          128
+        ],
+        "dtype": null
+      },
+      "view": "主输入"
+    },
+    "hf": {
+      "class": "GlmMoeDsaRotaryEmbedding",
+      "raw_shapes": {
+        "x": [
+          1,
+          128,
+          512
+        ],
+        "position_ids": [
+          1,
+          128
+        ]
+      },
+      "view": "主输入"
+    },
+    "shape_match": false,
+    "dtype_match": false,
+    "previous_match": [
+      "model.embed_tokens",
+      "output",
+      "model.embed_tokens"
+    ],
+    "kind": "shape_mismatch",
+    "reason": "除 HF 的单请求批次轴外，形状仍不同"
+  },
+  "first_numeric_difference": {
+    "engine_path": "model.layers.0.self_attn.o_proj",
+    "engine_phase": "input",
+    "hf_path": "model.layers.0.self_attn.o_proj",
+    "hf_phase": "input",
+    "call_index": 0,
+    "engine_shape": [
+      128,
+      256
+    ],
+    "hf_shape": [
+      1,
+      128,
+      256
+    ],
+    "engine_dtype": "torch.bfloat16",
+    "hf_dtype": "torch.bfloat16",
+    "engine": {
+      "class": "Linear",
+      "raw_shapes": {
+        "input": [
+          128,
+          256
+        ]
+      },
+      "view": "主输入"
+    },
+    "hf": {
+      "class": "Linear",
+      "raw_shapes": {
+        "input": [
+          1,
+          128,
+          256
+        ]
+      },
+      "view": "主输入"
+    },
+    "shape_match": true,
+    "dtype_match": true,
+    "previous_match": [
+      "model.layers.0.self_attn.indexer.weights_proj",
+      "output",
+      "model.layers.0.self_attn.indexer.weights_proj"
+    ],
+    "kind": "value_mismatch",
+    "different_elements": 15949,
+    "elements": 32768,
+    "max_abs_diff": 0.1737060546875,
+    "first_flat_index": 0,
+    "engine_value": -0.00439453125,
+    "hf_value": -0.0007781982421875
+  },
+  "unpaired": {
+    "engine_paths": 1,
+    "hf_paths": 9,
+    "engine_examples": [
+      "model.rotary_emb"
+    ],
+    "hf_examples": [
+      "model.layers.0.mlp.act_fn",
+      "model.layers.0.self_attn.indexer",
+      "model.layers.1.mlp.act_fn",
+      "model.layers.1.self_attn.indexer",
+      "model.layers.2.mlp.act_fn",
+      "model.layers.2.self_attn.indexer"
+    ]
+  },
+  "logits": {
+    "different_elements": 153595,
+    "elements": 154880,
+    "max_abs_diff": 0.2255859375,
+    "first_flat_index": 0,
+    "engine_value": 0.052490234375,
+    "hf_value": 0.053466796875
+  }
+}
