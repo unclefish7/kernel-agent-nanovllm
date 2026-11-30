@@ -1,0 +1,38 @@
+{
+  "ok": false,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 12,
+      "sha256": "c4418fc65518a2116a38b48604233d8771979106b84f93b32c1add065f525d62",
+      "stage": "class",
+      "ok": false
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 13,
+      "sha256": "937a05fb56aeb376d24576e8d626d51356298e43b80019ae2a6722c5493a5873",
+      "stage": "class",
+      "ok": false
+    },
+    {
+      "path": "attempt_3.py",
+      "turn": 14,
+      "sha256": "6a3dc197cebba4d0c39ee11e39a24db4a96d62e25244829566e7f68bd05259c3",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_4.py",
+      "turn": 15,
+      "sha256": "675291aab4b707eb76344aa0128965fc18cd3bd19c1572ec69a23ef9fa0f5f4e",
+      "stage": "class",
+      "ok": false
+    }
+  ],
+  "tool_calls": 24,
+  "turns": 15,
+  "stage": "class",
+  "path": "attempt_4.py",
+  "candidate_sha256": "675291aab4b707eb76344aa0128965fc18cd3bd19c1572ec69a23ef9fa0f5f4e"
+}

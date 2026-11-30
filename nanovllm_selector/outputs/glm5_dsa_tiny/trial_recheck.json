@@ -1,0 +1,98 @@
+{
+  "candidate_sha256": "077d8f3a8e13df6a6421196d9349713a9574d60a7f9915ab9f05976a54f50f45",
+  "public_outcome": "candidate_failed",
+  "stage": "trial",
+  "matched": 0,
+  "total": 12,
+  "error": "ValueError: decode_1 包含非有限分数或实际采样词元 0 不是最高分词元",
+  "rows": {
+    "prefill_0": {
+      "finite": 154880,
+      "nan": 0,
+      "inf": 0,
+      "sampled_token": 146511,
+      "sampled_is_max": true
+    },
+    "prefill_1": {
+      "finite": 154880,
+      "nan": 0,
+      "inf": 0,
+      "sampled_token": 133759,
+      "sampled_is_max": true
+    },
+    "prefill_2": {
+      "finite": 154880,
+      "nan": 0,
+      "inf": 0,
+      "sampled_token": 116150,
+      "sampled_is_max": true
+    },
+    "generation_prefill": {
+      "finite": 154880,
+      "nan": 0,
+      "inf": 0,
+      "sampled_token": 116150,
+      "sampled_is_max": true
+    },
+    "decode_1": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_2": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_3": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_4": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_5": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_6": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_7": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    },
+    "decode_8": {
+      "finite": 0,
+      "nan": 154880,
+      "inf": 0,
+      "sampled_token": 0,
+      "sampled_is_max": false
+    }
+  },
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}

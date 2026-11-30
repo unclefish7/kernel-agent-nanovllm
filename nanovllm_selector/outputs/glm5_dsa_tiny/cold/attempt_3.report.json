@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "6a3dc197cebba4d0c39ee11e39a24db4a96d62e25244829566e7f68bd05259c3",
+  "error": "t/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 428, in forward\n    hidden_states = layer(positions, hidden_states, cos, sin)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 397, in forward\n    hidden_states = self.self_attn(positions, hidden_states, cos, sin)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 301, in forward\n    v_store[:, 0, self.v_head_dim :] = index_k\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/utils/_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: The expanded size of the tensor (16) must match the existing size (32) at non-singleton dimension 1.  Target sizes: [128, 16].  Tensor sizes: [128, 32]",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}

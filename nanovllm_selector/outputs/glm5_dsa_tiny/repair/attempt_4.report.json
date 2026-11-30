@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "stage": "trial",
+  "outcome": "candidate_failed",
+  "criterion": "exact",
+  "tensor_parallel_size": 1,
+  "lengths": [
+    128,
+    256,
+    768
+  ],
+  "holdout": false,
+  "matched": 0,
+  "total": 12,
+  "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+  "candidate_sha256": "077d8f3a8e13df6a6421196d9349713a9574d60a7f9915ab9f05976a54f50f45",
+  "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+  "request_sha256": "3b88c79cedd7d94dc948c06dbfe942abf04b16e279415093bf6bec05ca13cc2c",
+  "deterministic_algorithms": true,
+  "error": "ValueError: decode_1 包含非有限分数或实际采样词元 0 不是最高分词元",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}
