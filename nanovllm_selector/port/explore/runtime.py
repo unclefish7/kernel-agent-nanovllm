@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path, PurePosixPath
@@ -343,6 +344,8 @@ class DockerRuntime:
         self.out_dir = _safe_dir(out_dir)
         self.public_case = public_case
         self.image = image
+        self._image_id = None
+        self._image_lock = threading.Lock()
         self.timeout = timeout
         self.last_error = None
         self._gpu = None
@@ -409,12 +412,21 @@ class DockerRuntime:
             options.append("--env=" + setting)
 
         def checked(argv, **kwargs):
-            rc, _, err = _bounded_command(argv, env, deadline, **kwargs)
+            rc, out, err = _bounded_command(argv, env, deadline, **kwargs)
             if rc:
                 raise RuntimeError(f"{argv[0]} {argv[1]} 退出码 {rc}。{err.decode(errors='replace')[-2000:]}")
+            return out
+
+        with self._image_lock:
+            if self._image_id is None:
+                raw = checked(["docker", "image", "inspect", "--format", "{{.Id}}", self.image])
+                image_id = raw.decode("ascii").strip()
+                if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
+                    raise ValueError("Docker 未返回有效的本地镜像 ID")
+                self._image_id = image_id
 
         try:
-            checked(options + ["--entrypoint=/bin/sleep", self.image, str(math.ceil(self.timeout) + 30)])
+            checked(options + ["--entrypoint=/bin/sleep", self._image_id, str(math.ceil(self.timeout) + 30)])
             if self._gpu:
                 checked(["docker", "exec", name, PYTHON, "-IB", "-c", CHECK_GPU, *self._gpu[:2]])
             with tempfile.TemporaryFile(dir=job) as payload:
@@ -501,6 +513,8 @@ class DockerRuntime:
                             collected.replace(destination)
                             published = True
                         result.update(run_id=run_id, target=target)
+                        if self._image_id is not None:
+                            result["worker_image"] = {"name": self.image, "id": self._image_id}
                     finally:
                         if not published:
                             destination.rmdir()
@@ -603,4 +617,6 @@ class DockerRuntime:
             result = self._failure(exc)
             if digest is not None:
                 result["candidate_sha256"] = digest
+        if self._image_id is not None:
+            result["worker_image"] = {"name": self.image, "id": self._image_id}
         return {**case_identity, **result}

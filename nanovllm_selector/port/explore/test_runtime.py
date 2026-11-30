@@ -53,6 +53,28 @@ class RuntimeTests(unittest.TestCase):
         self.out = self.root / "session"
         self.runtime = runtime.DockerRuntime(self.model, self.out, image="local-worker", device="cpu")
 
+    def test_explore_and_evaluate_record_and_reuse_the_resolved_image(self):
+        image_id = "sha256:" + "a" * 64
+        commands = []
+
+        def docker(cmd, *args, **kwargs):
+            commands.append(cmd)
+            if cmd[:3] == ["docker", "image", "inspect"]:
+                return 0, image_id.encode(), b""
+            if cmd[:3] == ["docker", "exec", "-i"]:
+                return 1, b'{"ok":false,"stage":"engine","error":"test"}', b""
+            return 0, b"", b""
+
+        candidate = self.root / "candidate.py"
+        candidate.write_text("class Test: pass\n")
+        with patch.object(self.module, "_bounded_command", side_effect=docker):
+            evidence = self.runtime.call("run_model", {"target": "hf", "prompt_ids": [1]})
+            report = self.runtime.evaluate(candidate)
+        self.assertEqual(sum(c[:3] == ["docker", "image", "inspect"] for c in commands), 1)
+        self.assertEqual([c[-2] for c in commands if c[:2] == ["docker", "run"]], [image_id] * 2)
+        for reply in (evidence, report):
+            self.assertEqual(reply["worker_image"], {"name": "local-worker", "id": image_id})
+
     def test_archive_accepts_only_bounded_regular_files_under_fresh_root(self):
         def archive(members):
             buf = io.BytesIO()

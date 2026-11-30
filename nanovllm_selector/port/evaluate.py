@@ -282,6 +282,8 @@ def reference_trace(model, prompts, prefix_lengths, continuation, diagnostics):
     forward_params = inspect.signature(model.forward).parameters
     supports_keep = "logits_to_keep" in forward_params
     model_dtype = getattr(model, "dtype", None)
+    from transformers import __version__ as transformers_version
+    diagnostics["transformers_version"] = transformers_version
     diagnostics["dtype"] = str(model_dtype) if model_dtype is not None else None
     diagnostics["attention_backend"] = getattr(getattr(model, "config", None), "_attn_implementation", None)
     diagnostics["scored_input_shapes"] = {"prefill": [], "decode": []}

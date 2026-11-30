@@ -279,6 +279,8 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(default["cached_prefix_tokens"], [0, 0, 256, 512])
         self.assertEqual(default["candidate_sha256"], digest)
         self.assertEqual(default["reference"]["dtype"], "torch.float32")
+        from transformers import __version__
+        self.assertEqual(default["reference"]["transformers_version"], __version__)
         self.assertTrue(default["reference"]["attention_backend"])
         self.assertEqual([item["step"] for item in default["decode"]["items"]], list(range(1, 9)))
         self.trial = self.new_trial()
