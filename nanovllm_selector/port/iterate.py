@@ -313,8 +313,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--kernels", type=Path, default=REPO_ROOT / "kernels/index.md", help="算子库索引")
     parser.add_argument("--template", type=Path, default=REPO_ROOT / "nano-vllm/nanovllm/models/qwen3.py", help="引擎模型模板")
     parser.add_argument("--out-dir", type=Path, required=True, help="每轮生成的文件放这里")
-    parser.add_argument("--max-iters", type=int, default=3)
-    parser.add_argument("--max-turns", type=int, default=40, help="探索模式最多调用 agent 的轮数")
+    parser.add_argument("--max-iters", type=int, help="最多验收几份候选，探索模式默认 6，图驱动模式默认 3")
+    parser.add_argument("--max-turns", type=int, default=64, help="探索模式最多调用 agent 的轮数，默认 64")
     parser.add_argument("--worker-image", default="nanovllm-explore-worker:local", help="本机的隔离执行镜像")
     parser.add_argument("--hf-attention", choices=("eager", "sdpa"), help="本次探索与验收的 Transformers 注意力实现")
     parser.add_argument("--device", default="0", help="探索模式使用的物理 GPU 编号")
@@ -330,6 +330,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="探索模式默认 max，思考与代码共用 65536 个输出 token。off 使用原请求配置")
     parser.add_argument("--timeout", type=float, default=180.0, help="单次 API 请求超时秒数")
     args = parser.parse_args(argv)
+    if args.max_iters is None:
+        args.max_iters = 6 if args.explore else 3
     if args.resume and not args.explore:
         parser.error("--resume 需要 --explore")
     if args.from_candidate is not None and not args.explore:

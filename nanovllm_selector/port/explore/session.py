@@ -582,7 +582,9 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
             else:
                 instruction += "先实现能装入引擎并走通前向的完整版本，查清主要计算与状态后即可提前提交。"
             if not code_only:
-                instruction += "需要取证时必须通过 API 的 tool_calls 字段真实调用工具；提交时一次给出完整 Python 源码。"
+                instruction += ("把已知地址且彼此独立的查询放进同一条回复的多个 tool_calls，例如同时读取不同模块的源码、"
+                                "权重目录和引擎接口。需要上一步返回的模块名或 run_id 时，等拿到结果再查。"
+                                "取证必须使用 API 的 tool_calls 字段；提交时一次给出完整 Python 源码。")
             instruction += "源码会直接保存为 .py。正文禁止解释文字、Markdown 围栏和模拟工具调用的标签。发送前检查全文可被 Python 解析。"
             request = [*messages, {"role": "user", "content": instruction}]
             log(f"请求 agent，第 {turn}/{max_turns} 轮")
