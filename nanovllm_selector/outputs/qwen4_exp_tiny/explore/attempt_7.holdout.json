@@ -1,0 +1,425 @@
+{
+  "ok": true,
+  "stage": "compare",
+  "outcome": "passed",
+  "criterion": "exact",
+  "tensor_parallel_size": 1,
+  "lengths": [
+    248
+  ],
+  "holdout": true,
+  "matched": 10,
+  "total": 10,
+  "prompt_sha256": "a4bb40baf366243ca753e62a555ba29a02fed096e90e65a71aba94ac9da0c15c",
+  "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+  "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+  "request_sha256": "80000ac932c76449858b0365015dcdcf4a79f9985965351bd28a6f89e662fc43",
+  "deterministic_algorithms": true,
+  "cached_prefix_tokens": [
+    0,
+    0
+  ],
+  "prefix_reuse": {
+    "enabled": false,
+    "block_size": 256,
+    "reason": "固定请求状态没有前缀块快照，无法从共享 KV 前缀恢复。"
+  },
+  "generated_ids": [
+    149,
+    244,
+    116,
+    159,
+    240,
+    5,
+    22,
+    116,
+    17
+  ],
+  "reference": {
+    "transformers_version": "5.16.1",
+    "dtype": "torch.bfloat16",
+    "attention_backend": "eager",
+    "scored_input_shapes": {
+      "prefill": [
+        {
+          "input_ids": [
+            1,
+            248
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            248
+          ]
+        }
+      ],
+      "decode": [
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        },
+        {
+          "input_ids": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "cache_name": "past_key_values",
+    "cache_class": "DynamicCache",
+    "prefix_strategy": "rebuild_and_step",
+    "reason": "缓存含其他或未知状态，独立重建目标前缀",
+    "crop": {
+      "ok": false,
+      "reason": "RuntimeError: `crop` was called, but the current layer does not track past states. Call `activate_past_recording` before `crop` to be able to rollback the cache."
+    },
+    "multi_token": {
+      "ok": true,
+      "max_abs_diff": 0.0,
+      "limit": 0.006134033203125
+    },
+    "probe_prefix_tokens": 6
+  },
+  "logits_sha256": "04cd6e50d991cdec3863ecd000c6cbfa46552414121f3948e436cbd1767938b5",
+  "engine_json_sha256": "45abd5232f624600967ba9e78aa66eed376339e307a360def5150a6f55d470ef",
+  "architecture": "Qwen4ExpForCausalLM",
+  "comparisons": [
+    {
+      "argmax_actual": 149,
+      "argmax_expected": 149,
+      "argmax_match": true,
+      "max_abs_diff": 0.0,
+      "cosine": 0.9999998807907104,
+      "vocab_size": 264,
+      "exact": true,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        149,
+        243,
+        209,
+        38,
+        7
+      ],
+      "top5_expected": [
+        149,
+        243,
+        209,
+        38,
+        7
+      ],
+      "ok": true,
+      "length": 248
+    }
+  ],
+  "generation_prefill": {
+    "argmax_actual": 149,
+    "argmax_expected": 149,
+    "argmax_match": true,
+    "max_abs_diff": 0.0,
+    "cosine": 0.9999998807907104,
+    "vocab_size": 264,
+    "exact": true,
+    "dtype_actual": "torch.bfloat16",
+    "dtype_expected": "torch.bfloat16",
+    "top5_actual": [
+      149,
+      243,
+      209,
+      38,
+      7
+    ],
+    "top5_expected": [
+      149,
+      243,
+      209,
+      38,
+      7
+    ],
+    "ok": true
+  },
+  "decode": {
+    "steps": 8,
+    "matched": 8,
+    "expected_steps": 8,
+    "items": [
+      {
+        "argmax_actual": 244,
+        "argmax_expected": 244,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          244,
+          139,
+          131,
+          222,
+          167
+        ],
+        "top5_expected": [
+          244,
+          139,
+          131,
+          222,
+          167
+        ],
+        "ok": true,
+        "step": 1,
+        "position": 248,
+        "input_token": 149
+      },
+      {
+        "argmax_actual": 116,
+        "argmax_expected": 116,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          116,
+          15,
+          240,
+          163,
+          140
+        ],
+        "top5_expected": [
+          116,
+          15,
+          240,
+          163,
+          140
+        ],
+        "ok": true,
+        "step": 2,
+        "position": 249,
+        "input_token": 244
+      },
+      {
+        "argmax_actual": 159,
+        "argmax_expected": 159,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000001192092896,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          159,
+          17,
+          25,
+          26,
+          209
+        ],
+        "top5_expected": [
+          159,
+          17,
+          25,
+          26,
+          209
+        ],
+        "ok": true,
+        "step": 3,
+        "position": 250,
+        "input_token": 116
+      },
+      {
+        "argmax_actual": 240,
+        "argmax_expected": 240,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          240,
+          239,
+          69,
+          258,
+          249
+        ],
+        "top5_expected": [
+          240,
+          239,
+          69,
+          258,
+          249
+        ],
+        "ok": true,
+        "step": 4,
+        "position": 251,
+        "input_token": 159
+      },
+      {
+        "argmax_actual": 5,
+        "argmax_expected": 5,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000001192092896,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          5,
+          184,
+          172,
+          26,
+          188
+        ],
+        "top5_expected": [
+          5,
+          184,
+          172,
+          26,
+          188
+        ],
+        "ok": true,
+        "step": 5,
+        "position": 252,
+        "input_token": 240
+      },
+      {
+        "argmax_actual": 22,
+        "argmax_expected": 22,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          22,
+          44,
+          93,
+          220,
+          219
+        ],
+        "top5_expected": [
+          22,
+          44,
+          93,
+          220,
+          219
+        ],
+        "ok": true,
+        "step": 6,
+        "position": 253,
+        "input_token": 5
+      },
+      {
+        "argmax_actual": 116,
+        "argmax_expected": 116,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000001192092896,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          116,
+          119,
+          151,
+          144,
+          61
+        ],
+        "top5_expected": [
+          116,
+          119,
+          151,
+          144,
+          61
+        ],
+        "ok": true,
+        "step": 7,
+        "position": 254,
+        "input_token": 22
+      },
+      {
+        "argmax_actual": 17,
+        "argmax_expected": 17,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          17,
+          239,
+          159,
+          99,
+          263
+        ],
+        "top5_expected": [
+          17,
+          239,
+          159,
+          99,
+          263
+        ],
+        "ok": true,
+        "step": 8,
+        "position": 255,
+        "input_token": 116
+      }
+    ],
+    "ok": true
+  },
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.16.1",
+    "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+  }
+}

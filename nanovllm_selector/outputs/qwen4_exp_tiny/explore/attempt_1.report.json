@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "stage": "class",
+  "error": "不是合法 Python：第 1036 行 invalid character '｜' (U+FF5C)（offset=3） </｜｜DSML｜｜ parameter>"
+}

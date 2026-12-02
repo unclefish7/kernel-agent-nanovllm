@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "d3758452894a51fcf01142b820f8c889683c17da24f016205def0c1a73c458e1",
+  "error": "s/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 963, in forward\n    hidden_states = layer(hidden_states, positions, cos, sin, input_ids)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 919, in forward\n    hidden_states = self.self_attn(hidden_states, positions, cos, sin)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1778, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1789, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 886, in forward\n    out = self._attend(query, key, value, positions, ctx, rows, index_q)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/candidate.py\", line 798, in _attend\n    cos_table = self.cos_table\n                ^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1967, in __getattr__\n    raise AttributeError(\nAttributeError: 'Qwen4ExpTextAttention' object has no attribute 'cos_table'",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.16.1",
+    "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+  }
+}

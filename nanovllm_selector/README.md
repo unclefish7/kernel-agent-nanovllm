@@ -13,6 +13,8 @@
 
 ## 1. 模型移植
 
+内部 DeepSeek 已在单张 MI100 上适配 Qwen4-Exp tiny 的文本主干。第 7 份候选在公开 12 个、独立 10 个评分位置的完整词表 logits 均与 Transformers 逐项相等。100 条公开提示各经过整段与分段 prefill，再沿相同词元历史续写 16 步；两侧使用相同分段时，1,700 个位置的完整词表也逐项相等。[模型代码、失败案例与最终误差表](outputs/qwen4_exp_tiny/README.md)
+
 ### 参考图驱动的入口
 
 ```
@@ -59,7 +61,7 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
 
 **项目与容器。** 源码位于 `port/explore/`。原有 `nanovllm-selector-rocm-dev` 用于日常开发和既有回归。隔离执行镜像沿用开发容器的 ROCm 基础层，额外安装锁定的 Python 依赖。构建命令和离线 wheel 准备方法见 [Dockerfile](port/explore/Dockerfile)。宿主机进程持有接口配置，临时容器只取得此次调用需要的只读代码、模型和本次写入位置。更换模型时可复用该镜像。
 
-当前模型入口使用 Transformers 的 `AutoModelForCausalLM`，验收范围是单卡文本自回归推理。可按模型选择执行镜像，同一镜像可以服务多个模型。默认的 `nanovllm-explore-worker:local` 使用 Transformers 4.57.3。需要 5.3.0 原生实现的模型可加 `--worker-image nanovllm-explore-worker:hf5.3.0`。两个镜像共享 ROCm 和 PyTorch 基础层，分别用带 SHA-256 的依赖锁构建。宿主在本次运行第一次调用时解析本地镜像 ID，后续容器使用该 ID。`run_model` 的返回和候选验收报告记录 `worker_image`，HF 观测与评分报告还记录实际的 `transformers_version`。
+当前模型入口使用 Transformers 的 `AutoModelForCausalLM`，验收范围是单卡文本自回归推理。可按模型选择执行镜像，同一镜像可以服务多个模型。默认的 `nanovllm-explore-worker:local` 使用 Transformers 4.57.3。需要 5.3.0 原生实现的模型可加 `--worker-image nanovllm-explore-worker:hf5.3.0`。Qwen4-Exp 使用原生实现所在的 5.16.1 镜像 `nanovllm-explore-worker:hf5.16.1`。这些镜像共享 ROCm 和 PyTorch 基础层，各自按带 SHA-256 的依赖锁构建。宿主在本次运行第一次调用时解析本地镜像 ID，后续容器使用该 ID。`run_model` 的返回和候选验收报告记录 `worker_image`，HF 观测与评分报告还记录实际的 `transformers_version`。
 
 **在 GPU 0 复现 GLM-5 tiny 的一次原生观测。** 以下命令从本地模型目录读入权重，先送 64 个词元，再依次送入词元 100、200。观察第一层注意力的索引器（为每个查询位置选出要关注的历史位置）。完整 agent 会话的 `iterate --explore` 也接受同一个镜像参数。
 
@@ -95,7 +97,11 @@ python -B -m nanovllm_selector.port.explore \
   --max-iters 6 --max-turns 44
 ```
 
-每轮请求会给出当前轮次、候选次数和本版截止轮。默认 40 轮、最多 3 份候选，持续查工具时分别在第 14、27、40 轮要求提交完整模型。提前提交后，剩余候选平分余下的轮数。第一版的目标是让引擎实际装入模型并运行；后续版本根据公开报告中的异常或首个数值分歧修订。
+探索默认最多 64 轮、6 份候选。每轮都会显示当前候选的提交期限。按默认预算，第一份候选最迟在第 11 轮提交。提前提交后，剩余候选平分余下轮数。agent 可在同一轮查询多个已知模块的源码、权重和引擎接口。宿主逐个返回调用结果。需要模块树给出路径，或需要 `run_model` 给出张量地址时，agent 取得回执后再发起依赖该结果的查询。首版进入引擎后，后续轮次根据公开的实际运行结果修订。
+
+候选完成公开数值对照时，宿主还会在 100 条固定公开提示上测量输出分布，保存为 `attempt_N.public_errors.json`。候选需要修订时，下一轮对话直接附上整张表。每条提示有三列对照，依次为引擎整段对 Transformers 整段、引擎分段对 Transformers 整段、引擎分段对 Transformers 同样分段。各列第 0 项比较 prefill 末位，第 1 至 16 项比较逐步 decode；两侧在每一步都输入相同的 token。距离采用总变差（TV），即两侧完整词表概率逐项差的绝对值之和的一半。每列 17 位的 `over` 与距离一一对应，距离严格大于 0.01 时标记为 1。表中分别统计原固定参照和同分段参照下达到阈值的提示条数，共 100 条测齐后给出是否至少 99 条达标。
+
+`first_exceedance` 指出首个超限的提示、步骤和比较列。`replay` 保留该条公开输入的 token、引擎实际块长和固定续词。用 `run_model` 重放 Transformers 的分段路径时，把 `input_ids` 传给 `prompt_ids`，把 `prompt_chunks` 原样传入，把 `forced_ids` 传给 `decode_ids`。整段路径省略 `prompt_chunks`。某步候选 logits 出现 NaN 或无穷大时，该格 TV 为 `null`，对应标志为 `?`。其他可计算步骤仍保留原值。表中另给首个数值异常及其重放输入。测量未完成时，表内标明缺失的提示或对照列。正式验收仍要求公开与独立输入的所有评分位置全词表 logits 逐项相等。短上下文模型的内置请求会为全部 8 步正式 decode 预留位置；用户指定的公开长度按原值校验。
 
 主动探索默认使用 `max` 思考强度。通过 `--llm-model deepseek-flash --reasoning-effort max` 可显式指定本次配置，`--reasoning-effort off` 可复现原先关闭思考的配置。服务返回的模型名、思考 token 计数和结束原因写到标准输出。供同一 API 续跑的私有响应数据存放在本次输出目录的 `.chat-replay/`，它与可分享的工具调用和验收报告分开。删除该目录会丢失相应的完整续跑上下文。[DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)
 

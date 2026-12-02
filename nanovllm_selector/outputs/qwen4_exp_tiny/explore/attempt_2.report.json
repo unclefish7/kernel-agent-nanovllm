@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "b5ba43b37a9b41c1f3b5660b39f1d7e8b3d8d2bbc68dfb47b5ac2f116049ec4c",
+  "error": "Traceback (most recent call last):\n  File \"/workspace/nanovllm_selector/port/explore/judge.py\", line 451, in main\n    artifacts = _capture(args, config, sequences, lengths, identity, source, files)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nanovllm_selector/port/explore/judge.py\", line 204, in _capture\n    eng = ev.engine_run(cls, str(args.model), sequences, arch, max_model_len=max(lengths) + DECODE_STEPS + 64,\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nanovllm_selector/port/evaluate.py\", line 483, in engine_run\n    llm = LLM(\n          ^^^^\n  File \"/workspace/nano-vllm/nanovllm/engine/llm_engine.py\", line 46, in __init__\n    self.model_runner = ModelRunner(config, 0, self.events)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/nano-vllm/nanovllm/engine/model_runner.py\", line 52, in __init__\n    load_model(self.model, config.model)\n  File \"/workspace/nano-vllm/nanovllm/utils/loader.py\", line 63, in load_model\n    raise ValueError(f\"checkpoint 里的 {weight_name!r} 找不到对应参数或持久缓冲区 {name!r}{hint}\")\nValueError: checkpoint 里的 'model.layers.0.mlp.experts.0.down_proj.weight' 找不到对应参数或持久缓冲区 'model.layers.0.mlp.experts.down_proj.weight'（packed_modules_mapping 规则 'mlp.experts.0.down_proj'）",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.16.1",
+    "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+  }
+}

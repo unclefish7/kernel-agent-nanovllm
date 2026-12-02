@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 10,
+      "sha256": "a956314fa0ba546bb774335194b37b58d10de27a237cb9a3d7f855f0fac22279",
+      "stage": "class",
+      "ok": false
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 11,
+      "sha256": "b5ba43b37a9b41c1f3b5660b39f1d7e8b3d8d2bbc68dfb47b5ac2f116049ec4c",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_3.py",
+      "turn": 12,
+      "sha256": "2953782b010c8761fbf9b73c06ecabea9e663b56d4d7f0d4670866624a0cb519",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_4.py",
+      "turn": 13,
+      "sha256": "d3758452894a51fcf01142b820f8c889683c17da24f016205def0c1a73c458e1",
+      "stage": "engine",
+      "ok": false
+    },
+    {
+      "path": "attempt_5.py",
+      "turn": 14,
+      "sha256": "b2c9e59c0cd362a259786cdc57601f484efc77b953942295e683c8b0a0053873",
+      "stage": "trial",
+      "ok": false
+    },
+    {
+      "path": "attempt_6.py",
+      "turn": 19,
+      "sha256": "be615ef3371b9f4aacb1d5875275deab3ef88a8390e145ea514c6b3ac6f72396",
+      "stage": "trial",
+      "ok": false,
+      "public_errors_file": "attempt_6.public_errors.json"
+    },
+    {
+      "path": "attempt_7.py",
+      "turn": 21,
+      "sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+      "stage": "compare",
+      "ok": true,
+      "public_errors_file": "attempt_7.public_errors.json"
+    }
+  ],
+  "tool_calls": 58,
+  "turns": 21,
+  "path": "attempt_7.py",
+  "stage": "holdout",
+  "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+  "accepted_model": "model_qwen4_exp_text.py"
+}

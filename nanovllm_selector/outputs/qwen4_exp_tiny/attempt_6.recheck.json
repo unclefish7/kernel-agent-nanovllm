@@ -1,0 +1,32 @@
+{
+  "ok": false,
+  "stage": "trial",
+  "outcome": "candidate_failed",
+  "criterion": "exact",
+  "tensor_parallel_size": 1,
+  "lengths": [
+    41,
+    82,
+    248
+  ],
+  "holdout": false,
+  "matched": 0,
+  "total": 12,
+  "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+  "candidate_sha256": "be615ef3371b9f4aacb1d5875275deab3ef88a8390e145ea514c6b3ac6f72396",
+  "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+  "request_sha256": "bbcc58dec37dcaf44ee52c07cef91697d9f85f36b78af23a9f8baa2c2e74d6cc",
+  "deterministic_algorithms": true,
+  "invalid_scores": {
+    "row": "decode_1",
+    "reason": "nonfinite_logits",
+    "nonfinite_count": 264,
+    "vocab_size": 264,
+    "sampled_token": 0
+  },
+  "error": "ValueError: decode_1 的 264 项 logits 中有 264 项 NaN 或无穷大",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.16.1",
+    "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+  }
+}
