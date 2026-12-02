@@ -1,0 +1,27 @@
+{
+  "reference_whole_vs_generate": {
+    "exact_positions": 1700,
+    "total_positions": 1700,
+    "passed_prompts": 100,
+    "maximum": 0.0
+  },
+  "reference_split_vs_generate": {
+    "exact_positions": 357,
+    "total_positions": 1700,
+    "passed_prompts": 21,
+    "maximum": 0.06802222184056364
+  },
+  "engine_split_vs_generate": {
+    "exact_positions": 357,
+    "total_positions": 1700,
+    "passed_prompts": 21,
+    "maximum": 0.06802222184056364
+  },
+  "engine_split_vs_reference_split": {
+    "exact_positions": 1700,
+    "total_positions": 1700,
+    "passed_prompts": 100,
+    "maximum": 0.0
+  },
+  "same_threshold_outcome": 100
+}

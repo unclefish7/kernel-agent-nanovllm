@@ -1,0 +1,195 @@
+{
+  "ok": true,
+  "items": {
+    "80": {
+      "length": 31,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.026877099022196496,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.026877099022196496,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "81": {
+      "length": 63,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.029772999535735735,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.029772999535735735,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "82": {
+      "length": 64,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.035852614018606954,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.035852614018606954,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "83": {
+      "length": 65,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.037162719466040016,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.037162719466040016,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "84": {
+      "length": 96,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.033329036720763504,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.033329036720763504,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "85": {
+      "length": 127,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.027102373295995616,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.027102373295995616,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "86": {
+      "length": 128,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.028915573650287928,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.028915573650287928,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "87": {
+      "length": 255,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.02422256260515837,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.02422256260515837,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "88": {
+      "length": 257,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.02865316803732868,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.02865316803732868,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    },
+    "89": {
+      "length": 384,
+      "reference_whole_vs_generate": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      },
+      "reference_split_vs_generate": {
+        "max_tv": 0.04101607477948224,
+        "exact_positions": 0
+      },
+      "engine_split_vs_generate": {
+        "max_tv": 0.04101607477948224,
+        "exact_positions": 0
+      },
+      "engine_split_vs_reference_split": {
+        "max_tv": 0.0,
+        "exact_positions": 17
+      }
+    }
+  }
+}
