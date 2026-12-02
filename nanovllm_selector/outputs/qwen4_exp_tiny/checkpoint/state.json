@@ -1,0 +1,987 @@
+{
+  "ok": true,
+  "device": "AMD Instinct MI100",
+  "backend": "eager",
+  "cases": {
+    "public": {
+      "widths": [
+        248,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "shape_examples_at": [
+        "prefill",
+        "decode_1",
+        "decode_8"
+      ],
+      "text_inputs": {
+        "wrapper": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ]
+          }
+        ],
+        "backbone": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ],
+            "position_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ],
+            "position_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ],
+            "position_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          }
+        ]
+      },
+      "multimodal_inputs": {
+        "wrapper": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ]
+          }
+        ],
+        "backbone": [
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              248,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              1,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              1,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "all_effective_layer_inputs_equal": true,
+      "all_logit_bytes_equal": true,
+      "same_cache_object_reused_each_step": true,
+      "all_cache_fields_equal": true,
+      "cache_class": "DynamicCache",
+      "cache_layers": [
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "DynamicIndexedLayer"
+      ],
+      "final_cache_fields": {
+        "cls": "DynamicCache",
+        "fields": {
+          "layers": [
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "9132863c5711101c6bd9699d940ee9e74123f840c281184d16e6ff654501184f"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "646d59b1cc5d1fafb0dbb84f1caf55787b09a2d305ffd897fefc997988774502"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": null,
+                  "2": null
+                },
+                "device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "ab14d781bf387c43b0e4ce8a6edb67c3cbf5acbcec586e399fcb2a57a854e6e4"
+                  },
+                  "1": {
+                    "shape": [
+                      1,
+                      256,
+                      9
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "651e2c4ac91a803d6fb07a81261fdc7f5c5339c8b1e5a499d0221b086124a2da"
+                  },
+                  "2": {
+                    "shape": [
+                      1,
+                      2
+                    ],
+                    "dtype": "torch.int64",
+                    "sha256": "242944466aa88f25ce7a868e5f7b3d9ed3fb1ecffadeaf63726fdf8f5b8cbddb"
+                  }
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "8a4bbb0a7376f1e5c9074d1ec40b3360fd0740f50dbcc2bc576913356c935994"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": true,
+                  "2": true
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": true,
+                  "2": true
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": 9,
+                  "2": 2
+                },
+                "device": "cuda:0",
+                "dtype": "torch.int64",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "6d84411477921a96dc108851cdc00c753fe0c5d105618ac60dd0e50a2b4d8ee4"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "29104f3f6aee487b4150f6cbff1a1908739f5d9f78a5f581301fe991dde0347d"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": null,
+                  "2": null
+                },
+                "device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "DynamicIndexedLayer",
+              "fields": {
+                "keys": {
+                  "shape": [
+                    1,
+                    1,
+                    256,
+                    16
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "549d69da65098b29e23a424fad463a951191be0fcd78feb117ac753414c11875"
+                },
+                "values": {
+                  "shape": [
+                    1,
+                    1,
+                    256,
+                    16
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "dbe9c93f34ea2e2684593007c4602b7bceec2e6edc01427ef92d75d1a96f40ee"
+                },
+                "is_initialized": true,
+                "indexer_keys": {
+                  "shape": [
+                    1,
+                    256,
+                    8
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "17dfc5c648a394fcd3f19174189ab0350788cc1f1d4021ff874d83b6413acfc3"
+                },
+                "is_indexer_initialized": true,
+                "indexer_dtype": "torch.bfloat16",
+                "indexer_device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "device": "cuda:0"
+              }
+            }
+          ],
+          "layer_class_to_replicate": null,
+          "offloading": false,
+          "position_ids": {
+            "shape": [
+              3,
+              1,
+              256
+            ],
+            "dtype": "torch.int64",
+            "sha256": "b6df8b0f95487bcb7a8ae932ec6b838fcf6d25cc048f088996893d62144446b4"
+          }
+        }
+      },
+      "final_cache_sequence_width": 256
+    },
+    "holdout": {
+      "widths": [
+        248,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "shape_examples_at": [
+        "prefill",
+        "decode_1",
+        "decode_8"
+      ],
+      "text_inputs": {
+        "wrapper": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ]
+          }
+        ],
+        "backbone": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ],
+            "position_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ],
+            "position_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ],
+            "position_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": "NoneType"
+          }
+        ]
+      },
+      "multimodal_inputs": {
+        "wrapper": [
+          {
+            "input_ids": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ],
+            "past_key_values": "DynamicCache",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ]
+          }
+        ],
+        "backbone": [
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              248
+            ],
+            "attention_mask": [
+              1,
+              248
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              248,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              249
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              1,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": "NoneType",
+            "position_ids": [
+              4,
+              1,
+              1
+            ],
+            "attention_mask": [
+              1,
+              256
+            ],
+            "past_key_values": "DynamicCache",
+            "inputs_embeds": [
+              1,
+              1,
+              64
+            ],
+            "ple_input_ids": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "all_effective_layer_inputs_equal": true,
+      "all_logit_bytes_equal": true,
+      "same_cache_object_reused_each_step": true,
+      "all_cache_fields_equal": true,
+      "cache_class": "DynamicCache",
+      "cache_layers": [
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "LinearAttentionLayer",
+        "DynamicIndexedLayer"
+      ],
+      "final_cache_fields": {
+        "cls": "DynamicCache",
+        "fields": {
+          "layers": [
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "555f8ae414668ccc6d5b2bf870a90dc3840b32da180eb74cc18dc92c6ec703ad"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "64b8d349546028f625517e3ca58afa4a11ece0aa69fe62b906eb5b414e3dce9e"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": null,
+                  "2": null
+                },
+                "device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "db73e4f7a583454f8a668ff8a8cd97c2d4a1d59d0d4705f3a52f6bcc65969db9"
+                  },
+                  "1": {
+                    "shape": [
+                      1,
+                      256,
+                      9
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "7e0237b29405c1c5ae667a7482dfe6b9c8a57a7288652b3f6d40ba62c8bdb1f6"
+                  },
+                  "2": {
+                    "shape": [
+                      1,
+                      2
+                    ],
+                    "dtype": "torch.int64",
+                    "sha256": "0b07e1dc531bedf18fcabf751218b1a737907f63931cc606984337ffc099ef81"
+                  }
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "c898a07473798fd9354adfa4357982e6549d5069cbfdcf5780bb38c6bcf48d65"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": true,
+                  "2": true
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": true,
+                  "2": true
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": 9,
+                  "2": 2
+                },
+                "device": "cuda:0",
+                "dtype": "torch.int64",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "LinearAttentionLayer",
+              "fields": {
+                "number_of_states": 3,
+                "conv_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      160,
+                      4
+                    ],
+                    "dtype": "torch.bfloat16",
+                    "sha256": "2cab1793a6cdec054d9c615ad731ee40eef858bad420b9e0334c8d45759e49e1"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "recurrent_states": {
+                  "0": {
+                    "shape": [
+                      1,
+                      6,
+                      16,
+                      16
+                    ],
+                    "dtype": "torch.float32",
+                    "sha256": "0b5d046b6826ca2fd4b4e186bfd627134f693bd63019c0986ca2ab6fe499f736"
+                  },
+                  "1": null,
+                  "2": null
+                },
+                "is_conv_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "is_recurrent_states_initialized": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "has_previous_state": {
+                  "0": true,
+                  "1": false,
+                  "2": false
+                },
+                "conv_kernel_size": {
+                  "0": 4,
+                  "1": null,
+                  "2": null
+                },
+                "device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "record_past": false
+              }
+            },
+            {
+              "cls": "DynamicIndexedLayer",
+              "fields": {
+                "keys": {
+                  "shape": [
+                    1,
+                    1,
+                    256,
+                    16
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "da53c3a146e63a15fd99e9eaa285d4cdf4523ca2766a3e0ff63bfd6b32fa2e3c"
+                },
+                "values": {
+                  "shape": [
+                    1,
+                    1,
+                    256,
+                    16
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "bddf58aa78e32a8e807186869fd3c0e8287bbffad4a046c66dac847d9d50fd07"
+                },
+                "is_initialized": true,
+                "indexer_keys": {
+                  "shape": [
+                    1,
+                    256,
+                    8
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "5818332d60c8adeb10dd9dd72ebb25da409c1ad4fd19f707f014f9b4a8307ccf"
+                },
+                "is_indexer_initialized": true,
+                "indexer_dtype": "torch.bfloat16",
+                "indexer_device": "cuda:0",
+                "dtype": "torch.bfloat16",
+                "device": "cuda:0"
+              }
+            }
+          ],
+          "layer_class_to_replicate": null,
+          "offloading": false,
+          "position_ids": {
+            "shape": [
+              3,
+              1,
+              256
+            ],
+            "dtype": "torch.int64",
+            "sha256": "b6df8b0f95487bcb7a8ae932ec6b838fcf6d25cc048f088996893d62144446b4"
+          }
+        }
+      },
+      "final_cache_sequence_width": 256
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "model": "Qwen4ExpForCausalLM",
+  "source": "Qwen4ExpForConditionalGeneration",
+  "state_tensors": 111,
+  "elements": 307535,
+  "dtype": "torch.bfloat16",
+  "gpu": "AMD Instinct MI100",
+  "cases": {
+    "public": {
+      "lengths": [
+        41,
+        82,
+        248
+      ],
+      "new_tokens": 8,
+      "final_length": 256,
+      "vocab": 264,
+      "exact_full_logits": true
+    },
+    "holdout": {
+      "lengths": [
+        248
+      ],
+      "new_tokens": 8,
+      "final_length": 256,
+      "vocab": 264,
+      "exact_full_logits": true
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "cases": {
+    "public": {
+      "ok": true,
+      "lengths": [
+        41,
+        82,
+        248
+      ],
+      "prefill": 4,
+      "decode": 8,
+      "vocab": 264,
+      "dtype": "torch.bfloat16",
+      "strategy": "rebuild_and_step",
+      "file": "reference-public.safetensors",
+      "sha256": "db31f5ebae5130505d2534f31d5a16a4f4280ebdcccb6b30858a6631499830c1"
+    },
+    "holdout": {
+      "ok": true,
+      "lengths": [
+        248
+      ],
+      "prefill": 2,
+      "decode": 8,
+      "vocab": 264,
+      "dtype": "torch.bfloat16",
+      "strategy": "rebuild_and_step",
+      "file": "reference-holdout.safetensors",
+      "sha256": "4e98315ae4fc53bb29f8a534321ac51aff8f2cff7878bb94f4cab03badca17f2"
+    }
+  }
+}

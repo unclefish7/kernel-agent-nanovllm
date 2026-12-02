@@ -1,0 +1,79 @@
+{
+  "source_repo": "malaiwah/qwen4-exp-tiny-random-bf16",
+  "source_revision": "90fcdd52d45a200a1b6d446886638af14957117c",
+  "source_path": "/home/jerryjwc/_reps/kernel-agent-nanovllm/tmp/qwen4exp-tiny/source",
+  "text_path": "/home/jerryjwc/_reps/kernel-agent-nanovllm/tmp/qwen4exp-tiny/text",
+  "source_files": {
+    "LICENSE": {
+      "bytes": 1071,
+      "sha256": "6456969dd395bff476628945088b4cbd9d9c761b01a64e281c07b09daf9f94c3"
+    },
+    "build-manifest.json": {
+      "bytes": 59781,
+      "sha256": "6ac9c38b89915e616a110077c74ebda5c2907885cb90d6da8468a2ce627e50eb"
+    },
+    "config.json": {
+      "bytes": 2570,
+      "sha256": "e205718d15ca6188eaff9f62d2d15e0615714cfbe18f83b0bcff0d568782a6dc"
+    },
+    "generation_config.json": {
+      "bytes": 216,
+      "sha256": "1d59e0fb61ca550ea84bd37a6bdf553ab364bc2689b17ba69f6a1adbc9d61e34"
+    },
+    "model.safetensors": {
+      "bytes": 706064,
+      "sha256": "d4e68baa72275b3cf509602542c4d5c56a4a9229a13f396dfb451dc59d2af536"
+    },
+    "tokenizer.json": {
+      "bytes": 7591,
+      "sha256": "2d1ad04802d16634faa7f5cc8244a55e7a0fe86622c5d237fd4c62474b2f1588"
+    },
+    "tokenizer_config.json": {
+      "bytes": 340,
+      "sha256": "4e462f0abce0d49ffd5cf5fdd558a1a3459b11db8745f5940d3beb6522520cfa"
+    }
+  },
+  "text_files": {
+    "LICENSE": {
+      "bytes": 1071,
+      "sha256": "6456969dd395bff476628945088b4cbd9d9c761b01a64e281c07b09daf9f94c3"
+    },
+    "config.json": {
+      "bytes": 1769,
+      "sha256": "d19c2a4b7493685636ea7b465aafc224c18acd44081a0c1e8921a9a9524ac997"
+    },
+    "generation_config.json": {
+      "bytes": 216,
+      "sha256": "1d59e0fb61ca550ea84bd37a6bdf553ab364bc2689b17ba69f6a1adbc9d61e34"
+    },
+    "model.safetensors": {
+      "bytes": 632296,
+      "sha256": "29bb0fae2ceebe6a175719c3e9b686dda3b6e962d49b814a65d23a3a4f1d410a"
+    },
+    "tokenizer.json": {
+      "bytes": 7591,
+      "sha256": "2d1ad04802d16634faa7f5cc8244a55e7a0fe86622c5d237fd4c62474b2f1588"
+    },
+    "tokenizer_config.json": {
+      "bytes": 340,
+      "sha256": "4e462f0abce0d49ffd5cf5fdd558a1a3459b11db8745f5940d3beb6522520cfa"
+    }
+  },
+  "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+  "text_model_type": "qwen4_exp_text",
+  "architecture": "Qwen4ExpForCausalLM",
+  "stored_text_tensors": 152,
+  "omitted_visual_tensors": 21,
+  "loaded_state_tensors": 111,
+  "loaded_state_elements": 307535,
+  "context": 256,
+  "vocab_size": 264,
+  "dtype": "bfloat16",
+  "transformers": "5.16.1",
+  "tokenizers": "0.23.2",
+  "backend": "eager",
+  "image": "nanovllm-explore-worker:hf5.16.1",
+  "image_id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54",
+  "requirements_lock": "nanovllm_selector/port/explore/requirements-hf5.16.1.lock",
+  "requirements_lock_sha256": "65f63b83599b1b80b2de829d416b8d705943b98ad011badfaaa30f73cd7b33e7"
+}

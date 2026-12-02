@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "status": "error",
+  "error": "'Qwen4ExpForCausalLM' object has no attribute '_get_initial_cache_position'",
+  "run_id": "hf-4f2db3d8659746fcbd92106ee179f855",
+  "target": "hf",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.16.1",
+    "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+  }
+}
