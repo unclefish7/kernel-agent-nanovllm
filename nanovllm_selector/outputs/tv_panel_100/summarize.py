@@ -10,7 +10,7 @@ def percentile(values, fraction):
     return sorted(values)[math.ceil(len(values)*fraction)-1]
 
 
-def collect(name, protocol):
+def load_cases(name):
     cases, reports = {}, []
     for path in sorted((HERE/name).glob("[0-9]*.json")):
         batch = json.loads(path.read_text())
@@ -33,6 +33,11 @@ def collect(name, protocol):
                and b["reference"] == reports[0]["reference"] for b in reports)
     manifest = json.loads((HERE/"models.json").read_text())[name]
     assert reports[0]["identity"]["candidate_sha256"] == manifest["candidate_sha256"]
+    return cases, reports
+
+
+def collect(name, protocol):
+    cases, reports = load_cases(name)
     theta = protocol["rules"]["theta"]
     per_prompt = {i:max(max(row[m]["tv"]) for m in ("full","chunk")) for i,(row,_) in cases.items()}
     groups = {}
