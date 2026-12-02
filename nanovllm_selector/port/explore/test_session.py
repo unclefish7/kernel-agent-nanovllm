@@ -311,6 +311,25 @@ class SessionTests(unittest.TestCase):
                 self.assertNotIn("private fixture", sidecar)
                 self.assertIn("公开测量失败", sidecar)
 
+    def test_trial_feedback_only_replays_measurements_from_the_formal_checkpoint(self):
+        seed_digest = hashlib.sha256(CODE.encode()).hexdigest()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = root / "seed.py"
+            seed.write_text(CODE)
+            runtime = Runtime([{"ok": False, "stage": "trial", "checkpoint_sha256": "a" * 64}])
+            table = {"scope": "public", "candidate_sha256": seed_digest, "checkpoint_sha256": "b" * 64,
+                     "rows": ["foreign measurement"]}
+            received = []
+            def chat(messages, tools):
+                received.append(messages[-2]["content"])
+                raise OSError("测试暂停")
+            with patch.object(runtime, "public_errors", create=True, return_value=table):
+                run_session(messages=[], chat=chat, runtime=runtime, out_dir=root / "out",
+                            from_candidate=seed, max_attempts=2, max_turns=4)
+            self.assertIn("checkpoint", received[0])
+            self.assertNotIn("foreign measurement", received[0])
+
     def test_publication_preserves_frozen_bytes_and_requires_both_cases(self):
         with TemporaryDirectory() as root:
             root = Path(root)

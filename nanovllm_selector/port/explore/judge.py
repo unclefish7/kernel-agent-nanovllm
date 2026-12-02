@@ -249,7 +249,7 @@ def _require_fields(actual, expected):
             raise _BindingError(f"交接字段 {key} 与可信输入不符")
 
 
-def _read_trial(args, sequences, lengths, config, identity):
+def _read_trial(args, sequences, lengths, config, identity, report):
     import torch
     from safetensors.torch import load
     from nanovllm_selector.port import evaluate as ev
@@ -313,8 +313,17 @@ def _read_trial(args, sequences, lengths, config, identity):
     _check_rows(rows, names, vocab_size)
     for name, token in zip(names, sampled, strict=True):
         row = rows[name]
-        if not torch.isfinite(row).all() or row[token] != row.max():
-            raise ValueError(f"{name} 包含非有限分数或实际采样词元 {token} 不是最高分词元")
+        bad = ~torch.isfinite(row)
+        if bad.any():
+            count = int(bad.sum())
+            report["invalid_scores"] = dict(row=name, reason="nonfinite_logits", nonfinite_count=count,
+                                             vocab_size=row.numel(), sampled_token=token)
+            raise ValueError(f"{name} 的 {row.numel()} 项 logits 中有 {count} 项 NaN 或无穷大")
+        if row[token] != row.max():
+            top = int(row.argmax())
+            report["invalid_scores"] = dict(row=name, reason="sampling_mismatch", sampled_token=token,
+                                             sampled_score=float(row[token]), top_token=top, top_score=float(row[top]))
+            raise ValueError(f"{name} 的实际采样词元 {token} 不是最高分词元，最高分在词元 {top}")
     return rows, hits, policy, requests[-1]["generated_ids"], {**artifacts, "architecture": arch}
 
 
@@ -322,7 +331,7 @@ def _reference(args, config, sequences, lengths, identity, files, report):
     from nanovllm_selector.port import evaluate as ev
 
     report.update(stage="trial", outcome="candidate_failed")
-    rows, hits, policy, generated, artifacts = _read_trial(args, sequences, lengths, config, identity)
+    rows, hits, policy, generated, artifacts = _read_trial(args, sequences, lengths, config, identity, report)
     report.update(stage="reference", outcome="reference_unreliable", cached_prefix_tokens=hits,
                   prefix_reuse=policy, generated_ids=generated, reference={}, **artifacts)
     prefill, decode = ev.reference_steps(str(args.model), sequences, hits, generated, DECODE_STEPS,

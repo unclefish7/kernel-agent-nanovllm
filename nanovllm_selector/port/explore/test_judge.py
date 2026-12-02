@@ -502,6 +502,23 @@ with (
         self.assertTrue(any(histories[0]))
         self.assertEqual(*histories)
 
+    def test_trial_reports_nonfinite_logits_separately_from_sampling_mismatch(self):
+        self.capture()
+        path = self.trial / "engine.safetensors"
+        rows = load_file(path)
+        token = self.read_meta()["requests"][-1]["generated_ids"][1]
+        rows["decode_1"][token] = float("nan")
+        self.write_rows(rows)
+        report = self.invoke("reference", success=False)
+        self.assertEqual(report["invalid_scores"]["reason"], "nonfinite_logits")
+        self.assertEqual(report["invalid_scores"]["nonfinite_count"], 1)
+        self.assertEqual(report["invalid_scores"]["row"], "decode_1")
+        rows["decode_1"][token] = -1000
+        self.write_rows(rows)
+        report = self.invoke("reference", success=False)
+        self.assertEqual(report["invalid_scores"]["reason"], "sampling_mismatch")
+        self.assertNotEqual(report["invalid_scores"]["top_token"], token)
+
     def test_engine_errors_include_the_candidate_line_and_operation(self):
         candidate = self.trial / "candidate.py"
         candidate.write_text("def project():\n    return 1 // 0\nproject()\n", encoding="utf-8")

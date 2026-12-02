@@ -75,6 +75,8 @@ class Report:
         self.rows = []
         self.first = None
         self.replay = None
+        self.first_anomaly = None
+        self.anomaly_replay = None
         self.issues = {}
         self.reference_info = None
 
@@ -92,9 +94,9 @@ class Report:
                 tv.append(None)
                 continue
             if len(vector) != STEPS + 1 or any(type(x) not in (float, int) or not math.isfinite(x)
-                                               or not 0 <= x <= 1 + 1e-14 for x in vector):
+                                               or not 0 <= x <= 1 + 1e-14 for x in vector if x is not None):
                 raise ValueError("评分缺少位置或包含非法 TV")
-            flags.append("".join("1" if x > THRESHOLD else "0" for x in vector))
+            flags.append("".join("?" if x is None else str(int(x > THRESHOLD)) for x in vector))
             tv.append([0 if x == 0 else x for x in vector])
         first = next((dict(step=s, column=COLUMNS[c], tv=vectors[c][s])
                       for s in range(STEPS + 1) for c, mask in enumerate(flags)
@@ -104,16 +106,29 @@ class Report:
         if chunk_exact is not None:
             row["chunk_equal_logits"] = chunk_exact
         self.rows.append(row)
+        replay = {**case, "chunk_ends": ends, "prompt_chunks": _widths(ends)}
         if self.replay is None or (self.first is None and first is not None):
-            self.replay = {**case, "chunk_ends": ends, "prompt_chunks": _widths(ends)}
+            self.replay = replay
         if self.first is None and first is not None:
             self.first = {"id": case["id"], **first}
+        # 整列缺失表示参照不可用。只有评分器逐步确认的候选非有限值才编码为 ?。
+        anomaly = next((dict(step=s, column=COLUMNS[c], kind="nonfinite_logits")
+                        for s in range(STEPS + 1) for c, mask in enumerate(flags)
+                        if mask is not None and mask[s] == "?"), None)
+        if anomaly is not None:
+            row["first_anomaly"] = anomaly
+            if self.first_anomaly is None:
+                self.first_anomaly = {"id": case["id"], **anomaly}
+                self.anomaly_replay = replay
 
     def finish(self, error=None):
-        complete_ids = {r["id"] for r in self.rows if None not in r["over"]}
+        def measured(mask):
+            return mask is not None and "?" not in mask
+
+        complete_ids = {r["id"] for r in self.rows if all(measured(mask) for mask in r["over"])}
         summary = {}
         for name, columns in (("full", (0,)), ("legacy", (0, 1)), ("matched", (0, 2))):
-            valid = [r for r in self.rows if all(r["over"][i] is not None for i in columns)]
+            valid = [r for r in self.rows if all(measured(r["over"][i]) for i in columns)]
             passed = sum(all("1" not in r["over"][i] for i in columns) for r in valid)
             summary[name] = dict(measured=len(valid), passed=passed,
                                  meets_99_of_100=passed >= 99 if len(valid) == TOTAL else None)
@@ -124,6 +139,11 @@ class Report:
                       tv_precision="CPU FP64", context_limit=self.replay["context_limit"] if self.replay else None,
                       first_order="id,step,column", missing_ids=sorted(set(range(TOTAL)) - complete_ids),
                       rows=self.rows, summary=summary, first_exceedance=self.first, replay=self.replay)
+        if self.first_anomaly is not None:
+            result.update(first_anomaly=self.first_anomaly, anomaly_replay=self.anomaly_replay,
+                          over_encoding="每列按 step 顺序，0=达标，1=超限，?=候选 logits 非有限，整列 null=不可测")
+            if self.first is None:
+                result["replay"] = self.anomaly_replay
         if self.issues:
             result["issues"] = [dict(ids=ids, error=reason) for reason, ids in self.issues.items()]
         if self.reference_info is not None:
@@ -215,20 +235,32 @@ def measure(runtime, candidate, *, prompt_ids=None):
     return result
 
 
-def _matrix(value, vocab):
+def _matrix(value, vocab, *, require_finite=True):
     import torch
 
-    if (value.shape != (STEPS + 1, vocab) or value.dtype not in (torch.float16, torch.bfloat16, torch.float32)
-            or not torch.isfinite(value).all()):
-        raise ValueError("需要 prefill 和 16 步 decode 的有限完整词表浮点分数")
+    if value.shape != (STEPS + 1, vocab) or value.dtype not in (torch.float16, torch.bfloat16, torch.float32):
+        raise ValueError("需要 prefill 和 16 步 decode 的完整词表浮点分数")
+    if require_finite and not torch.isfinite(value).all():
+        raise ValueError("HF 参照的完整词表含非有限分数")
 
 
 def distances(actual, reference, vocab):
-    _matrix(actual, vocab)
+    import torch
+
+    _matrix(actual, vocab, require_finite=False)
     _matrix(reference, vocab)
-    diff = actual.cpu().double().softmax(-1)
-    diff.sub_(reference.cpu().double().softmax(-1))
-    return diff.abs_().sum(-1).mul_(0.5).tolist()
+    actual, reference = actual.cpu(), reference.cpu()
+    finite = torch.isfinite(actual).all(-1)
+    partial = not finite.all().item()
+    if partial:
+        actual, reference = actual[finite], reference[finite]
+    diff = actual.double().softmax(-1)
+    diff.sub_(reference.double().softmax(-1))
+    tv = diff.abs_().sum(-1).mul_(0.5).tolist()
+    if partial:
+        values = iter(tv)
+        return [next(values) if ok else None for ok in finite.tolist()]
+    return tv
 
 
 def reference(prompts, *, model_dir="/model", result_dir=Path("/result")):
@@ -319,7 +351,7 @@ def engine_path(llm, case, budget, vocab):
             or len(result) != 1 or len(result[0]["token_ids"]) != STEPS + 1 or result[0]["token_ids"][:-1] != forced):
         raise ValueError("实际模型输入、位置或引擎返回的逐步历史与强制续词不符")
     scores = torch.stack(rows).cpu()
-    _matrix(scores, vocab)
+    _matrix(scores, vocab, require_finite=False)
     return scores, ends
 
 
@@ -424,7 +456,9 @@ def score(cases):
         else:
             chunk = load_file("/chunk/" + name)["chunk"]
             tv.append(distances(actual["chunk"], chunk, vocab))
-            row["chunk_equal_logits"] = "".join("1" if x else "0" for x in actual["chunk"].eq(chunk).all(-1).tolist())
+            equal = actual["chunk"].eq(chunk).all(-1).tolist()
+            row["chunk_equal_logits"] = "".join("?" if value is None else str(int(exact))
+                                                for value, exact in zip(tv[-1], equal, strict=True))
         rows.append(row)
     return dict(ok=True, rows=rows)
 

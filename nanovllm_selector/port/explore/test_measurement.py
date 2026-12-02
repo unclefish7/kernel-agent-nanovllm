@@ -54,6 +54,37 @@ class PublicMeasurementTests(unittest.TestCase):
         self.assertIsNone(result["rows"][3]["over"][2])
         self.assertIsNone(result["rows"][0]["first_exceedance"])
 
+    def test_nonfinite_cells_have_separate_first_event_replay_and_coverage(self):
+        from nanovllm_selector.port.explore.measurement import Report
+
+        report = Report("test")
+        for i in range(100):
+            case = dict(id=i, input_ids=[i, 2, 3, 4, 5], forced_ids=[i] * 16,
+                        corpus_limit=31, effective_limit=31, context_limit=256)
+            full = [0] * 17
+            split = [0] * 17
+            if i == 1:
+                full[3] = 0.125
+            if i == 3:
+                split[1] = None
+            report.add(case, [2, 3, 5], [full, split, split])
+        result = json.loads(json.dumps(report.finish(), allow_nan=False))
+        row = result["rows"][3]
+        self.assertEqual(row["over"], ["0" * 17, "0?" + "0" * 15, "0?" + "0" * 15])
+        self.assertIsNone(row["first_exceedance"])
+        self.assertEqual(row["first_anomaly"], dict(step=1, column="chunk_vs_hf_full", kind="nonfinite_logits"))
+        self.assertEqual(result["first_anomaly"], {"id": 3, **row["first_anomaly"]})
+        self.assertEqual(result["first_exceedance"], dict(id=1, step=3, column="full_vs_hf_full", tv=0.125))
+        self.assertEqual(result["replay"]["id"], 1)
+        self.assertEqual(result["anomaly_replay"]["input_ids"], [3, 2, 3, 4, 5])
+        self.assertEqual(result["anomaly_replay"]["forced_ids"], [3] * 16)
+        self.assertEqual(result["anomaly_replay"]["prompt_chunks"], [2, 1, 2])
+        self.assertEqual(result["missing_ids"], [3])
+        self.assertEqual(result["completed"], 99)
+        self.assertEqual(result["summary"]["full"], {"measured": 100, "passed": 99, "meets_99_of_100": True})
+        for name in ("legacy", "matched"):
+            self.assertEqual(result["summary"][name], {"measured": 99, "passed": 98, "meets_99_of_100": None})
+
     def test_hf_budget_leaves_exactly_sixteen_positions_for_scoring(self):
         from nanovllm_selector.port.explore.measurement import prompt_limit
 
@@ -93,6 +124,24 @@ class PublicMeasurementTests(unittest.TestCase):
         self.assertEqual(result["rows"][1]["first_exceedance"]["column"], "full_vs_hf_full")
         self.assertEqual(result["rows"][0]["tv"][0][:2], [below, above])
         self.assertEqual(result["rows"][0]["over"][0], "0" + "1" * 16)
+
+    def test_historical_qwen3_full_panel_keeps_100_full_and_21_legacy(self):
+        from itertools import accumulate
+        from nanovllm_selector.port.explore.measurement import PANEL, Report
+
+        report = Report("fixture")
+        for path in sorted((PANEL / "qwen3").glob("[0-9]*.json")):
+            archive = json.loads(path.read_bytes())
+            for old, scores in zip(archive["cases"], archive["rows"], strict=True):
+                i = old["id"]
+                case = dict(id=i, input_ids=old["prompt"], forced_ids=old["continuation"],
+                            corpus_limit=512, effective_limit=512, context_limit=40960)
+                ends = list(accumulate(archive["plans"][str(i)]["chunk"]))
+                report.add(case, ends, [scores["full"]["tv"], scores["chunk"]["tv"], None])
+        result = report.finish()
+        self.assertEqual(result["summary"]["full"], {"measured": 100, "passed": 100, "meets_99_of_100": True})
+        self.assertEqual(result["summary"]["legacy"], {"measured": 100, "passed": 21, "meets_99_of_100": False})
+        self.assertEqual(result["summary"]["matched"], {"measured": 0, "passed": 0, "meets_99_of_100": None})
 
     def test_batch_fits_even_for_wide_vocab_and_fp32(self):
         from nanovllm_selector.port.explore.measurement import batch_size
@@ -160,10 +209,79 @@ class PublicMeasurementTests(unittest.TestCase):
         a = torch.tensor([[0., 0., 0.]] * 17)
         b = torch.tensor([[0., 0., 1.]] * 17)
         expected = math.e / (2 + math.e) - 1 / 3
-        self.assertAlmostEqual(distances(a, b, 3)[0], expected, places=14)
+        original = distances(a, b, 3)
+        self.assertAlmostEqual(original[0], expected, places=14)
+        a[1, 0], a[2, 1], a[15, 2] = float("nan"), -float("inf"), float("inf")
+        mixed = distances(a, b, 3)
+        self.assertEqual(mixed, [None if i in (1, 2, 15) else v for i, v in enumerate(original)])
+        self.assertEqual(distances(torch.full_like(a, float("nan")), b, 3), [None] * 17)
         b[2, 1] = float("nan")
         with self.assertRaises(ValueError):
             distances(a, b, 3)
+
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "需要 PyTorch")
+    def test_score_keeps_other_paths_and_next_prompt_when_one_step_is_invalid(self):
+        import torch
+        from nanovllm_selector.port.explore.measurement import score
+
+        good = torch.zeros((17, 3))
+        chunk = good.clone()
+        chunk[1, 0] = float("nan")
+        chunk[2, 1] = 1
+        def tensors(path):
+            if path.startswith("/eng/"):
+                return {"full": good, "chunk": chunk if path.endswith("/0.safetensors") else good}
+            return {"full" if path.startswith("/ref/") else "chunk": good}
+        with patch.object(Path, "read_bytes", return_value=b'{"vocab_size":3}'), \
+                patch("safetensors.torch.load_file", side_effect=tensors):
+            rows = score([{"id": 0}, {"id": 1}])["rows"]
+        self.assertEqual(rows[0]["tv"][0], [0] * 17)
+        for vector in rows[0]["tv"][1:]:
+            self.assertIsNone(vector[1])
+            self.assertGreater(vector[2], 0.01)
+            self.assertEqual(vector[3:], [0] * 14)
+        self.assertEqual(rows[0]["chunk_equal_logits"], "1?0" + "1" * 14)
+        self.assertEqual(rows[1]["tv"], [[0] * 17] * 3)
+        json.dumps(rows, allow_nan=False)
+
+    @unittest.skipUnless(importlib.util.find_spec("nanovllm") and importlib.util.find_spec("torch"),
+                         "需要 nano-vLLM 和 PyTorch")
+    def test_engine_captures_later_forced_steps_after_nonfinite_decode(self):
+        from types import SimpleNamespace
+        import torch
+        from nanovllm.utils.context import set_context, reset_context
+        from nanovllm_selector.port.explore.measurement import engine_path
+
+        class Scores(torch.nn.Module):
+            def forward(self, ids, positions):
+                # 提示有三个 token。只损坏消费第一个续词后的分数。
+                return torch.tensor([[0., float("nan") if positions[-1].item() == 3 else 1.]])
+
+        class Greedy(torch.nn.Module):
+            def forward(self, logits):
+                return logits.argmax(-1)
+
+        runner = SimpleNamespace(model=Scores(), sampler=Greedy())
+
+        def generate(prompts, params, *, use_tqdm):
+            prompt, = prompts
+            generated = []
+            for step in range(params.max_tokens):
+                if step == 0:
+                    ids, positions = torch.tensor(prompt), torch.arange(len(prompt))
+                    set_context(True, cu_seqlens_q_list=[0, len(prompt)], cu_seqlens_k_list=[0, len(prompt)])
+                else:
+                    ids, positions = torch.tensor(generated[-1:]), torch.tensor([len(prompt) + step - 1])
+                    set_context(False, context_lens_list=[len(prompt) + step])
+                generated.append(runner.sampler(runner.model(ids, positions)).item())
+            return [{"token_ids": generated}]
+
+        self.addCleanup(reset_context)
+        engine = SimpleNamespace(model_runner=runner, scheduler=SimpleNamespace(), generate=generate)
+        case = dict(input_ids=[1, 0, 1], forced_ids=[0, 1] * 8)
+        scores, ends = engine_path(engine, case, 3, 2)
+        self.assertEqual(ends, [3])
+        self.assertEqual(torch.isfinite(scores).all(-1).tolist(), [True, False] + [True] * 15)
 
     @unittest.skipUnless(importlib.util.find_spec("transformers") and importlib.util.find_spec("torch"),
                          "需要 Transformers 和 PyTorch")

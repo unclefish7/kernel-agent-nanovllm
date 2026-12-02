@@ -366,9 +366,11 @@ def _diagnose(candidate, digest, length, runtime, run_missing, decode_ids):
     return focused
 
 
-def _public_errors(candidate, digest, runtime, run_missing, log):
+def _public_errors(candidate, digest, checkpoint, runtime, run_missing, log):
     path = candidate.with_suffix(".public_errors.json")
     identity = {"scope": "public", "candidate_sha256": digest}
+    if checkpoint:
+        identity["checkpoint_sha256"] = checkpoint
     measure = getattr(runtime, "public_errors", None)
     saved = path.exists()
     if not saved and not (run_missing and callable(measure)):
@@ -380,7 +382,7 @@ def _public_errors(candidate, digest, runtime, run_missing, log):
             log(f"  测量 {candidate.name} 的公开逐步误差")
             data = measure(candidate)
         if not isinstance(data, dict) or any(data.get(k) != v for k, v in identity.items()):
-            raise ValueError("误差表缺少公开测量标识，或候选摘要不符")
+            raise ValueError("误差表缺少公开标识，或与正式报告的候选、checkpoint 摘要不符")
         json.dumps(data, allow_nan=False)
     except (ValueError, TypeError, OSError, RuntimeError) as exc:
         data = {**identity, "complete": False, "error": f"{type(exc).__name__}: {exc}"[:2000]}
@@ -437,8 +439,8 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
                                "stage": report.get("stage"), "ok": passed})
     summary.update(path=candidate.name, stage=report.get("stage"), candidate_sha256=digest)
     table = None
-    if report.get("stage") == "compare" and report.get("outcome") not in ("evaluation_error", "reference_unreliable"):
-        table = _public_errors(candidate, digest, runtime, diagnose_missing, log)
+    if report.get("stage") in ("compare", "trial") and report.get("outcome") not in ("evaluation_error", "reference_unreliable"):
+        table = _public_errors(candidate, digest, report.get("checkpoint_sha256"), runtime, diagnose_missing, log)
         if table is not None:
             if candidate.read_bytes() != original:
                 summary.update(_invalid_report("公开误差测量期间候选文件发生变化"))
@@ -463,6 +465,8 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     guidance = {
         "class": "候选在装入引擎前失败。按解析错误或入口类要求提交可导入的完整 Python 文件。",
         "engine": "先按异常和候选代码行复核触发异常的输入、权重或引擎接口，再提交修订。",
+        "trial": ("引擎产物未通过交接校验。如果 logits 非有限，查看公开表中最早无有效距离的位置和仍有效的步骤，"
+                  "用同一段词元和历史对照原生前向。若全部有限但采样不匹配，核对采样前返回的原始 logits。"),
         "compare": (
             "引擎已运行。围绕最早失败的公开位置设计一次能区分原因的对照。"
             "先核对层诊断是否重现了正式请求的差异，包括前缀命中、输入分段和历史状态；"
