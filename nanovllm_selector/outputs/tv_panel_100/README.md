@@ -41,6 +41,8 @@ PYTHONPATH="$PWD" python3 -B nanovllm_selector/outputs/tv_panel_100/threshold_sc
 
 额外在同一批 100 条提示上，让 Transformers 先按完整提示运行，再按引擎实测块长运行，每种方式沿用同一串 16 个固定 token。先检查整段参照与主实验原生 generate 在 1,700 个位置上全部逐项相等。改用分块后，Transformers 自身对整段参照只有 21/100 条通过 0.01，最大总变差为 0.06802222。引擎分块与原生分块的完整词表在所有 1,700 个位置逐项相等。100 条提示的超限判断也与原生分块对整段参照完全一致。[全量复核](qwen3_native_chunk/summary.json) · [最小、中位与最大误差样例](qwen3_chunk_diagnosis.json)
 
+在编号 39 的提示上，原生 Qwen3 第一层 K、V 投影的输入逐项相同，输出各有 3 和 2 个元素不同。单独取同一份输入和权重，只把投影从 21 行改为后段的 10 行，就能复现第 14 个 token 的 V 向量分量 496（从 0 编号）从 0.0076904296875 变到 0.007720947265625，恰为相邻两个 BF16 数。用 FP64 重算点积得到 0.00770568673033，距两数的中点约 0.00000000175。已逐位核对第二段每个查询可见的历史位置，并复现归档的 prefill 末位距离 0.01632953。仓库根目录运行 `PYTHONPATH="$PWD" python3 -B nanovllm_selector/outputs/tv_panel_100/qwen3_prefill_rounding.py` 可复核此输入。[第一层观测与投影对照](qwen3_prefill_rounding.json) · [复核脚本](qwen3_prefill_rounding.py)
+
 建议保留 0.01 作为对固定参照的输出偏差指标。若需求明确规定任何实现的分布都要接近这份固定参照，可据此直接判断达标。若目标是判断模型适配是否忠实，Qwen3 的实验证明一次超限本身不足以给候选定错。其他模型尚未进行这项原生分块复核。
 
 仓库根目录运行以下命令可在一张卡上复核 Qwen3。每批复核会核对参考 token 和主实验距离。

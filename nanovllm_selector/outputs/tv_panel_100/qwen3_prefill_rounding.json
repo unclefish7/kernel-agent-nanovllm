@@ -1,0 +1,192 @@
+{
+  "ok": true,
+  "prompt_id": 39,
+  "chunks": [
+    11,
+    10
+  ],
+  "dtype": "torch.bfloat16",
+  "layers": 28,
+  "torch": "2.12.0+rocm10.0.0",
+  "transformers": "4.57.3",
+  "device": "AMD Instinct MI100",
+  "first_layer": {
+    "input_layernorm": {
+      "input": {
+        "different": 0,
+        "total": 21504,
+        "max_abs": 0.0
+      },
+      "output": {
+        "different": 0,
+        "total": 21504,
+        "max_abs": 0.0
+      }
+    },
+    "self_attn.q_proj": {
+      "input": {
+        "different": 0,
+        "total": 21504,
+        "max_abs": 0.0
+      },
+      "output": {
+        "different": 0,
+        "total": 43008,
+        "max_abs": 0.0
+      }
+    },
+    "self_attn.k_proj": {
+      "input": {
+        "different": 0,
+        "total": 21504,
+        "max_abs": 0.0
+      },
+      "output": {
+        "different": 3,
+        "total": 21504,
+        "max_abs": 7.62939453125e-06
+      }
+    },
+    "self_attn.v_proj": {
+      "input": {
+        "different": 0,
+        "total": 21504,
+        "max_abs": 0.0
+      },
+      "output": {
+        "different": 2,
+        "total": 21504,
+        "max_abs": 0.00048828125
+      }
+    },
+    "self_attn.o_proj": {
+      "input": {
+        "different": 5,
+        "total": 43008,
+        "max_abs": 0.00048828125
+      },
+      "output": {
+        "different": 78,
+        "total": 21504,
+        "max_abs": 0.001953125
+      }
+    },
+    "mlp.gate_proj": {
+      "input": {
+        "different": 52,
+        "total": 21504,
+        "max_abs": 0.0078125
+      },
+      "output": {
+        "different": 1233,
+        "total": 64512,
+        "max_abs": 0.015625
+      }
+    },
+    "mlp.up_proj": {
+      "input": {
+        "different": 52,
+        "total": 21504,
+        "max_abs": 0.0078125
+      },
+      "output": {
+        "different": 1727,
+        "total": 64512,
+        "max_abs": 0.0078125
+      }
+    },
+    "mlp.down_proj": {
+      "input": {
+        "different": 2267,
+        "total": 64512,
+        "max_abs": 0.00390625
+      },
+      "output": {
+        "different": 1029,
+        "total": 21504,
+        "max_abs": 0.001953125
+      }
+    }
+  },
+  "linear_examples": {
+    "self_attn.k_proj": {
+      "position_one_based": 13,
+      "channel_zero_based": 939,
+      "full": 0.00142669677734375,
+      "chunk": 0.0014190673828125,
+      "isolated_full": 0.00142669677734375,
+      "isolated_chunk": 0.0014190673828125,
+      "dot_fp64": 0.0014229037769837305,
+      "correctly_rounded": 0.00142669677734375
+    },
+    "self_attn.v_proj": {
+      "position_one_based": 14,
+      "channel_zero_based": 496,
+      "full": 0.0076904296875,
+      "chunk": 0.007720947265625,
+      "isolated_full": 0.0076904296875,
+      "isolated_chunk": 0.007720947265625,
+      "dot_fp64": 0.007705686730332673,
+      "correctly_rounded": 0.0076904296875
+    }
+  },
+  "suffix_attention": {
+    "q": {
+      "different": 0,
+      "total": 20480,
+      "max_abs": 0.0
+    },
+    "k": {
+      "different": 2,
+      "total": 43008,
+      "max_abs": 6.103515625e-05
+    },
+    "v": {
+      "different": 4,
+      "total": 43008,
+      "max_abs": 0.00048828125
+    },
+    "output": {
+      "different": 5,
+      "total": 20480,
+      "max_abs": 0.00048828125
+    },
+    "same_visible_positions": true,
+    "full_query_key_shapes": [
+      [
+        1,
+        16,
+        21,
+        128
+      ],
+      [
+        1,
+        8,
+        21,
+        128
+      ]
+    ],
+    "suffix_query_key_shapes": [
+      [
+        1,
+        16,
+        10,
+        128
+      ],
+      [
+        1,
+        16,
+        21,
+        128
+      ]
+    ],
+    "full_is_causal": true,
+    "suffix_mask_shape": [
+      1,
+      1,
+      10,
+      21
+    ]
+  },
+  "prefill_tv": 0.016329532896641047
+}
