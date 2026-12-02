@@ -231,6 +231,22 @@ class JudgeTests(unittest.TestCase):
         meta["logits_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.write_meta(meta)
 
+    def test_short_context_preserves_scored_rows_and_explicit_inputs(self):
+        self.model = Path(shutil.copytree(self.model, self.new_trial() / "short"))
+        config = self.model / "config.json"
+        data = json.loads(config.read_bytes())
+        data["max_position_embeddings"] = 256
+        config.write_text(json.dumps(data))
+        for args, lengths, total in (([], [41, 82, 248], 12), (["--holdout"], [248], 10)):
+            self.trial = self.new_trial()
+            self.capture(*args)
+            result = self.invoke("reference", *args)
+            self.assertEqual((result["lengths"], result["matched"], result["total"]), (lengths, total, total))
+        case = self.new_trial() / "case.json"
+        case.write_text(json.dumps({"text": "The fox " * 300, "lengths": [255]}))
+        result = self.invoke("engine", "--candidate", self.candidate, "--public-case", case, success=False)
+        self.assertEqual(result["stage"], "input")
+
     def test_real_hf_replays_custom_public_prefixes_and_binds_the_case(self):
         path = self.new_trial() / "case.json"
         data = {"text": "The fox quick " * 300, "lengths": [300, 540, 777]}

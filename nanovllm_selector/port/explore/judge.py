@@ -116,13 +116,29 @@ def _check_snapshot(model_dir, files):
         raise _BindingError("验收期间 checkpoint_sha256 对应的文件发生变化")
 
 
-def _inputs(model, text, lengths):
+def _builtin_lengths(lengths, context_length):
+    if context_length is None or max(lengths) + DECODE_STEPS <= context_length:
+        return lengths
+    available = context_length - DECODE_STEPS
+    if available < len(lengths):
+        raise ValueError("模型上下文不足以容纳各 prefill 和全部 decode 步骤")
+    fitted = []
+    for i, length in enumerate(lengths):
+        floor = fitted[-1] + 1 if fitted else 1
+        ceiling = available - (len(lengths) - i - 1)
+        fitted.append(min(ceiling, max(floor, length * available // max(lengths))))
+    return fitted
+
+
+def _inputs(model, text, lengths, *, fit_builtin=False):
     from transformers import AutoConfig, AutoTokenizer
 
     if not model.is_dir():
         raise ValueError("需要本地模型目录")
     options = {"local_files_only": True, "trust_remote_code": False}
     config = AutoConfig.from_pretrained(model, **options)
+    if fit_builtin:
+        lengths = _builtin_lengths(lengths, getattr(config, "max_position_embeddings", None))
     tokenizer = AutoTokenizer.from_pretrained(model, use_fast=True, **options)
     tokens = tokenizer(text).input_ids[:max(lengths)]
     if len(tokens) != max(lengths) or any(type(t) is not int or not 0 <= t < config.vocab_size for t in tokens):
@@ -415,7 +431,13 @@ def main(argv=None):
                 raise ValueError("--binding 只适用于 reference 阶段")
             files = _checkpoint_files(args.model)
             checkpoint_digest = _checkpoint_digest(files)
-            config, sequences = _inputs(args.model, text, lengths)
+            config, sequences = _inputs(args.model, text, lengths, fit_builtin=args.public_case is None)
+            lengths = [len(ids) for ids in sequences]
+            limit = getattr(config, "max_position_embeddings", None)
+            if limit is not None and max(lengths) + DECODE_STEPS > limit:
+                raise ValueError(f"公开输入需要 {max(lengths)} 个提示 token 和 {DECODE_STEPS} 步 decode，超过模型上下文 {limit}")
+            if args.phase == "reference":
+                report["lengths"] = lengths
             # 请求包含正式模式、完整词元、每个请求实际生成的数量和固定推理设置。
             request = {**case_identity, "holdout": args.holdout, "text": text, "prefill_ids": sequences,
                        "generation_prompt_ids": sequences[-1], "decode_steps": DECODE_STEPS, "lengths": lengths,

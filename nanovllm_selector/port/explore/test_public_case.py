@@ -16,6 +16,15 @@ from .test_session import CODE
 
 
 class PublicCaseTests(unittest.TestCase):
+    def test_builtin_prompts_leave_room_for_all_decode_steps_on_short_checkpoints(self):
+        from nanovllm_selector.port.explore.judge import _builtin_lengths
+
+        self.assertEqual(_builtin_lengths([128, 256, 768], 1024), [128, 256, 768])
+        self.assertEqual(_builtin_lengths([255], 256), [248])
+        self.assertEqual(_builtin_lengths([128, 256, 768], 256), [41, 82, 248])
+        with self.assertRaisesRegex(ValueError, "上下文"):
+            _builtin_lengths([128, 256, 768], 9)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=runtime.ROOT / "tmp", prefix="public-case-test-")
         self.addCleanup(temp.cleanup)
