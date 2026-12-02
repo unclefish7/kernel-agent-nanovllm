@@ -46,7 +46,7 @@ def probe(model, step, inputs, output):
     changed[2, 99] += 1
     return {"ids": first, "calls": torch.tensor(calls), "logits": output.logits,
             "base": base, "changed": changed, "float": base.double(),
-            "bad": torch.tensor([float("inf")]), "position": inputs["cache_position"]}
+            "bad": torch.tensor([float("inf")]), "position": (inputs["cache_position"] if "cache_position" in inputs else inputs["position_ids"][0])}
 """
 
 
@@ -55,6 +55,29 @@ def key(run_id, step, module, port, call=0):
 
 
 class GenerationInputTests(unittest.TestCase):
+    @torch.inference_mode()
+    def test_unequal_chunks_and_decode_match_native_cached_forwards(self):
+        from .worker import forwards
+
+        model = LlamaForCausalLM(LlamaConfig(vocab_size=16, hidden_size=16, intermediate_size=24,
+                                 num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=1)).eval()
+        expected, seen = [], []
+        cache = None
+        end = 0
+        for ids in ([2, 3], [4, 5, 6], [7], [8]):
+            end += len(ids)
+            out = model(input_ids=torch.tensor([ids]), past_key_values=cache,
+                        attention_mask=torch.ones(1, end, dtype=torch.long), use_cache=True)
+            cache = out.past_key_values
+            expected.append(out.logits.clone())
+        def record(module, args, kwargs, output):
+            seen.append(output.logits.clone())
+        with model.register_forward_hook(record, with_kwargs=True):
+            forwards(model, [2, 3, 4, 5, 6], [7, 8], None, [], None, None, prompt_chunks=[2, 3])
+        self.assertEqual(len(seen), len(expected))
+        for actual, native in zip(seen, expected, strict=True):
+            torch.testing.assert_close(actual, native, rtol=0, atol=0)
+
     @torch.inference_mode()
     def test_reference_preserves_tensor_history_owned_by_a_module(self):
         from ..evaluate import reference_trace
@@ -97,7 +120,8 @@ class GenerationInputTests(unittest.TestCase):
                     start = sum(seen)
                     width = widths[len(seen)]
                     self.assertEqual(kwargs["input_ids"].tolist(), [history[start:start + width]])
-                    self.assertEqual(kwargs["cache_position"].tolist(), list(range(start, start + width)))
+                    positions = kwargs["cache_position"] if "cache_position" in kwargs else kwargs["position_ids"][0]
+                    self.assertEqual(positions.tolist(), list(range(start, start + width)))
                     seen.append(width)
 
                 hook = model.register_forward_pre_hook(check_step, with_kwargs=True)
@@ -226,7 +250,7 @@ def probe(model, step, inputs, output):
         (self.runs / probe).mkdir()
         native = self.request("run_model", target="hf", run_id=hf, watch=[""], **args)
         script = """def probe(model, step, inputs, output):
-    return {"ids": inputs["input_ids"], "positions": inputs["cache_position"], "logits": output.logits}
+    return {"ids": inputs["input_ids"], "positions": (inputs["cache_position"] if "cache_position" in inputs else inputs["position_ids"][0]), "logits": output.logits}
 """
         measured = self.cli("run_model", target="probe", run_id=probe, watch=[], probe=script, **args)
         for run in (native, measured):
@@ -270,7 +294,7 @@ def probe(model, step, inputs, output):
         directory = self.runs / "chunk-limits"
         directory.mkdir()
         args = dict(target="probe", run_id=directory.name, prompt_ids=[1, 4, 7], watch=[],
-                    probe="def probe(model, step, inputs, output): return {'position': inputs['cache_position']}")
+                    probe="def probe(model, step, inputs, output): return {'position': (inputs['cache_position'] if 'cache_position' in inputs else inputs['position_ids'][0])}")
         for chunks in (None, [], "3", [1, 0, 2], [-1, 4], [True, 2], [1.0, 2], [1, 1], [4]):
             with self.subTest(chunks=chunks), self.assertRaisesRegex(ValueError, "prompt_chunks"):
                 self.request("run_model", **args, prompt_chunks=chunks)

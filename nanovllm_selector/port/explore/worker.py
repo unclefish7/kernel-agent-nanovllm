@@ -8,7 +8,6 @@ import json
 import sys
 from collections import Counter, defaultdict
 from contextlib import ExitStack, redirect_stdout
-from copy import deepcopy
 from pathlib import Path
 
 from .public_case import PublicCase
@@ -303,28 +302,23 @@ class ProbeModuleLookupError(Exception):
 
 def forwards(model, prompt, decode, writer, watch, callback, calibration, *, prompt_chunks=None):
     import torch
-    from transformers.generation.configuration_utils import GenerationMode
     from transformers.generation.utils import ALL_CACHE_NAMES
 
-    from ..evaluate import prepare_hf_step
+    from ..evaluate import initial_hf_kwargs, prepare_hf_step
     from .evidence import MAX_ITEMS, name
 
     sequence = torch.tensor([prompt + decode], device=model.device, dtype=torch.long)
     chunks = [len(prompt)] if prompt_chunks is None else prompt_chunks
     widths = chunks + [1] * len(decode)
-    config = deepcopy(model.generation_config)
-    config.use_cache = True
-    config.num_beams = config.num_return_sequences = 1
-    kwargs = {"attention_mask": torch.ones_like(sequence[:, :widths[0]]), "use_cache": True}
-    model._prepare_cache_for_generation(config, kwargs, GenerationMode.GREEDY_SEARCH, 1, sequence.shape[1])
-    kwargs = model._get_initial_cache_position(widths[0], sequence.device, kwargs)
+    kwargs = initial_hf_kwargs(model, sequence[:, :widths[0]], sequence.shape[1])
+    legacy_positions = "cache_position" in kwargs
     capture = Capture(writer) if writer is not None else None
     with ExitStack() as stack:
         aliases = capture.instrument(stack, model, watch) if capture is not None else {}
         end = 0
         for step, width in enumerate(widths):
             end += width
-            if step and width > 1:
+            if legacy_positions and step and width > 1:
                 # HF 的逐步更新已为下一词元准备好位置与掩码，扩展到这次完整的输入段。
                 position = kwargs.get("cache_position")
                 if position is not None:
@@ -351,7 +345,8 @@ def forwards(model, prompt, decode, writer, watch, callback, calibration, *, pro
                     raise ValueError("probe 需要返回名称映射到张量的字典")
                 writer.record(step, "@probe", 0, "output", values)
             if step + 1 < len(widths):
-                kwargs = model._update_model_kwargs_for_generation(output, kwargs, is_encoder_decoder=False)
+                update = {} if legacy_positions else {"num_new_tokens": widths[step + 1]}
+                kwargs = model._update_model_kwargs_for_generation(output, kwargs, is_encoder_decoder=False, **update)
                 carried = [v for k, v in output.items() if k != "logits" and v is not None]
                 named_cache = any(output.get(k) is not None for k in ALL_CACHE_NAMES)
                 if named_cache and prompt_chunks is not None:

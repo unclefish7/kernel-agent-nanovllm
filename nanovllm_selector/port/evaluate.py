@@ -244,20 +244,30 @@ def prepare_hf_step(model, prefix, width, model_kwargs, *, first):
     return inputs
 
 
-def _generation_steps(model, history, prompt_length, supports_keep, diagnostics):
-    """由 HF 初始化本次请求并逐步接回其状态。每次只向模型暴露已消费的词元。"""
+def initial_hf_kwargs(model, first_ids, total_length, *, keep_last=False):
+    """沿用安装版本的 generate 对缓存及首段位置的初始化。"""
     from transformers.generation.configuration_utils import GenerationMode
-    from transformers.generation.utils import ALL_CACHE_NAMES
-
-    ids = torch.tensor([history], device=model.device)
     config = copy.deepcopy(model.generation_config)
     config.use_cache = True
     config.num_beams = config.num_return_sequences = 1
-    kwargs = {"use_cache": True, "attention_mask": torch.ones_like(ids[:, :prompt_length])}
-    if supports_keep:
+    kwargs = {"use_cache": True, "attention_mask": torch.ones_like(first_ids)}
+    if keep_last:
         kwargs["logits_to_keep"] = 1
-    model._prepare_cache_for_generation(config, kwargs, GenerationMode.GREEDY_SEARCH, 1, len(history))
-    kwargs = model._get_initial_cache_position(prompt_length, model.device, kwargs)
+    cache_positions = getattr(model, "_get_initial_cache_position", None)
+    if cache_positions is None and "position_ids" in inspect.signature(model.forward).parameters:
+        kwargs["position_ids"] = model._prepare_position_ids_for_generation(first_ids, kwargs)
+    model._prepare_cache_for_generation(config, kwargs, GenerationMode.GREEDY_SEARCH, 1, total_length)
+    if cache_positions is not None:
+        kwargs = cache_positions(first_ids.shape[1], first_ids.device, kwargs)
+    return kwargs
+
+
+def _generation_steps(model, history, prompt_length, supports_keep, diagnostics):
+    """由 HF 初始化本次请求并逐步接回其状态。每次只向模型暴露已消费的词元。"""
+    from transformers.generation.utils import ALL_CACHE_NAMES
+
+    ids = torch.tensor([history], device=model.device)
+    kwargs = initial_hf_kwargs(model, ids[:, :prompt_length], len(history), keep_last=supports_keep)
     for end in range(prompt_length, len(history) + 1):
         first = end == prompt_length
         inputs = prepare_hf_step(model, ids[:, :end], prompt_length if first else 1, kwargs, first=first)
