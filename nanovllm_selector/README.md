@@ -7,7 +7,7 @@
 
 内部 DeepSeek 从空会话移植了四个已验证的 BF16 模型。Qwen3-0.6B、Llama-3.2-1B、MiniCPM5-1B 的第一版就通过严格验收。LFM2.5-1.2B-Base 的第一版在逐词生成时使用了上一步的卷积窗口，第二版改为先写入当前词元再计算。四份最终代码均通过公开、独立及两组额外长输入，184 个评分位置的完整词表分数全部逐项相等。四次会话均使用默认 Qwen3 接口示例和既有的 Llama 数值经验。[各模型的代码路径、逐次成绩和复现命令](outputs/explore_baselines_20261125/summary.json)
 
-另用 100 条提示对七个历史候选做了完整和分块 prefill，各接 16 步固定续写。单条提示的总变差距离上限暂定为 0.01。七个候选在完整路径均通过 100/100，同时要求分块路径达标时，DeepSeek-V3 tiny 和 Qwen3-Next tiny 达到 99/100 的实验标准。[逐模型结果、阈值扫描和复现方法](outputs/tv_panel_100/README.md)
+另用 100 条提示对七个历史候选做了完整和分块 prefill，各接 16 步固定续写。单条提示的总变差距离上限暂定为 0.01。七个候选在完整路径均通过 100/100，同时要求分块路径达标时，DeepSeek-V3 tiny 和 Qwen3-Next tiny 达到 99/100 的实验标准。[逐模型结果、阈值扫描和复现方法](outputs/tv_panel_100/README.md) · [33 个阈值的通过条数及首次超限阶段](outputs/tv_panel_100/threshold_distribution.csv)
 
 ---
 
