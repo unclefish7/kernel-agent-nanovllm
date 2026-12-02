@@ -1,0 +1,50 @@
+{
+  "qwen3": {
+    "model": "Qwen3-0.6B",
+    "candidate": "explore_baselines_20261125/qwen3/model_qwen3.py",
+    "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+    "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070"
+  },
+  "llama": {
+    "model": "llama-3.2-1B",
+    "candidate": "explore_baselines_20261125/llama/model_llama.py",
+    "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+    "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4"
+  },
+  "minicpm": {
+    "model": "MiniCPM5-1B",
+    "candidate": "explore_baselines_20261125/minicpm5/model_llama.py",
+    "candidate_sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+    "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd"
+  },
+  "lfm": {
+    "model": "LFM2.5-1.2B-Base",
+    "candidate": "explore_baselines_20261125/lfm25/model_lfm2.py",
+    "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+    "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883"
+  },
+  "deepseek": {
+    "model": "deepseek-v3-tiny-katuni4ka",
+    "candidate": "deepseek_v3_tiny/max_context_ab/refinement/model_deepseek_v3.py",
+    "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+    "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa"
+  },
+  "qwen_next": {
+    "model": "qwen3-next-moe-tiny",
+    "candidate": "qwen3_next_moe_tiny/engine_feedback/model_qwen3_next.py",
+    "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+    "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab"
+  },
+  "glm": {
+    "model": "glm5-dsa-tiny",
+    "candidate": "glm5_dsa_tiny/prompt_rounding/new/attempt_4.py",
+    "candidate_sha256": "bc81d05ea3a8c417756db8bdaf52058fa4f6960219efdf390f3f6824846dbeeb",
+    "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677"
+  },
+  "glm_old_control": {
+    "model": "glm5-dsa-tiny",
+    "candidate": "glm5_dsa_tiny/prompt_rounding/old/attempt_4.py",
+    "candidate_sha256": "426b1dc8726f764869c52471d0564a492eda943e9069f3e1d01447ff78502943",
+    "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677"
+  }
+}
