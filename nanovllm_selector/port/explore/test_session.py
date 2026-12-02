@@ -268,6 +268,49 @@ class ThinkingChatTests(unittest.TestCase):
 
 
 class SessionTests(unittest.TestCase):
+    def test_public_error_table_is_complete_in_next_request_and_on_resume(self):
+        seed_digest = hashlib.sha256(CODE.encode()).hexdigest()
+        table = {"scope": "public", "candidate_sha256": seed_digest,
+                 "rows": [[i, [0.012345678901234567, True]] * 17 for i in range(100)],
+                 "first_exceedance": {"step": 0}, "replay": {"input_ids": [42, 73]}}
+        self.assertGreater(len(json.dumps(table)), 30000)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = root / "original.py"
+            seed.write_text(CODE)
+            runtime = Runtime([{"ok": False, "stage": "compare"}])
+            seen = []
+            def interrupted(messages, tools):
+                seen.append(messages[-2]["content"])
+                raise OSError("测试暂停")
+            args = dict(messages=[], out_dir=root / "out", max_attempts=2, max_turns=5,
+                        chat=interrupted, runtime=runtime)
+            with patch.object(runtime, "public_errors", create=True, return_value=table) as measure:
+                run_session(from_candidate=seed, **args)
+                run_session(resume=True, **args)
+            self.assertEqual(measure.call_count, 1)
+            for feedback in seen:
+                self.assertEqual(json.loads(feedback.splitlines()[-1]), table)
+            self.assertEqual(len(seen), 2)
+            self.assertEqual(json.loads((args["out_dir"] / "attempt_1.public_errors.json").read_bytes()), table)
+
+    def test_supplemental_measurement_does_not_decide_acceptance_or_disclose_holdout(self):
+        with TemporaryDirectory() as directory:
+            seed = Path(directory) / "original.py"
+            seed.write_text(CODE)
+            for passed in (True, False):
+                runtime = Runtime([{"ok": True, "stage": "compare"},
+                                   {"ok": passed, "stage": "compare", "text": "private fixture"}])
+                out = Path(directory) / str(passed)
+                with patch.object(runtime, "public_errors", create=True, side_effect=ValueError("公开测量失败")) as measure:
+                    result = run_session(messages=[], chat=None, runtime=runtime, out_dir=out,
+                                         from_candidate=seed, max_attempts=2, max_turns=1)
+                self.assertEqual(measure.call_count, 1)
+                self.assertEqual(result["ok"], passed)
+                sidecar = (out / "attempt_1.public_errors.json").read_text()
+                self.assertNotIn("private fixture", sidecar)
+                self.assertIn("公开测量失败", sidecar)
+
     def test_publication_preserves_frozen_bytes_and_requires_both_cases(self):
         with TemporaryDirectory() as root:
             root = Path(root)

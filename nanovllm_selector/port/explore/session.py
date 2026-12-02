@@ -270,7 +270,7 @@ def _timeline(out_dir, ledger, previous, *, seeded=False):
             while turn in timeline:
                 turn += 1
         timeline[turn] = path
-    for suffix in ("report", "holdout", "diagnosis"):
+    for suffix in ("report", "holdout", "diagnosis", "public_errors"):
         for report in out_dir.glob(f"attempt_*.{suffix}.json"):
             if report.with_suffix("").with_suffix(".py") not in candidates:
                 raise ValueError(f"{report.name} 缺少原始候选文件")
@@ -366,6 +366,29 @@ def _diagnose(candidate, digest, length, runtime, run_missing, decode_ids):
     return focused
 
 
+def _public_errors(candidate, digest, runtime, run_missing, log):
+    path = candidate.with_suffix(".public_errors.json")
+    identity = {"scope": "public", "candidate_sha256": digest}
+    measure = getattr(runtime, "public_errors", None)
+    saved = path.exists()
+    if not saved and not (run_missing and callable(measure)):
+        return None
+    try:
+        if saved:
+            data = json.loads(path.read_bytes())
+        else:
+            log(f"  测量 {candidate.name} 的公开逐步误差")
+            data = measure(candidate)
+        if not isinstance(data, dict) or any(data.get(k) != v for k, v in identity.items()):
+            raise ValueError("误差表缺少公开测量标识，或候选摘要不符")
+        json.dumps(data, allow_nan=False)
+    except (ValueError, TypeError, OSError, RuntimeError) as exc:
+        data = {**identity, "complete": False, "error": f"{type(exc).__name__}: {exc}"[:2000]}
+    if not saved:
+        _write(path, data)
+    return data
+
+
 def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True, assistant=None):
     import io
     import tokenize
@@ -413,6 +436,14 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     summary["history"].append({"path": candidate.name, "turn": turn, "sha256": digest,
                                "stage": report.get("stage"), "ok": passed})
     summary.update(path=candidate.name, stage=report.get("stage"), candidate_sha256=digest)
+    table = None
+    if report.get("stage") == "compare" and report.get("outcome") not in ("evaluation_error", "reference_unreliable"):
+        table = _public_errors(candidate, digest, runtime, diagnose_missing, log)
+        if table is not None:
+            if candidate.read_bytes() != original:
+                summary.update(_invalid_report("公开误差测量期间候选文件发生变化"))
+                return True
+            summary["history"][-1]["public_errors_file"] = candidate.with_suffix(".public_errors.json").name
     if passed:
         holdout = report_for(True)
         summary.update(ok=holdout.get("ok") is True, stage="holdout")
@@ -471,6 +502,10 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
                              "先核对两侧选取的张量各表示什么。first_numeric_difference 给出形状可对齐、"
                              "dtype 相同的首个数值差异或非有限值边界。两项重合时只列 first_difference。"
                              "可从 previous_match 到数值分歧边界核对实参和运算。")
+    if table is not None:
+        feedback += ("\n公开逐步误差表。先看首次超限的路径和步骤，按样本的 token、分段和续词重放。"
+                     "若所有距离都达标而上面的 exact 仍失败，按 exact 报告定位。\n"
+                     + json.dumps(table, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     messages.append({"role": "user", "content": feedback})
     return False
 

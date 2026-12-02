@@ -565,6 +565,12 @@ class DockerRuntime:
             self.last_error = str(exc)[-2000:]
             return {**header, "error": self.last_error}
 
+    def public_errors(self, candidate: Path) -> dict:
+        """对冻结的 100 条公开提示测量逐步 TV，返回可直接回灌的 JSON 对象。"""
+        from .measurement import measure
+
+        return measure(self, candidate)
+
     def evaluate(self, candidate: Path, *, holdout: bool = False) -> dict:
         self.last_error = None
         digest = None
