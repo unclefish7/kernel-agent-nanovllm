@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "stage": "engine",
+  "outcome": "candidate_failed",
+  "candidate_sha256": "b90b7a301a1c5730cc2c84e604e36bae9c3d25f5edede55b589aeb633a495536",
+  "error": "  File \"/candidate.py\", line 178, in forward\n    store_kvcache(k, packed_value, self.k_cache, self.v_cache, ctx.slot_mapping)\n…\n74, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/pytorch-venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 14:37:\n    key_stride,\n    value_ptr,\n    value_stride,\n    k_cache_ptr,\n    v_cache_ptr,\n    slot_mapping_ptr,\n    D: tl.constexpr,\n):\n    idx = tl.program_id(0)\n    slot = tl.load(slot_mapping_ptr + idx)\n    if slot == -1: return\n    key_offsets = idx * key_stride + tl.arange(0, D)\n                                     ^\narange's range must be a power of 2",
+  "worker_image": {
+    "name": "nanovllm-explore-worker:hf5.3.0",
+    "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+  }
+}

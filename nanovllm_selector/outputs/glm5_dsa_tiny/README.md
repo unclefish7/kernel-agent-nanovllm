@@ -1,5 +1,7 @@
 # GLM-5 tiny 的内部 agent 适配实验
 
+**最新长会话冷启动结果。** 内部 DeepSeek 从零提交 10 份候选，第 32 轮产物在关闭跨请求前缀复用的条件下通过公开 12/12 和独立 10/10 的逐项精确验收。启用前缀复用的候选达到公开 2/12。最终候选的 100 条提示中，双方都整段 prefill 时 100 条达标，引擎分段对 Transformers 整段时 95 条达标；双方同边界分段的参照缺失。[候选、完整误差表与覆盖范围](tv_cold/README.md)
+
 **内部 DeepSeek 已写出可在 nano-vLLM 单卡执行的 GLM-5 tiny 候选。** 初版数值实验中，候选在 12 个公开评分位置都选出了与 Transformers 相同的最高分词元，完整词表逐项相等为 0/12。宿主按已验证的专家舍入顺序修订后，同一公开用例提升至 2/12，单独关闭前缀复用的诊断为 12/12。新旧提示复跑均从这份修订种子开始。[原始候选](numerical/attempt_4.py) · [修订种子、新旧会话和前缀对照](prompt_rounding/README.md)
 
 测试对象为 `hyper-accel/tiny-random-glm-moe-dsa` 的固定权重，版本为 `98c5ab5fc16e183aa27611939407ce8a5adc0f2f`。候选由项目配置的 `deepseek-flash` 在 `max` 思考强度下生成。所有 GPU 前向在单张 MI100（物理 GPU 0）上运行。环境为 Transformers 5.3.0、原生 `eager` 注意力和 nano-vLLM `ba57abd`。[参照环境与三路原生对照](../hf53_compat/summary.json)

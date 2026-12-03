@@ -65,7 +65,7 @@ agent 还可提交 Python 探针，自己实现一个待验证的计算，用 `c
 
 **在 GPU 0 复现 GLM-5 tiny 的一次原生观测。** 以下命令从本地模型目录读入权重，先送 64 个词元，再依次送入词元 100、200。观察第一层注意力的索引器（为每个查询位置选出要关注的历史位置）。完整 agent 会话的 `iterate --explore` 也接受同一个镜像参数。
 
-内部 DeepSeek 已写出该模型的单卡 nano-vLLM 候选。宿主按实测修正专家加权和的舍入顺序，再由内部 DeepSeek 使用新提示修订，最终候选在 12 个公开位置的最高分词元均与 Transformers 相同，完整词表逐项相等为 2/12。独立的前缀实验中，修订种子与参照都从头预填充时为 12/12。含前缀复用的正式验收仍待通过。[GLM-5 tiny 适配与逐位置评分](outputs/glm5_dsa_tiny/README.md) · [新旧提示与前缀对照](outputs/glm5_dsa_tiny/prompt_rounding/README.md)
+内部 DeepSeek 从空会话写出的 GLM-5 tiny 单卡模型在关闭跨请求前缀复用时，通过公开 12/12 和独立 10/10 的完整词表逐项验收。保留复用的候选公开 2/12，最高分 token 为 12/12。100 条提示的概率对照中，两端整段 prefill 有 100 条达标，引擎分段对 Transformers 整段有 95 条达标。双方按相同边界分段的参照在该模型上报尺寸错，缺少评分。[模型文件、逐步误差和复用条件](outputs/glm5_dsa_tiny/tv_cold/README.md) · [早期专家舍入与前缀对照](outputs/glm5_dsa_tiny/prompt_rounding/README.md)
 
 ```sh
 python -B -m nanovllm_selector.port.explore \
@@ -135,7 +135,7 @@ printf '%s\n' '{"target":"hf","view":"tree","limit":8}' | \
 | --- | --- | --- | --- |
 | 1 | DeepSeek-V3 tiny-random | MLA 的内容键与位置键、宽度不同的 K/V、MoE 专家路由 | 内部 DeepSeek 完成适配，标准公开 12/12、标准独立 10/10、四组额外前缀 48/48。旧跨样本图通过 33/34 项。[完整实测](outputs/deepseek_v3_tiny/max_context_ab/summary.json) |
 | 2 | Qwen3.5-0.8B-Base | Gated DeltaNet 跨步读写矩阵状态，完整注意力的输出门控 | 待执行，先用纯文本 tiny，再验官方 0.8B 文本路径 |
-| 3 | GLM-5 架构 tiny-random | DSA 索引器按当前输入筛选历史位置 | 内部 DeepSeek 候选已跑通预填充与续写。公开完整词表 2/12，最高分词元 12/12，独立用例尚未触发。[实测记录](outputs/glm5_dsa_tiny/prompt_rounding/README.md) |
+| 3 | GLM-5 架构 tiny-random | DSA 索引器按当前输入筛选历史位置 | 内部 DeepSeek 冷启动产物关闭跨请求前缀复用后，公开 12/12、独立 10/10 逐项相等。保留复用的候选公开 2/12。[实测记录](outputs/glm5_dsa_tiny/tv_cold/README.md) |
 
 另用原生 Transformers 支持的 Qwen3-Next MoE tiny 实测了 Gated DeltaNet。内部 DeepSeek 从空会话根据权重加载异常、前向张量维数异常修订两次，第三份候选通过公开 12/12、独立 10/10、分块边界 12/12，共 5,165,824 个 BF16 词表分数逐项相等。原生对照中清零三层历史矩阵后，有 138,203 / 151,936 个下一步词表分数变化，最高分 token 相同。[最终模型、三次提交与原生对照](outputs/qwen3_next_moe_tiny/README.md)
 
