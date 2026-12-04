@@ -38,12 +38,14 @@ def scores(report):
     table = report.get("tv_report") or {}
     rows = table.get("rows", [])
     hits = [r["prefix_hit"] == r["prefix_expected"] for r in rows if r.get("prefix_hit") is not None]
-    return {"ok": report.get("ok"), "outcome": report.get("outcome"), "stage": report.get("stage"),
-            "candidate_sha256": report.get("candidate_sha256"), "exact": {
-                k: v for k, v in (report.get("exact_diagnostic") or {}).items() if k in ("matched", "total")},
-            "scores": table.get("summary"), "checked_prefix_pairs": len(hits), "hit_pairs": sum(hits),
-            "first_hard_error": table.get("first_hard_error"), "first_reference_error": table.get("first_reference_error"),
-            "first_severe": table.get("first_severe")}
+    result = {"ok": report.get("ok"), "outcome": report.get("outcome"), "stage": report.get("stage"),
+              "candidate_sha256": report.get("candidate_sha256"), "exact": {
+                  k: v for k, v in (report.get("exact_diagnostic") or {}).items() if k in ("matched", "total")},
+              "scores": table.get("summary"), "checked_prefix_pairs": len(hits), "hit_pairs": sum(hits)}
+    if not report.get("holdout"):
+        for key in ("first_hard_error", "first_reference_error", "first_severe"):
+            result[key] = table.get(key)
+    return result
 
 
 def compare(name, config):

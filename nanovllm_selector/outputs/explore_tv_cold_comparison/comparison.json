@@ -1,0 +1,1004 @@
+{
+  "deepseek_v3": {
+    "historical_runs": {
+      "deepseek_v3_tiny/max_context_ab/autonomous": {
+        "turns": 48,
+        "tool_calls": 90,
+        "generated_candidates": 6
+      },
+      "deepseek_v3_tiny/max_context_ab/refinement": {
+        "turns": 20,
+        "tool_calls": 38,
+        "generated_candidates": 1
+      }
+    },
+    "baselines": {
+      "deepseek": {
+        "directory": "tv_acceptance_v1/final_runs/gpu1-deepseek-20261204T060607.026187Z",
+        "device": "1",
+        "source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab",
+        "public": {
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+          "exact": {
+            "matched": 12,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        "holdout": {
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+          "exact": {
+            "matched": 10,
+            "total": 10
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100
+        }
+      }
+    },
+    "new": {
+      "source_sha256": "2aaf6a4889bdd8da26678bd2fe3af3ce4304a91cb3e89db8e388782887bcc63e",
+      "device": "0",
+      "turns": 28,
+      "tool_calls": 94,
+      "generated_candidates": 7,
+      "stage": "holdout",
+      "outcome": "passed",
+      "ok": true,
+      "public": [
+        {
+          "file": "attempt_1.py",
+          "turn": 8,
+          "identical_cases": 100,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "trial",
+          "candidate_sha256": "4792af021b0154fa94a23a79dd7458f5998b4eced466121aee165fd79a670903",
+          "exact": {
+            "matched": 0,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": {
+            "id": 0,
+            "path": "full",
+            "step": 1,
+            "tv": null,
+            "error": "候选词表包含非有限值"
+          },
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_2.py",
+          "turn": 9,
+          "identical_cases": 0,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "engine",
+          "candidate_sha256": "e048957c79384d24ab78b31c08b55e40f29ef63ae5d32d00ccba088a2d803f0d",
+          "exact": {
+            "matched": null,
+            "total": null
+          },
+          "scores": null,
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_3.py",
+          "turn": 12,
+          "identical_cases": 100,
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "1b1a121e224916e6a9234b90abbde704d992a4d6c75805c91152033d093fb873",
+          "exact": {
+            "matched": 5,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.1221354517392165e-09,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_4.py",
+          "turn": 13,
+          "identical_cases": 100,
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "1b1a121e224916e6a9234b90abbde704d992a4d6c75805c91152033d093fb873",
+          "exact": {
+            "matched": 5,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.21979445876947e-09,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.1221354517392165e-09,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_5.py",
+          "turn": 14,
+          "identical_cases": 0,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "engine",
+          "candidate_sha256": "0ac87d815a7e64d21eba6184de29bb1749cb344991c070080d0ffd26365eaf4a",
+          "exact": {
+            "matched": null,
+            "total": null
+          },
+          "scores": null,
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_6.py",
+          "turn": 16,
+          "identical_cases": 100,
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "b0f0ef1a6c62b69312ac6f6cfe1c681b4668da8debd8c3acaf9c94543af470d3",
+          "exact": {
+            "matched": 5,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.116084932341866e-09,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.1271987828111985e-09,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.1271987828111985e-09,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 4.1221354517392165e-09,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_7.py",
+          "turn": 28,
+          "identical_cases": 100,
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "417a368e67e27aa5da0d849864e410ab393cc588c19ad66b980fc6dffaca1a6d",
+          "exact": {
+            "matched": 12,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        }
+      ],
+      "accepted_model": "model_deepseek_v3.py",
+      "holdout": {
+        "file": "attempt_7.py",
+        "turn": null,
+        "identical_cases": 100,
+        "ok": true,
+        "outcome": "passed",
+        "stage": "compare",
+        "candidate_sha256": "417a368e67e27aa5da0d849864e410ab393cc588c19ad66b980fc6dffaca1a6d",
+        "exact": {
+          "matched": 10,
+          "total": 10
+        },
+        "scores": {
+          "full": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 0.0,
+            "outcome": "passed"
+          },
+          "chunk": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 0.0,
+            "outcome": "passed"
+          },
+          "base": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 0.0,
+            "outcome": "passed"
+          },
+          "prefix": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 0.0,
+            "outcome": "passed"
+          }
+        },
+        "checked_prefix_pairs": 100,
+        "hit_pairs": 100
+      },
+      "distinct_candidates": 6,
+      "first_public_pass": {
+        "file": "attempt_3.py",
+        "turn": 12
+      }
+    }
+  },
+  "glm5": {
+    "historical_runs": {
+      "glm5_dsa_tiny/tv_cold/session": {
+        "turns": 32,
+        "tool_calls": 45,
+        "generated_candidates": 10
+      }
+    },
+    "baselines": {
+      "glm9": {
+        "directory": "tv_acceptance_v1/final_runs/gpu1-glm9-20261204T045903.732580Z",
+        "device": "1",
+        "source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab",
+        "public": {
+          "ok": false,
+          "outcome": "reference_unreliable",
+          "stage": "compare",
+          "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+          "exact": {
+            "matched": 2,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": {
+            "id": 0,
+            "path": "chunk",
+            "origin": "reference",
+            "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+          },
+          "first_severe": null
+        },
+        "holdout": {
+          "ok": false,
+          "outcome": "reference_unreliable",
+          "stage": "compare",
+          "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+          "exact": {
+            "matched": 10,
+            "total": 10
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100
+        }
+      },
+      "glm10": {
+        "directory": "tv_acceptance_v1/final_runs/gpu1-glm10-20261204T052901.099005Z",
+        "device": "1",
+        "source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab",
+        "public": {
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "compare",
+          "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+          "exact": {
+            "matched": 12,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 0,
+          "first_hard_error": {
+            "id": 0,
+            "path": "prefix",
+            "origin": "candidate",
+            "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27"
+          },
+          "first_reference_error": {
+            "id": 0,
+            "path": "chunk",
+            "origin": "reference",
+            "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+          },
+          "first_severe": null
+        },
+        "holdout": {
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "compare",
+          "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+          "exact": {
+            "matched": 10,
+            "total": 10
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 0
+        }
+      }
+    },
+    "new": {
+      "source_sha256": "2aaf6a4889bdd8da26678bd2fe3af3ce4304a91cb3e89db8e388782887bcc63e",
+      "device": "1",
+      "turns": 8,
+      "tool_calls": 20,
+      "generated_candidates": 1,
+      "stage": "compare",
+      "outcome": "reference_unreliable",
+      "ok": false,
+      "public": [
+        {
+          "file": "attempt_1.py",
+          "turn": 8,
+          "identical_cases": 100,
+          "ok": false,
+          "outcome": "reference_unreliable",
+          "stage": "compare",
+          "candidate_sha256": "c6186cf4240b5e751fb94b78c401f70d3987c0e5c2cd4474ff64dff1d6c275e1",
+          "exact": {
+            "matched": 0,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.00040153915044539894,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            },
+            "prefix": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "reference_unreliable"
+            }
+          },
+          "checked_prefix_pairs": 100,
+          "hit_pairs": 100,
+          "first_hard_error": null,
+          "first_reference_error": {
+            "id": 0,
+            "path": "chunk",
+            "origin": "reference",
+            "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+          },
+          "first_severe": null
+        }
+      ],
+      "accepted_model": null,
+      "holdout": null,
+      "distinct_candidates": 1,
+      "first_public_pass": null
+    }
+  },
+  "qwen4": {
+    "historical_runs": {
+      "qwen4_exp_tiny/explore": {
+        "turns": 21,
+        "tool_calls": 58,
+        "generated_candidates": 7
+      }
+    },
+    "baselines": {
+      "qwen4": {
+        "directory": "tv_acceptance_v1/final_runs/gpu2-qwen4-20261204T055057.206616Z",
+        "device": "2",
+        "source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab",
+        "public": {
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+          "exact": {
+            "matched": 12,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        "holdout": {
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+          "exact": {
+            "matched": 10,
+            "total": 10
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0
+        }
+      }
+    },
+    "new": {
+      "source_sha256": "2aaf6a4889bdd8da26678bd2fe3af3ce4304a91cb3e89db8e388782887bcc63e",
+      "device": "2",
+      "turns": 17,
+      "tool_calls": 72,
+      "generated_candidates": 4,
+      "stage": "holdout",
+      "outcome": "passed",
+      "ok": true,
+      "public": [
+        {
+          "file": "attempt_1.py",
+          "turn": 9,
+          "identical_cases": 0,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "class",
+          "candidate_sha256": "83988cce7acaa3c57cdd5e48032e779498d11cb2b8a3e99c112cd9e9d768afda",
+          "exact": {},
+          "scores": null,
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_2.py",
+          "turn": 15,
+          "identical_cases": 0,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "engine",
+          "candidate_sha256": "8f8303c3c474c0dc74ae63bdba0ec8aaaf9f1372469c6e16fa634076acbec0d8",
+          "exact": {
+            "matched": null,
+            "total": null
+          },
+          "scores": null,
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_3.py",
+          "turn": 16,
+          "identical_cases": 100,
+          "ok": false,
+          "outcome": "candidate_failed",
+          "stage": "trial",
+          "candidate_sha256": "eb390a54fd29a1e8a53248b128365b0523199eb328f3645f600cf1a949620440",
+          "exact": {
+            "matched": 0,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 0,
+              "passed": 0,
+              "maximum": null,
+              "outcome": "candidate_failed"
+            }
+          },
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": {
+            "id": 0,
+            "path": "full",
+            "step": 1,
+            "tv": null,
+            "error": "候选词表包含非有限值"
+          },
+          "first_reference_error": null,
+          "first_severe": null
+        },
+        {
+          "file": "attempt_4.py",
+          "turn": 17,
+          "identical_cases": 100,
+          "ok": true,
+          "outcome": "passed",
+          "stage": "compare",
+          "candidate_sha256": "76f3ed04d1732465184822877da6253740b9e4df9c64955d08f639aca4e4290e",
+          "exact": {
+            "matched": 12,
+            "total": 12
+          },
+          "scores": {
+            "full": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "chunk": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            },
+            "base": {
+              "total": 100,
+              "measured": 100,
+              "passed": 100,
+              "maximum": 0.0,
+              "outcome": "passed"
+            }
+          },
+          "checked_prefix_pairs": 0,
+          "hit_pairs": 0,
+          "first_hard_error": null,
+          "first_reference_error": null,
+          "first_severe": null
+        }
+      ],
+      "accepted_model": "model_qwen4_exp_text.py",
+      "holdout": {
+        "file": "attempt_4.py",
+        "turn": null,
+        "identical_cases": 100,
+        "ok": true,
+        "outcome": "passed",
+        "stage": "compare",
+        "candidate_sha256": "76f3ed04d1732465184822877da6253740b9e4df9c64955d08f639aca4e4290e",
+        "exact": {
+          "matched": 10,
+          "total": 10
+        },
+        "scores": {
+          "full": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 4.1773216763935084e-05,
+            "outcome": "passed"
+          },
+          "chunk": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 3.629551982954745e-05,
+            "outcome": "passed"
+          },
+          "base": {
+            "total": 100,
+            "measured": 100,
+            "passed": 100,
+            "maximum": 4.1773216763935084e-05,
+            "outcome": "passed"
+          }
+        },
+        "checked_prefix_pairs": 0,
+        "hit_pairs": 0
+      },
+      "distinct_candidates": 4,
+      "first_public_pass": {
+        "file": "attempt_4.py",
+        "turn": 17
+      }
+    }
+  }
+}

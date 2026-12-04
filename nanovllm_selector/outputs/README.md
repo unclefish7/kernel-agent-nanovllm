@@ -3,6 +3,7 @@
 | 想查看的内容 | 从这里进入 |
 | --- | --- |
 | 当前同路径 TV 验收，含八种模型的九份历史候选 | [总表与原始报告](tv_acceptance_v1/README.md) · [机器可读汇总](tv_acceptance_v1/summary.json) |
+| 同一验收规则下，内部 DeepSeek 从零重新生成复杂模型 | [DeepSeek-V3、GLM-5 与 Qwen4-Exp 三组单卡并行对照](explore_tv_cold_comparison/README.md) |
 | 项目内部 DeepSeek 从空会话适配 Qwen3，公开修订到独立验收 | [会话说明](tv_acceptance_v1/cold_qwen3_final/README.md) · [可直接加载的模型](tv_acceptance_v1/cold_qwen3_final/session/model_qwen3.py) |
 | 各模型当时如何适配和定位问题 | [MiniCPM5](minicpm5_1b/README.md) · [LFM2.5](lfm25_1_2b/README.md) · [DeepSeek-V3](deepseek_v3_tiny/README.md) · [Qwen3-Next](qwen3_next_moe_tiny/README.md) · [Qwen4-Exp](qwen4_exp_tiny/README.md) · [GLM-5](glm5_dsa_tiny/tv_cold/README.md) |
 | 早期公开阈值扫描、精确验收、引擎版本回归 | [TV 阈值实验](tv_panel_100/README.md) · [Qwen3 精确对照](qwen3_exact/README.md) · [四模型探索记录](explore_baselines_20261125/summary.json) · [引擎回归](explore_regression/engine_ba57abd/summary.json) |
