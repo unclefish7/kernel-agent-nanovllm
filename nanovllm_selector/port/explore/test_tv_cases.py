@@ -54,14 +54,53 @@ class TVCaseTests(unittest.TestCase):
         exact = tv_cases.make_case("public", 43, original, 128, 337)
         self.assertTrue(exact["prefix_available"])
         self.assertEqual(exact["input_ids"], original)
-        for context in (336, 81, 80, 18):
+        for context, suffix_len in ((337, 65), (336, 64), (280, 8), (274, 2), (273, 0),
+                                    (272, 0), (256, 0), (81, 0), (80, 0), (18, 0)):
             with self.subTest(context=context):
                 case = tv_cases.make_case("public", 43, original, 128, context)
-                self.assertFalse(case["prefix_available"])
+                self.assertEqual(case["prefix_available"], suffix_len >= 2)
+                self.assertEqual(case["target_suffix_ids"], original[:suffix_len])
                 self.assertEqual(case["input_ids"], original[:context - 16])
+                if suffix_len:
+                    p, x, y = (case[k] for k in ("prefix_ids", "source_suffix_ids", "target_suffix_ids"))
+                    self.assertNotEqual(x[0], y[0])
+                    self.assertLessEqual(len(p + x), context)
+                    self.assertLessEqual(len(p + y + case["forced_ids"]), context)
                 for key in ("prefix_ids", "forced_ids", "source_suffix_ids"):
                     self.assertEqual(case[key], exact[key])
         self.assertEqual(original, list(range(65)))
+
+    def test_full_base_budget_and_prefix_suffix_can_both_be_used(self):
+        case = tv_cases.make_case("holdout", 69, list(range(384)), 512, 384)
+        self.assertEqual(case["input_ids"], list(range(368)))
+        self.assertEqual(case["target_suffix_ids"], list(range(112)))
+        self.assertTrue(case["prefix_available"])
+
+    def test_observed_checkpoint_hits_prevent_a_prefix_waiver(self):
+        archive = Path(__file__).resolve().parents[2] / "outputs"
+        baseline = "explore_baselines_20261125"
+        for evidence in ("glm5_dsa_tiny/tv_cold/session/attempt_9.report.json",
+                         f"{baseline}/qwen3/attempt_1.report.json",
+                         f"{baseline}/llama/attempt_1.report.json",
+                         f"{baseline}/minicpm5/attempt_1.report.json",
+                         "deepseek_v3_tiny/verified/attempt_1.report.json"):
+            with self.subTest(evidence=evidence):
+                report = json.loads((archive / evidence).read_bytes())
+                self.assertTrue(report["prefix_reuse"]["enabled"])
+                self.assertGreaterEqual(max(report["cached_prefix_tokens"]), 256)
+                checkpoint = report["checkpoint_sha256"]
+                tv_cases.validate_prefix_limitation(checkpoint, None)
+                limitation = dict(checkpoint_sha256=checkpoint, reason="本次没有命中", evidence="候选报告")
+                with self.assertRaises(ValueError) as exc:
+                    tv_cases.validate_prefix_limitation(checkpoint, limitation)
+                self.assertIn(evidence, str(exc.exception))
+
+    def test_unlisted_checkpoint_can_only_use_its_own_limitation(self):
+        unknown = "0" * 64
+        limitation = dict(checkpoint_sha256=unknown, reason="无法恢复请求状态", evidence="宿主实验")
+        tv_cases.validate_prefix_limitation(unknown, limitation)
+        with self.assertRaisesRegex(ValueError, "checkpoint"):
+            tv_cases.validate_prefix_limitation("1" * 64, limitation)
 
     def test_tokens_do_not_depend_on_call_order_or_candidates(self):
         args = ("holdout", 37, [6, 4, 1], 13, 512)

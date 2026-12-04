@@ -19,6 +19,32 @@ _DIGESTS = {
 _STEPS = 16
 _PREFIX_LENGTH = 256
 
+# 仅登记历史验收器实际观察到整页命中的 checkpoint。值是 outputs/ 下的证据路径。
+_PREFIX_HIT_REPORTS = {
+    "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677":
+        "glm5_dsa_tiny/tv_cold/session/attempt_9.report.json",
+    "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070":
+        "explore_baselines_20261125/qwen3/attempt_1.report.json",
+    "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4":
+        "explore_baselines_20261125/llama/attempt_1.report.json",
+    "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd":
+        "explore_baselines_20261125/minicpm5/attempt_1.report.json",
+    "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa":
+        "deepseek_v3_tiny/verified/attempt_1.report.json",
+}
+
+
+def validate_prefix_limitation(checkpoint_sha256: str, limitation: dict | None) -> None:
+    """宿主冻结协议时调用，按实际 checkpoint 核对限制的归属与历史命中证据。"""
+    if limitation is None:
+        return
+    if not isinstance(limitation, dict) or limitation.get("checkpoint_sha256") != checkpoint_sha256:
+        raise ValueError("前缀能力限制的 checkpoint_sha256 与当前 checkpoint 不符")
+    evidence = _PREFIX_HIT_REPORTS.get(checkpoint_sha256)
+    if evidence:
+        raise ValueError(f"checkpoint {checkpoint_sha256} 已实证整页命中，必须验证前缀复用；"
+                         f"--prefix-limitation 与历史报告 nanovllm_selector/outputs/{evidence} 冲突")
+
 
 def corpus_digest(scope: str) -> str:
     """返回该套冻结语料解压后 UTF-8 JSONL 的 SHA-256。"""
@@ -53,10 +79,11 @@ def _tokens(scope, case_id, role, length, vocab):
 
 
 def make_case(scope: str, id: int, input_ids, vocab: int, context_limit: int) -> dict:
-    """冻结基础输入 Y、16 步续写、共享页 P 和请求 A 的后缀 X。
+    """冻结基础输入、16 步续写、共享页 P 及两个请求各自的后缀 X、Y。
 
-    分词方先对原文应用语料的 limit。本函数只为基础路径保留 16 个位置，
-    再独立判断 P+X 与 P+Y 加续写能否容纳。前缀不可用时仍返回完整样本。
+    分词方先应用语料的 limit。基础路径从空历史读取 input_ids。复用路径
+    先执行 P+X，再从命中的 P 读取 target_suffix_ids (Y) 并使用相同续写。
+    前缀预算容不下两个目标词元时，Y 为空且 prefix_available 为 False。
     """
     corpus_digest(scope)  # 仅检查 scope，本路径也可在无语料文件的 worker 使用。
     if type(id) is not int or not 0 <= id < 100:
@@ -74,7 +101,9 @@ def make_case(scope: str, id: int, input_ids, vocab: int, context_limit: int) ->
     source = _tokens(scope, id, "source_suffix", _STEPS, vocab)
     if source[0] == ids[0]:
         source[0] = (source[0] + 1) % vocab
-    required = len(prefix) + max(len(source), len(ids) + len(forced))
+    # X 和强制续写等长；能容纳 P+Y 和续写时，P+X 也能完整执行。
+    target_budget = context_limit - len(prefix) - len(forced)
+    target = ids[:target_budget] if target_budget >= 2 else []
     return dict(scope=scope, id=id, input_ids=ids, context_limit=context_limit,
                 forced_ids=forced, prefix_ids=prefix, source_suffix_ids=source,
-                prefix_available=required <= context_limit)
+                target_suffix_ids=target, prefix_available=bool(target))
