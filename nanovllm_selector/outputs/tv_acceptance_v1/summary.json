@@ -1,0 +1,1792 @@
+{
+  "reports": [
+    {
+      "model": "llama",
+      "scope": "public",
+      "raw": "final_runs/gpu0-llama-20261204T054918.765385Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1065.6545251933858,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "eb8f46060f4f64e8b97581a7e178e1288c3ae3cc63f0a389b77cffd70602c244",
+      "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+      "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "llama",
+      "scope": "holdout",
+      "raw": "final_runs/gpu0-llama-20261204T054918.765385Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1068.3886965475976,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "f1198848ce1f306795ea5753dda38908e0c332b74fcfe932f48064d175761abb",
+      "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+      "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "minicpm",
+      "scope": "public",
+      "raw": "final_runs/gpu0-minicpm-20261204T062454.677900Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1232.2833040272817,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "77118dd7d031967b9ca9c337e7878bb24ca3b4850fd27e6b38e7d823ff38881d",
+      "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd",
+      "candidate_sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "minicpm",
+      "scope": "holdout",
+      "raw": "final_runs/gpu0-minicpm-20261204T062454.677900Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1240.6407434707507,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "d92d1b21d7cf2947f3d30662b4902097f599c8437554596f1f9c18f51b339cbf",
+      "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd",
+      "candidate_sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "qwen3",
+      "scope": "public",
+      "raw": "final_runs/gpu0-qwen3-20261204T045907.371472Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1504.7029792610556,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "43adaa3a9fee6db3e608ebe4837f7d12208cccdad803c7da4fe5697f901b607e",
+      "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+      "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "qwen3",
+      "scope": "holdout",
+      "raw": "final_runs/gpu0-qwen3-20261204T045907.371472Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1504.5526427868754,
+      "gpu": "0",
+      "pci": "0000:03:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "1a1b8a0848dafbc74c2a6f01ca131367aa2fde2e152dfb8fa4dd40e73844201c",
+      "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+      "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "deepseek",
+      "scope": "public",
+      "raw": "final_runs/gpu1-deepseek-20261204T060607.026187Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 907.8230486549437,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "123f3ecf31e77e0666537f5c6279359a109d7873ff2a1b302015724b55ac7683",
+      "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+      "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "deepseek",
+      "scope": "holdout",
+      "raw": "final_runs/gpu1-deepseek-20261204T060607.026187Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 912.9731033463031,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "7f0dd98d2a66c3c6bee8598dc6aa88c1cd793ccc9e8a88caf410846ca1a290e1",
+      "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+      "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": []
+    },
+    {
+      "model": "glm10",
+      "scope": "public",
+      "raw": "final_runs/gpu1-glm10-20261204T052901.099005Z/public.json",
+      "outcome": "candidate_failed",
+      "elapsed_seconds": 1100.8848559893668,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "base": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "candidate_failed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": {
+        "id": 0,
+        "path": "prefix",
+        "origin": "candidate",
+        "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27"
+      },
+      "first_reference": {
+        "id": 0,
+        "path": "chunk",
+        "origin": "reference",
+        "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+      },
+      "input_manifest_sha256": "bc24d4cda2575a4cd8aef309bac61bde90c90bae17a9d252a20ae6328641b61d",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {
+        "0": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": [
+        {
+          "path": "prefix",
+          "origin": "reference",
+          "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照",
+          "count": 100
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2",
+          "count": 24
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2",
+          "count": 10
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 23",
+          "count": 10
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 22",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 21",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 31",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 63",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 64",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 65",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 96",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 127",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 128",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 255",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 257",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 384",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2",
+          "count": 5
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 19",
+          "count": 5
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 20",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 25",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 24",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (18) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 18",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27",
+          "count": 1
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (14) must match the size of tensor b (29) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 29",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "glm10",
+      "scope": "holdout",
+      "raw": "final_runs/gpu1-glm10-20261204T052901.099005Z/holdout.json",
+      "outcome": "candidate_failed",
+      "elapsed_seconds": 1095.52298598364,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 19",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "base": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "candidate_failed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": {
+        "id": 0,
+        "path": "prefix",
+        "origin": "candidate",
+        "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 19"
+      },
+      "first_reference": {
+        "id": 0,
+        "path": "chunk",
+        "origin": "reference",
+        "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+      },
+      "input_manifest_sha256": "281395f55d4f33471aa843c0fca1ab5aea19d4fb5536c468550c16c941203f75",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "0": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": [
+        {
+          "path": "prefix",
+          "origin": "reference",
+          "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照",
+          "count": 100
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2",
+          "count": 24
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2",
+          "count": 8
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 23",
+          "count": 8
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 22",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 24",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 31",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 63",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 64",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 65",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 96",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 127",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 128",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 255",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 257",
+          "count": 6
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 384",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2",
+          "count": 4
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 21",
+          "count": 4
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (26) at non-singleton dimension 2",
+          "count": 4
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 26",
+          "count": 4
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 19",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 25",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 20",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27",
+          "count": 1
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (14) must match the size of tensor b (28) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "prefix",
+          "origin": "candidate",
+          "error": "ValueError: 预期历史 256，实际历史 0，实际输入长度 28",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "glm9",
+      "scope": "public",
+      "raw": "final_runs/gpu1-glm9-20261204T045903.732580Z/public.json",
+      "outcome": "reference_unreliable",
+      "elapsed_seconds": 904.2278360445052,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "base": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": {
+        "id": 0,
+        "path": "chunk",
+        "origin": "reference",
+        "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+      },
+      "input_manifest_sha256": "bc24d4cda2575a4cd8aef309bac61bde90c90bae17a9d252a20ae6328641b61d",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": false,
+        "matched": 2,
+        "total": 12,
+        "error": "全词表分数不一致：prefill_2、generation_prefill、decode_1、decode_2、decode_3、decode_4、decode_5、decode_6、decode_7、decode_8"
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": [
+        {
+          "path": "prefix",
+          "origin": "reference",
+          "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照",
+          "count": 100
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2",
+          "count": 24
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2",
+          "count": 10
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2",
+          "count": 5
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (18) at non-singleton dimension 2",
+          "count": 2
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (14) must match the size of tensor b (29) at non-singleton dimension 2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "glm9",
+      "scope": "holdout",
+      "raw": "final_runs/gpu1-glm9-20261204T045903.732580Z/holdout.json",
+      "outcome": "reference_unreliable",
+      "elapsed_seconds": 892.9676116704941,
+      "gpu": "1",
+      "pci": "0000:27:00.0",
+      "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "base": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": {
+        "id": 0,
+        "path": "chunk",
+        "origin": "reference",
+        "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+      },
+      "input_manifest_sha256": "281395f55d4f33471aa843c0fca1ab5aea19d4fb5536c468550c16c941203f75",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {
+        "256": 100
+      },
+      "expected_hits": {
+        "256": 100
+      },
+      "issues": [
+        {
+          "path": "prefix",
+          "origin": "reference",
+          "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照",
+          "count": 100
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2",
+          "count": 24
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2",
+          "count": 8
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2",
+          "count": 7
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2",
+          "count": 6
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2",
+          "count": 4
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (26) at non-singleton dimension 2",
+          "count": 4
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2",
+          "count": 3
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+          "count": 1
+        },
+        {
+          "path": "chunk",
+          "origin": "reference",
+          "error": "RuntimeError: The size of tensor a (14) must match the size of tensor b (28) at non-singleton dimension 2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "lfm",
+      "scope": "public",
+      "raw": "final_runs/gpu2-lfm-20261204T045905.601159Z/public.json",
+      "outcome": "candidate_failed",
+      "elapsed_seconds": 522.0750629482791,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": "单步 TV 超过 0.1",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 0,
+          "maximum": 0.9977710084183793,
+          "outcome": "candidate_failed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 0,
+          "maximum": 0.9977710084183793,
+          "outcome": "candidate_failed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": {
+        "id": 0,
+        "path": "chunk",
+        "step": 0,
+        "tv": 0.71760327166063
+      },
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "acf38f5acd6136d9b9508dd3806bafc001045d76df7f4595da9365c77306909e",
+      "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+      "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    },
+    {
+      "model": "lfm",
+      "scope": "holdout",
+      "raw": "final_runs/gpu2-lfm-20261204T045905.601159Z/holdout.json",
+      "outcome": "candidate_failed",
+      "elapsed_seconds": 522.0954887568951,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": "单步 TV 超过 0.1",
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 0,
+          "maximum": 0.999101333747974,
+          "outcome": "candidate_failed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 0,
+          "maximum": 0.999101333747974,
+          "outcome": "candidate_failed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": {
+        "id": 0,
+        "path": "chunk",
+        "step": 0,
+        "tv": 0.39379878268164664
+      },
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "4e40d8c55ff98024ac21d541a167992eaa8681eff42a6b6bbdbf1109c4056bd0",
+      "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+      "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    },
+    {
+      "model": "qwen4",
+      "scope": "public",
+      "raw": "final_runs/gpu2-qwen4-20261204T055057.206616Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 580.6333993086591,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "b0a5343f080d5c8fd3b60a80ae663d9a65fe2d88b6adc99812286c1418da3591",
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    },
+    {
+      "model": "qwen4",
+      "scope": "holdout",
+      "raw": "final_runs/gpu2-qwen4-20261204T055057.206616Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 579.9819026514888,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "510f9376b5eed7607d3e09067db2b35c27dacd3445381f1240fdb01778947603",
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    },
+    {
+      "model": "qwen_next",
+      "scope": "public",
+      "raw": "final_runs/gpu2-qwen_next-20261204T051629.918843Z/public.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1033.8284621788189,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 93,
+          "maximum": 0.014760468436431529,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 93,
+          "maximum": 0.014760468436431529,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "55237ab97cdf22c7ff6cc2da590402f953b605afc3ac952dba011ff322c51181",
+      "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+      "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 12,
+        "total": 12,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    },
+    {
+      "model": "qwen_next",
+      "scope": "holdout",
+      "raw": "final_runs/gpu2-qwen_next-20261204T051629.918843Z/holdout.json",
+      "outcome": "passed",
+      "elapsed_seconds": 1033.3269381001592,
+      "gpu": "2",
+      "pci": "0000:43:00.0",
+      "error": null,
+      "rows": 100,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 96,
+          "maximum": 0.015177915171243252,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 96,
+          "maximum": 0.015177915171243252,
+          "outcome": "passed"
+        }
+      },
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "first_severe": null,
+      "first_hard": null,
+      "first_reference": null,
+      "input_manifest_sha256": "a5b62317998e4b1c854d0d33ab5f3da802ddba731dcc7a7a647a512f3117e445",
+      "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+      "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+      "exact_diagnostic": {
+        "stage": "compare",
+        "ok": true,
+        "matched": 10,
+        "total": 10,
+        "error": null
+      },
+      "hits": {},
+      "expected_hits": {},
+      "issues": []
+    }
+  ],
+  "reports_written": 18,
+  "diagnostic": false,
+  "missing": [],
+  "expected_model_scopes": 18
+}

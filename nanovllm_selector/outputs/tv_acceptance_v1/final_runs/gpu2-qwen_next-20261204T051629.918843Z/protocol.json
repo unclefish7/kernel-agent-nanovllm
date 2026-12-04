@@ -1,0 +1,22 @@
+{
+  "criterion": "matched_tv_v1",
+  "threshold": 0.01,
+  "severe_threshold": 0.1,
+  "samples": 100,
+  "decode_steps": 16,
+  "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+  "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+  "prefix_block_size": 256,
+  "prefix_limitation": {
+    "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+    "reason": "Qwen3-Next 原生递归矩阵和卷积历史影响下一词分数。当前引擎的固定请求状态缺少前缀快照。",
+    "evidence": "{\"nano-vllm/nanovllm/engine/model_runner.py\": \"ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f\", \"nano-vllm/nanovllm/engine/scheduler.py\": \"c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b\", \"nanovllm_selector/outputs/qwen3_next_moe_tiny/engine_feedback/attempt_3.report.json\": \"ee737848c2e20ec54fbbf6a74f6050c130e40c3a293f4ce8ea9994e0351fdc8e\", \"nanovllm_selector/outputs/qwen3_next_moe_tiny/reference_state_control/metrics.json\": \"9adec3e49d4a01e45aa62f05c62b469a754df0c903db1a7d62e7806f93f47e7c\", \"nanovllm_selector/outputs/qwen3_next_moe_tiny/reference_state_control/request.json\": \"359dc7e5014fbed1976661207ec358493cb4c58530572c6500cb557976a9fe39\"}"
+  },
+  "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+  "tokenizer_sha256": "9311501261d79a3db35ba38ca813fe11c83e1e1c412fa052d377e64dbc6908c7",
+  "hf_attention": "sdpa",
+  "worker_image": "nanovllm-explore-worker:local",
+  "worker_image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+  "device": "2",
+  "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+}

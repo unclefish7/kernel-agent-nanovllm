@@ -1,0 +1,6428 @@
+{
+  "started_utc": "2026-12-04T04:59:03.873965+00:00",
+  "elapsed_seconds": 904.2278360445052,
+  "gpu_before": {
+    "pci": "0000:27:00.0",
+    "kfd_vram_by_pid": {},
+    "gpu_busy_percent": 0,
+    "mem_info_vram_used": 6860800,
+    "mem_info_vram_total": 34342961152
+  },
+  "model": "tmp/models/glm5-dsa-tiny",
+  "candidate": "nanovllm_selector/outputs/glm5_dsa_tiny/tv_cold/session/attempt_9.py",
+  "report": {
+    "ok": false,
+    "stage": "compare",
+    "outcome": "reference_unreliable",
+    "criterion": "matched_tv_v1",
+    "tensor_parallel_size": 1,
+    "lengths": [
+      128,
+      256,
+      768
+    ],
+    "holdout": false,
+    "matched": 2,
+    "total": 12,
+    "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+    "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+    "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+    "request_sha256": "3b88c79cedd7d94dc948c06dbfe942abf04b16e279415093bf6bec05ca13cc2c",
+    "deterministic_algorithms": true,
+    "cached_prefix_tokens": [
+      0,
+      0,
+      256,
+      512
+    ],
+    "prefix_reuse": {
+      "enabled": true,
+      "block_size": 256,
+      "reason": "完整 KV 页可按前缀复用"
+    },
+    "generated_ids": [
+      116150,
+      5361,
+      2243,
+      18448,
+      25170,
+      140854,
+      123667,
+      100533,
+      10761
+    ],
+    "reference": {
+      "transformers_version": "5.3.0",
+      "dtype": "torch.bfloat16",
+      "attention_backend": "eager",
+      "scored_input_shapes": {
+        "prefill": [
+          {
+            "input_ids": [
+              1,
+              128
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              256
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          }
+        ],
+        "decode": [
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "prefix_strategy": "rebuild_and_step",
+      "cache_class": "DynamicCache",
+      "reason": "通过原生生成接口重建前缀并逐词续写",
+      "module_state_paths": [
+        "model.layers.0.self_attn.indexer._cached_keys",
+        "model.layers.1.self_attn.indexer._cached_keys",
+        "model.layers.2.self_attn.indexer._cached_keys",
+        "model.layers.3.self_attn.indexer._cached_keys"
+      ],
+      "crop": {
+        "ok": null,
+        "reason": "该路径按原生生成协议逐词续写"
+      },
+      "multi_token": {
+        "ok": null,
+        "reason": "该路径按原生生成协议逐词续写"
+      },
+      "cache_name": "past_key_values"
+    },
+    "logits_sha256": "e3aa843556ba6ea426082ef88a1b9c9d62f1297f4a81d0b643b1960fe91f5e0c",
+    "engine_json_sha256": "5ef913d8858e9fd6ce0ccac794516a568ac69182667fa6a1c08fe634020daa5a",
+    "architecture": "GlmMoeDsaForCausalLM",
+    "comparisons": [
+      {
+        "argmax_actual": 146511,
+        "argmax_expected": 146511,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999904632568359,
+        "vocab_size": 154880,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          146511,
+          116150,
+          31412,
+          55574,
+          33335
+        ],
+        "top5_expected": [
+          146511,
+          116150,
+          31412,
+          55574,
+          33335
+        ],
+        "ok": true,
+        "length": 128
+      },
+      {
+        "argmax_actual": 133759,
+        "argmax_expected": 133759,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999910593032837,
+        "vocab_size": 154880,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          133759,
+          31535,
+          43391,
+          24202,
+          102455
+        ],
+        "top5_expected": [
+          133759,
+          31535,
+          43391,
+          24202,
+          102455
+        ],
+        "ok": true,
+        "length": 256
+      },
+      {
+        "argmax_actual": 116150,
+        "argmax_expected": 116150,
+        "argmax_match": true,
+        "max_abs_diff": 0.0078125,
+        "cosine": 0.9999619722366333,
+        "vocab_size": 154880,
+        "exact": false,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          116150,
+          66869,
+          90066,
+          88884,
+          90178
+        ],
+        "top5_expected": [
+          116150,
+          66869,
+          90066,
+          88884,
+          90178
+        ],
+        "ok": false,
+        "length": 768
+      }
+    ],
+    "generation_prefill": {
+      "argmax_actual": 116150,
+      "argmax_expected": 116150,
+      "argmax_match": true,
+      "max_abs_diff": 0.0185546875,
+      "cosine": 0.9998720288276672,
+      "vocab_size": 154880,
+      "exact": false,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        116150,
+        66869,
+        90066,
+        88884,
+        90178
+      ],
+      "top5_expected": [
+        116150,
+        90066,
+        66869,
+        88884,
+        90178
+      ],
+      "ok": false
+    },
+    "decode": {
+      "steps": 8,
+      "matched": 0,
+      "expected_steps": 8,
+      "items": [
+        {
+          "argmax_actual": 5361,
+          "argmax_expected": 5361,
+          "argmax_match": true,
+          "max_abs_diff": 0.01171875,
+          "cosine": 0.9999311566352844,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            5361,
+            145808,
+            95980,
+            58033,
+            62822
+          ],
+          "top5_expected": [
+            5361,
+            145808,
+            95980,
+            58033,
+            62822
+          ],
+          "ok": false,
+          "step": 1,
+          "position": 768,
+          "input_token": 116150
+        },
+        {
+          "argmax_actual": 2243,
+          "argmax_expected": 2243,
+          "argmax_match": true,
+          "max_abs_diff": 0.0078125,
+          "cosine": 0.9999712705612183,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            2243,
+            125714,
+            96726,
+            145950,
+            103072
+          ],
+          "top5_expected": [
+            2243,
+            125714,
+            96726,
+            145950,
+            103072
+          ],
+          "ok": false,
+          "step": 2,
+          "position": 769,
+          "input_token": 5361
+        },
+        {
+          "argmax_actual": 18448,
+          "argmax_expected": 18448,
+          "argmax_match": true,
+          "max_abs_diff": 0.0078125,
+          "cosine": 0.9999746680259705,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            18448,
+            13902,
+            130456,
+            50036,
+            80472
+          ],
+          "top5_expected": [
+            18448,
+            13902,
+            130456,
+            50036,
+            80472
+          ],
+          "ok": false,
+          "step": 3,
+          "position": 770,
+          "input_token": 2243
+        },
+        {
+          "argmax_actual": 25170,
+          "argmax_expected": 25170,
+          "argmax_match": true,
+          "max_abs_diff": 0.009765625,
+          "cosine": 0.9999346733093262,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            25170,
+            131206,
+            115587,
+            95262,
+            14188
+          ],
+          "top5_expected": [
+            25170,
+            131206,
+            95262,
+            115587,
+            14188
+          ],
+          "ok": false,
+          "step": 4,
+          "position": 771,
+          "input_token": 18448
+        },
+        {
+          "argmax_actual": 140854,
+          "argmax_expected": 140854,
+          "argmax_match": true,
+          "max_abs_diff": 0.015625,
+          "cosine": 0.9998797178268433,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            140854,
+            9854,
+            111325,
+            138765,
+            73025
+          ],
+          "top5_expected": [
+            140854,
+            9854,
+            111325,
+            138765,
+            73025
+          ],
+          "ok": false,
+          "step": 5,
+          "position": 772,
+          "input_token": 25170
+        },
+        {
+          "argmax_actual": 123667,
+          "argmax_expected": 123667,
+          "argmax_match": true,
+          "max_abs_diff": 0.0078125,
+          "cosine": 0.9999700784683228,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            123667,
+            28412,
+            116087,
+            25233,
+            105061
+          ],
+          "top5_expected": [
+            123667,
+            28412,
+            116087,
+            25233,
+            105061
+          ],
+          "ok": false,
+          "step": 6,
+          "position": 773,
+          "input_token": 140854
+        },
+        {
+          "argmax_actual": 100533,
+          "argmax_expected": 100533,
+          "argmax_match": true,
+          "max_abs_diff": 0.01953125,
+          "cosine": 0.999800443649292,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            100533,
+            126690,
+            106442,
+            91992,
+            86766
+          ],
+          "top5_expected": [
+            100533,
+            106442,
+            126690,
+            86766,
+            91992
+          ],
+          "ok": false,
+          "step": 7,
+          "position": 774,
+          "input_token": 123667
+        },
+        {
+          "argmax_actual": 10761,
+          "argmax_expected": 10761,
+          "argmax_match": true,
+          "max_abs_diff": 0.01226806640625,
+          "cosine": 0.9999282360076904,
+          "vocab_size": 154880,
+          "exact": false,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            10761,
+            70059,
+            131692,
+            116672,
+            78676
+          ],
+          "top5_expected": [
+            10761,
+            70059,
+            131692,
+            116672,
+            78676
+          ],
+          "ok": false,
+          "step": 8,
+          "position": 775,
+          "input_token": 100533
+        }
+      ],
+      "ok": false
+    },
+    "worker_image": {
+      "name": "nanovllm-explore-worker:hf5.3.0",
+      "id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc"
+    },
+    "exact_diagnostic": {
+      "stage": "compare",
+      "ok": false,
+      "matched": 2,
+      "total": 12,
+      "error": "全词表分数不一致：prefill_2、generation_prefill、decode_1、decode_2、decode_3、decode_4、decode_5、decode_6、decode_7、decode_8"
+    },
+    "acceptance_protocol": {
+      "criterion": "matched_tv_v1",
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "samples": 100,
+      "decode_steps": 16,
+      "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+      "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+      "prefix_block_size": 256,
+      "prefix_limitation": null,
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "tokenizer_sha256": "61ba6d490683f21ada77899e6297d6e6e4e7cc4f6a37a2f1805a470f06ff0704",
+      "hf_attention": "eager",
+      "worker_image": "nanovllm-explore-worker:hf5.3.0",
+      "worker_image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+      "device": "1",
+      "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+    },
+    "quality_rank": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "tv_report": {
+      "ok": false,
+      "scope": "public",
+      "outcome": "reference_unreliable",
+      "total": 100,
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "decode_steps": 16,
+      "rows": [
+        {
+          "id": 0,
+          "input_length": 27,
+          "chunk_ends": [
+            14,
+            27
+          ],
+          "case_sha256": "37900c993fb6cbbaca98f18fb4d31ac1f4414e54b14dc137719589a31b2c8942",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 1,
+          "input_length": 29,
+          "chunk_ends": [
+            15,
+            29
+          ],
+          "case_sha256": "910f4d0f63392d55228a4f45ba6998073b047fa244f8f66f4ac2914e30ba6b78",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (14) must match the size of tensor b (29) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 2,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "b88c3f3085494697f10031cf0c2c40c209cfcbaa207f50cbe1e514d0189403bf",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 3,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "25d65497422cedb5218e5b75c96b50d0ecab0fd80d6ad2bc4ce55a82653aed93",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 4,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "2810a68ba31bfae4b7ffc6ae8d1de54c4b8508487c9384cc3ce2612e460f961c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 5,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "8692acd580166a138400e147feee51c758b845ab9f00f2e7893f1134935aab4b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 6,
+          "input_length": 19,
+          "chunk_ends": [
+            10,
+            19
+          ],
+          "case_sha256": "59a234fc8e3e2fe22110d9ae86c44ee920ca8019e98b019914013e18784d8e6f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 7,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "bcdc17c14b8f618129e2330bf58d94c2bb29bd1b8cbb06e4a87d1aec71564e81",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 8,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "504163aeeb7c76f86d11e3036f9d590a8c9a97570e3170a8eb5a6541da324e0b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 9,
+          "input_length": 19,
+          "chunk_ends": [
+            10,
+            19
+          ],
+          "case_sha256": "a7e21a1162e6e397aa63b8403ec9914982621d08723234f5b86b80f129389733",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 10,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "7e6e77f056d69e7fde03a756093e84e2325d829ec84ee5786f754d041df1fff3",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 11,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "94d5d353ebfbbcbe5ed993c1237039845c43fde77dc62fe57ef8151c6ec55a9f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 12,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "393dba7eb8a3293dc0ace84ff1f5835aa5ae7e05db9ed4c0b212c91cc055ae2b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 13,
+          "input_length": 20,
+          "chunk_ends": [
+            10,
+            20
+          ],
+          "case_sha256": "bde42c09d2b35cc6d64bead9f47c495220eb0c2d330685710d0f644bc4e360ab",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 14,
+          "input_length": 25,
+          "chunk_ends": [
+            13,
+            25
+          ],
+          "case_sha256": "0d8fd4e332122f773e08a84f9f3ac6f92c328c1b969f4705a7de3fafd0ddb77d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 15,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "b8194b3630763b320d8964155df2c230454209231a07bc62cd087ea8341c93df",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 16,
+          "input_length": 20,
+          "chunk_ends": [
+            10,
+            20
+          ],
+          "case_sha256": "8044512c85e62290a7732253ad6808001189b2483f5dba5c2249df4a919fa71c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 17,
+          "input_length": 24,
+          "chunk_ends": [
+            12,
+            24
+          ],
+          "case_sha256": "bfe8d699093f2f70ec1e65f8a9536b6adb644bc855deaedb657a26c7e193408d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 18,
+          "input_length": 24,
+          "chunk_ends": [
+            12,
+            24
+          ],
+          "case_sha256": "6fa508cca4f264db11acd6194f2845ebfe24a5f7648b1a42f4a741650cdb1be9",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (24) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 19,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "9709bd78cac0b4cd99f44d1c4219a1308fb638692af5dc9442f3169323698ed8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 20,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "182d827d3d5d1c5a2da5b053ed35e5f363abe8dc8cfa072d5a9f26ee42567c00",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 21,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "431c8fa398b7cb915b1a6923908b78e5575d70fe8d4940b7d2fc10fb719da10d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 22,
+          "input_length": 20,
+          "chunk_ends": [
+            10,
+            20
+          ],
+          "case_sha256": "4b9b7f403d200299384981c013f8bc3e4037eda7746efc47c4d814ae38a97e2a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (20) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 23,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "0fc60bc9ae301c65bdf5514f84de32243c1d4f7a4d7412b07f72c4ea3f975d9f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 24,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "e55850680de33738d0b3f4114c832f97d03b0138653e6560547eba07915d8fff",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 25,
+          "input_length": 25,
+          "chunk_ends": [
+            13,
+            25
+          ],
+          "case_sha256": "b6fa2f271d8955b589b9c9ee06f451157739623c545f5dc9dd54b10950cb0fc3",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (12) must match the size of tensor b (25) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 26,
+          "input_length": 18,
+          "chunk_ends": [
+            9,
+            18
+          ],
+          "case_sha256": "eab22b23d3b9ea2d184c00dce3219d112e901051a353bca48013600a6e794478",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (18) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 27,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "9a1929b3758b91f10788899109878889c48d3a6417105dbb9479d305aad5752a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 28,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "d755ebeefa247f6555291e606714c563c462191a3c6c942a03a463ef8d12d99c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 29,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "4ea0ff2fd90ac62bff69de9fa1263d7c060625ef40d9742e5c6180fde76042e5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 30,
+          "input_length": 19,
+          "chunk_ends": [
+            10,
+            19
+          ],
+          "case_sha256": "1e5d8a831f26f166d6958654281f9f9f7e9e1b4f0ef3f8654036a3ec395ade20",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 31,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "0e06b25532739389912735d162f5b10e89930c11ca45b0929dc65ba1ab7d504d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 32,
+          "input_length": 19,
+          "chunk_ends": [
+            10,
+            19
+          ],
+          "case_sha256": "6821ea60ad3d26b2ab7e489dfd679904a8273022162dca4eda3ce58e41111886",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 33,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "68e56d8f09021d3359b0329e87bfe70aafc87d5d58fe5f40745a4d431395589a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 34,
+          "input_length": 18,
+          "chunk_ends": [
+            9,
+            18
+          ],
+          "case_sha256": "fdee9d1d3848bd296e6ae637c7a783074dd694545c244b083f992f4237a5aaea",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (18) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 35,
+          "input_length": 23,
+          "chunk_ends": [
+            12,
+            23
+          ],
+          "case_sha256": "77dfafd9b299d088fb20a2bdbb4b3ef0f1ab8b22efb4e8b61ba275db182d01fb",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (23) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 36,
+          "input_length": 19,
+          "chunk_ends": [
+            10,
+            19
+          ],
+          "case_sha256": "f70cbf5b301f0c07341be70d408c0d8091aaea498223a85e29ef04f2363119ba",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (9) must match the size of tensor b (19) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 37,
+          "input_length": 22,
+          "chunk_ends": [
+            11,
+            22
+          ],
+          "case_sha256": "4ca088f94da0fef4219960a6df431c4d37417a2e50062c75a0cb3faa446c1b6c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (11) must match the size of tensor b (22) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 38,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "268b46788f7890b57ace0840e05b451af8525ea76c8168062fd255f08938b81e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 39,
+          "input_length": 21,
+          "chunk_ends": [
+            11,
+            21
+          ],
+          "case_sha256": "bebf0eb56f92a1dc1856f9f33c84400d9825761b1aeaa28936efa00b403c2be8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (10) must match the size of tensor b (21) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 40,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "f47cf36becf2b37ab2d3d12d7ab2370cc13dfa0af55179f0497b95df6212736a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 41,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "64b4aa637f9331607c08c11e02714510e7b044d2bfadb21351a34b5005bb0c43",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 42,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "7f65394585dd46929a162c82b380daf069cdd93a32d497654fa86da7fb8f2798",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 43,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "50c880f7d664acb297db682c815232ec86d99fd79ee20efb4c3de09dddfb6766",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 44,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "d813375d56c4ca38b9d6a9d2b4fed95ef7a9139911414fe4f2664a6adf8941ee",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 45,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "fd172196fb17d55d215d4c97bd6a51c610affe04f344aa38e479b36ae9d3b3a7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 46,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "5e3af09dcf6da9599fd79047a38a2ed0b88451916b2d40c60790a1a010511998",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 47,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "501076a58e024cde47f1588722e85c774bad90353c10c6213f2d28d4701b6949",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 48,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "08ac1c82328b271a7a0c3055f8f5e495691dd665488958a57e5ab17575f7d12a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 49,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "74cb7363dda6cfd29da39174149e144cbbf3716a24c9a24fb08aff5532c92e90",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 50,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "29fcb9802b048afb283025e5818addd7df42bd8ece3cb1b9f759b0289e3a2c01",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 51,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "7e33f0968438b61b91367fb5e261b37a1fd907a4eb902c79905bd8560286db56",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 52,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "4d5c365953a666006538e6913c3b7b7f8623e5aad5b066bded741b39f043a78a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 53,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "de2b93b6d6c13becd0e22b58a8cdd062a7518e3c75058cd55da41498f98b6780",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 54,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "e736dd07645515acb48d0588c107306620a000ace63e83c225a87019d6b79d0b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 55,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "4142a6d1a429c0c5cc5e4fdd4fa606385c4ec4dc2b937faaae5f8b73f0448000",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 56,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "0060922a16d5d2cd0e96dbeb7e4699486d2c81a08b7a507c8db97415deeb7b44",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 57,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "59452fb6b144cace69766ac13d7e4b54c72d9b7e765f83cc2b820fdad5f5741d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 58,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "5543cc4187c42c6ae6fbc56d602808434ff976c8a10e1c65cbdce0191161c0ad",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 59,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "3aad1b1fbfc88f9be3f8739c73cd4847c6cab0a7c7c570445c1fb347db8e6814",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 60,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "4849aeb77de838bbc33e5b623797d0ed07187a863344af8757cbe90716b602f5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 61,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "aab036f98ed35797f63f61c6161c0ed21684e42964eb58f1013348ec4c2774ef",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 62,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "4dfc370daf0181640282a0b3cd4da2b02d678c7b068d595ff2ab5ade7b05839c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 63,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "ed52dd7153603d0590cea64890e09b49664d05fd87fe253bad45714c259c43b9",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 64,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "f0325bab2a0c76d27000691a1448d4d2c21d1449b32819e3cc4e470917225a99",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 65,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "f3354e6daba8bec3f7e7afd48063f2b6702e52a43ab802bbe0cefcf49faec03d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 66,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "df1e223497e5c7b57825a1b6e39cc4e146cc85bafad33d4929456068b5d23e3c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 67,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "1e7ee4571f7fea5d44aab3ab5c9257cfef7ff779c3883cf2324002c2eb5056f7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 68,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "0446900cfb159d798f0e0db94e15c129b868c3369279984028c77ab2d410a2ac",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 69,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "37b048ad05e41ce97ce2b054ab44480cab6c02c3e4fb4d7ff608554c7726a8cf",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 70,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "340cc9792b4abafd4b346af1e60b3fdeacf4e7f7e87421713fab807a0ec5a153",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 71,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "2c44219530e6504a5e48e0bba7615676fba3c65c7502b48e4a5ae948023b255f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 72,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "3f5bf7d5badf95bbfd5e81853b35f3f480b45d9e41dacb8c65ee59924082e66c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 73,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "0ef2908d638d6b44bacd904d1d8bff646b984196880287c310bb6ec93d434185",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 74,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "3f446d924d6fe5ec21cec2951806b4dae45d279340fdaa51373f68bb37e535d8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 75,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "6d55176a37543b8e56ace7f23395581efc0af00369b3c4483282846641c2a85e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 76,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "da7544917353d0cb779d03bdce27e9a6a235b97ef0fc7b218b5e6da0abd7f00d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 77,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "78744e83b1a6d095fce939308946e4beb7bdc401ebe3c13d6efdba5657294b97",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 78,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "ed21d8c292c91fffb5b5b56d1137f7884815f81ec490fc49c7cb5523b124754d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 79,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "c57375087331822b82b41008c8a3485c17b105ae38318d4134359a09dc7c95ca",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 80,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "564073ba78580857353eac4bca665f94eef25d1fad5f2814d2a0a9aacd503a21",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 81,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "e7adef57d739be34eabdf11fdab3208402b3f36e58e499247b035572a74b5eb5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 82,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "9d9f1af479a12c87067d44a0ebc0e7c4e0e6f5597cb0c3585aa0ba274bd71bcf",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 83,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "b315d0e90585b6c3cc8161cc4df232ec45f29b989c244370ae3ea98b066a4682",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 84,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "2d244467d1d5784318447f07a75f460442de770dcc985276e4cd7e17db0e7d42",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 85,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "10fedf2f29109561578b1aa4109d05b80abe58d1e0f29723e4166fc3a5e43334",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 86,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "b40ced5139f2e60626ed78b6c4da8e05964140811eca2b5a778db454aa7cced7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 87,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "27d32d1e6c7cf3ea076379cb301dacf3363735c4b3c9a98bb64b8c93f9766be2",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 88,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "5040854d417b40d2d865cdf63ca49c7da52833090c29886dab1dd2ac130554c5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 89,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "d1ccd718061700d23edfbf1fa66065caef39ea606900b94e93ada191a74efa5d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 90,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "5358ed722f53d8dc469798e19aa645e797589466c4437b512fdaf4efafd45a61",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (15) must match the size of tensor b (31) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 91,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "934a0e90a2682e1d46f4f862a203dff95b8760093d1e5b2fce92b20971adfa94",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (31) must match the size of tensor b (63) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 92,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "b9549b63606a3859f5a4ddf6aec993c9cc1568ac895ab476df3abf56d9acbf1f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 93,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "91a3624fa895d481d1fbaf5369857bfb1b25cf569ed051e6239424209efd52a4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (32) must match the size of tensor b (65) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 94,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "cd28a962683fb33b1511eea5cc968de5467aa8d06e43e6eda6e343c37d3ff991",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (48) must match the size of tensor b (96) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 95,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "2f914637eef3cf8669506cd321b031ccde4ecebd74b6389b5c6b54e02342cc07",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (63) must match the size of tensor b (127) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 96,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "0572f35993d18f567431e443d8be22a404e7808a3beca7b5aa9c0abe24b17b32",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 97,
+          "input_length": 255,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            255
+          ],
+          "case_sha256": "f443dd7aa8a377b290b2911a1a3b94c3c8909fb10ce766c636072c07655d9281",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 98,
+          "input_length": 257,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            257
+          ],
+          "case_sha256": "f519b353d60f9a82a31d540801ad5d3356a9f318425548d5feeb01d61a014dae",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        },
+        {
+          "id": 99,
+          "input_length": 384,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            256,
+            320,
+            384
+          ],
+          "case_sha256": "8e5f8a628a0aad07cc18418f7916ce6e6954ac9441b2a74ed7f57e9d2e496051",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": null,
+            "prefix": null
+          },
+          "issues": {
+            "chunk": [
+              {
+                "origin": "reference",
+                "error": "RuntimeError: The size of tensor a (64) must match the size of tensor b (128) at non-singleton dimension 2"
+              }
+            ],
+            "prefix": [
+              {
+                "origin": "reference",
+                "error": "ValueError: HF 模块自行保存了请求张量，无法确认其多词后缀能延续快照"
+              }
+            ]
+          },
+          "prefix_expected": 256,
+          "prefix_hit": 256,
+          "over": {
+            "full": "00000000000000000",
+            "chunk": null,
+            "prefix": null
+          }
+        }
+      ],
+      "complete": false,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "base": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 0,
+          "passed": 0,
+          "maximum": null,
+          "outcome": "reference_unreliable"
+        }
+      },
+      "first_exceedance": null,
+      "first_severe": null,
+      "first_hard_error": null,
+      "first_reference_error": {
+        "id": 0,
+        "path": "chunk",
+        "origin": "reference",
+        "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+      },
+      "quality_rank": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "replay": null,
+      "severe_replay": null,
+      "hard_replay": null,
+      "reference_replay": {
+        "scope": "public",
+        "id": 0,
+        "input_ids": [
+          99555,
+          98365,
+          111612,
+          98335,
+          3837,
+          99921,
+          99957,
+          99015,
+          99490,
+          98486,
+          117303,
+          102590,
+          98550,
+          98500,
+          100243,
+          11314,
+          98964,
+          98340,
+          101075,
+          99060,
+          98327,
+          98550,
+          100249,
+          101295,
+          98341,
+          100774,
+          1773
+        ],
+        "context_limit": 202752,
+        "forced_ids": [
+          104549,
+          120273,
+          103726,
+          67559,
+          129462,
+          150394,
+          72699,
+          83026,
+          11444,
+          135572,
+          99778,
+          145840,
+          97392,
+          23676,
+          55920,
+          97456
+        ],
+        "prefix_ids": [
+          141408,
+          115342,
+          127277,
+          763,
+          133516,
+          75213,
+          20469,
+          6226,
+          108137,
+          112108,
+          56797,
+          3814,
+          22241,
+          4491,
+          51761,
+          57661,
+          88171,
+          77189,
+          137620,
+          141949,
+          149731,
+          103965,
+          91834,
+          151505,
+          70929,
+          72432,
+          124018,
+          119709,
+          35906,
+          4196,
+          94850,
+          114775,
+          36003,
+          101690,
+          112710,
+          152753,
+          70258,
+          110164,
+          25238,
+          7419,
+          154320,
+          113754,
+          141331,
+          133596,
+          123861,
+          14312,
+          22979,
+          132260,
+          85967,
+          8279,
+          37092,
+          86684,
+          118805,
+          62255,
+          98963,
+          46649,
+          68841,
+          62338,
+          37650,
+          150848,
+          154852,
+          23048,
+          74750,
+          123868,
+          58641,
+          28241,
+          114845,
+          112368,
+          97503,
+          99397,
+          17429,
+          14237,
+          94558,
+          46920,
+          57182,
+          149483,
+          105047,
+          21139,
+          91626,
+          107019,
+          21468,
+          95270,
+          141955,
+          29562,
+          71648,
+          112341,
+          101518,
+          127005,
+          80330,
+          111373,
+          56502,
+          34854,
+          64797,
+          144662,
+          82216,
+          692,
+          4509,
+          56416,
+          75794,
+          138338,
+          106593,
+          95536,
+          104923,
+          76232,
+          50723,
+          95578,
+          36801,
+          93583,
+          24127,
+          43635,
+          73562,
+          14916,
+          24704,
+          5698,
+          1665,
+          53776,
+          17750,
+          148398,
+          126212,
+          56612,
+          75018,
+          2275,
+          136973,
+          63047,
+          67816,
+          117337,
+          152298,
+          98960,
+          81274,
+          1224,
+          117013,
+          46275,
+          58805,
+          35203,
+          128518,
+          152405,
+          76231,
+          24474,
+          51855,
+          26999,
+          61753,
+          109840,
+          9747,
+          128685,
+          116099,
+          85532,
+          8958,
+          141152,
+          140991,
+          11849,
+          66845,
+          25148,
+          10910,
+          37719,
+          57224,
+          31939,
+          80703,
+          136145,
+          106776,
+          75389,
+          108642,
+          45109,
+          106466,
+          107623,
+          52297,
+          65687,
+          73209,
+          127480,
+          30028,
+          85931,
+          99346,
+          150504,
+          98919,
+          28950,
+          14381,
+          85109,
+          54964,
+          75922,
+          1142,
+          26036,
+          66992,
+          148466,
+          140032,
+          34719,
+          99554,
+          839,
+          132700,
+          64953,
+          146807,
+          33525,
+          107785,
+          45982,
+          134216,
+          107424,
+          7102,
+          102250,
+          55755,
+          95329,
+          94211,
+          43211,
+          64162,
+          93340,
+          83218,
+          148236,
+          82,
+          39043,
+          147289,
+          17797,
+          21365,
+          154818,
+          38011,
+          61638,
+          124336,
+          95879,
+          149234,
+          37112,
+          110630,
+          124766,
+          13748,
+          108791,
+          109277,
+          98254,
+          108576,
+          65040,
+          66141,
+          43165,
+          61702,
+          128188,
+          92944,
+          117931,
+          129628,
+          87194,
+          9827,
+          123407,
+          90630,
+          77813,
+          12854,
+          33690,
+          143594,
+          154266,
+          73311,
+          126835,
+          49899,
+          84735,
+          60770,
+          76588,
+          111497,
+          9264,
+          50784,
+          47738,
+          75420,
+          141696,
+          49338,
+          147094,
+          116528,
+          114534
+        ],
+        "source_suffix_ids": [
+          64472,
+          122622,
+          10357,
+          42613,
+          138186,
+          15411,
+          21253,
+          65781,
+          33338,
+          78500,
+          136662,
+          131760,
+          108120,
+          71222,
+          59664,
+          6604
+        ],
+        "target_suffix_ids": [
+          99555,
+          98365,
+          111612,
+          98335,
+          3837,
+          99921,
+          99957,
+          99015,
+          99490,
+          98486,
+          117303,
+          102590,
+          98550,
+          98500,
+          100243,
+          11314,
+          98964,
+          98340,
+          101075,
+          99060,
+          98327,
+          98550,
+          100249,
+          101295,
+          98341,
+          100774,
+          1773
+        ],
+        "prefix_available": true,
+        "chunk_ends": [
+          14,
+          27
+        ],
+        "corpus_limit": 512,
+        "effective_limit": 512
+      },
+      "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2",
+      "reference": {
+        "dtype": "torch.bfloat16",
+        "attention": "eager",
+        "torch": "2.12.0+rocm10.0.0",
+        "transformers": "5.3.0",
+        "vocab_size": 154880
+      },
+      "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "protocol_sha256": "50a7fe727661b250ed56bf2ec98f2d894ba0d98f2beb8f725c3aa2b33224db2a",
+      "corpus_sha256": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+      "worker_image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+      "input_manifest_sha256": "bc24d4cda2575a4cd8aef309bac61bde90c90bae17a9d252a20ae6328641b61d",
+      "input_manifest": "public.inputs.50a7fe727661b250.json",
+      "prefix_limitation": null,
+      "artifact_batches": [
+        {
+          "first_id": 0,
+          "last_id": 11,
+          "receipts": {
+            "tv_reference": "9994e724bf24d73ffb00487f0a232f2a6fac1b663b9b313e6a8bfcbf15165ea3",
+            "tv_engine": "9375809b69afa23e5f6e71aaf35541de6795520d35bd47dccafa4a086add1d66",
+            "prefix_engine": "8bcd28524e581f397228f47d37d4642e48e9bfe85e09c0d8748ab7263425526b",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 12,
+          "last_id": 23,
+          "receipts": {
+            "tv_reference": "7c10bd61f26b30367bfb067d4aadea7218d7a7db4c6959ff9fbdc69a6b46e483",
+            "tv_engine": "8cb28920cc0b674664e1118761575ee65137a80439968124076b89fae9cf7fdb",
+            "prefix_engine": "8f57bec77c456825af857fc8877c6e8d37e8726c96051741b64c33a6ed9d4ea9",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 24,
+          "last_id": 35,
+          "receipts": {
+            "tv_reference": "d2494ccfb9bd32089d091af5fcabfd562397ed44ea1b531a022d2e17c22e94de",
+            "tv_engine": "d5fcc493cc5367c61df925c38a7d3637d0d440a4408967dd29ef51505d7799c1",
+            "prefix_engine": "587a4c99eee0b48518fdd62c0d4f62e56a58a4c685968bc00a58b4ca900cae24",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 36,
+          "last_id": 47,
+          "receipts": {
+            "tv_reference": "2e2e9825e75c562c599bcff72f4834dd26dd8f212116fbaaaca9ba1a8b249919",
+            "tv_engine": "c368f472a103368e67219680e89ce755ca876b28f16f5705d0270876fa99da5f",
+            "prefix_engine": "1571fa215121e64aaf5645f38de4245396570961b600935c3b2e9bfc1034b348",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 48,
+          "last_id": 59,
+          "receipts": {
+            "tv_reference": "622b0f5234a74c4a866494b4cfcd0840ef18b61f94bc3b297e80ee42f3bb52e0",
+            "tv_engine": "bd352d9d62bf08d11e9b44b9385bcf694edabeb069e5be8a85a01a7347864fb2",
+            "prefix_engine": "b777048c5b3f40bd96f11554567cc23715b0483163ac7f939a0bb36fe5d9dbad",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 60,
+          "last_id": 71,
+          "receipts": {
+            "tv_reference": "b4aabe776efe9ff11210e988c8fb46f4a46cba92347afc05af524019bec07914",
+            "tv_engine": "d5073d1590dab67447cd16b9459ae97ef20624d09378465afc759942c726bbaf",
+            "prefix_engine": "9cebdc5d3a1fc27bd7e980455a3c11569b644dd5fd2d2fc78722d87200252525",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 72,
+          "last_id": 83,
+          "receipts": {
+            "tv_reference": "56ffb1be6b9d6883f96d345b0095565180458ca56af930b5cfc22044ee7cfd8f",
+            "tv_engine": "513d8b32c51e4d4c9bc014016e2caa9e9164a2a72262714f97f86fc05514e4a5",
+            "prefix_engine": "b48bd6b113a3613c2b2b1ed86099fe1ccfb51d068818c618275fd84f5da6d9ec",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 84,
+          "last_id": 95,
+          "receipts": {
+            "tv_reference": "f703ceb672d95dbce9369be8b084c06bd98e10de31699d0eca71599bee573948",
+            "tv_engine": "9937bdd7ae87c90b38b61f53c31413d5e7dfa49e8910f1bd63e277e671d9a3b3",
+            "prefix_engine": "ae8ceef2962f9abfde13a4d2128acb24580247977d5ccfc79999fe9c50d3ca9c",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        },
+        {
+          "first_id": 96,
+          "last_id": 99,
+          "receipts": {
+            "tv_reference": "851ce82d2391127f8a1e2b449755cdb3983dafb47c47cc8613c4f1b871380b62",
+            "tv_engine": "88856c23ecb72bd0123584853a084f67759bf02b1c6820675977cd10b5b37490",
+            "prefix_engine": "426aadebec13f3b366794b3b24bf36c4bbb2f3d635bcf7cb9ab7bba4cdf6edb7",
+            "prefix_reference": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        }
+      ]
+    },
+    "error": "RuntimeError: The size of tensor a (13) must match the size of tensor b (27) at non-singleton dimension 2"
+  }
+}

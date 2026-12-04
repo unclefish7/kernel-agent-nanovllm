@@ -1,0 +1,6087 @@
+{
+  "started_utc": "2026-12-04T05:50:57.314326+00:00",
+  "elapsed_seconds": 580.6333993086591,
+  "gpu_before": {
+    "pci": "0000:43:00.0",
+    "kfd_vram_by_pid": {},
+    "gpu_busy_percent": 0,
+    "mem_info_vram_used": 6860800,
+    "mem_info_vram_total": 34342961152
+  },
+  "model": "tmp/qwen4exp-tiny/text",
+  "candidate": "nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.py",
+  "report": {
+    "ok": true,
+    "stage": "compare",
+    "outcome": "passed",
+    "criterion": "matched_tv_v1",
+    "tensor_parallel_size": 1,
+    "lengths": [
+      41,
+      82,
+      248
+    ],
+    "holdout": false,
+    "matched": 12,
+    "total": 12,
+    "prompt_sha256": "59e199e0d98936db1bf32d808661f43007c974541e0819e826a8d43c69f1fe70",
+    "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+    "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+    "request_sha256": "bbcc58dec37dcaf44ee52c07cef91697d9f85f36b78af23a9f8baa2c2e74d6cc",
+    "deterministic_algorithms": true,
+    "cached_prefix_tokens": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "prefix_reuse": {
+      "enabled": false,
+      "block_size": 256,
+      "reason": "固定请求状态没有前缀块快照，无法从共享 KV 前缀恢复。"
+    },
+    "generated_ids": [
+      79,
+      142,
+      243,
+      214,
+      208,
+      27,
+      76,
+      85,
+      209
+    ],
+    "reference": {
+      "transformers_version": "5.16.1",
+      "dtype": "torch.bfloat16",
+      "attention_backend": "eager",
+      "scored_input_shapes": {
+        "prefill": [
+          {
+            "input_ids": [
+              1,
+              41
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              82
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              248
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              248
+            ]
+          }
+        ],
+        "decode": [
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          },
+          {
+            "input_ids": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "cache_name": "past_key_values",
+      "cache_class": "DynamicCache",
+      "prefix_strategy": "rebuild_and_step",
+      "reason": "缓存含其他或未知状态，独立重建目标前缀",
+      "crop": {
+        "ok": false,
+        "reason": "RuntimeError: `crop` was called, but the current layer does not track past states. Call `activate_past_recording` before `crop` to be able to rollback the cache."
+      },
+      "multi_token": {
+        "ok": true,
+        "max_abs_diff": 0.0,
+        "limit": 0.00738525390625
+      },
+      "probe_prefix_tokens": 6
+    },
+    "logits_sha256": "e7d4787ac9f4f7284e9d4e918df69a96234da16da3e0d0af59acd11e7231680f",
+    "engine_json_sha256": "50c90f1b4b6872b0d7fb5abf0c5d360cb2ddc85ed7ac0deb24fbb55c19d858da",
+    "architecture": "Qwen4ExpForCausalLM",
+    "comparisons": [
+      {
+        "argmax_actual": 158,
+        "argmax_expected": 158,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999998807907104,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          158,
+          147,
+          83,
+          196,
+          181
+        ],
+        "top5_expected": [
+          158,
+          147,
+          83,
+          196,
+          181
+        ],
+        "ok": true,
+        "length": 41
+      },
+      {
+        "argmax_actual": 137,
+        "argmax_expected": 137,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 1.0000001192092896,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          137,
+          95,
+          58,
+          195,
+          97
+        ],
+        "top5_expected": [
+          137,
+          95,
+          58,
+          195,
+          97
+        ],
+        "ok": true,
+        "length": 82
+      },
+      {
+        "argmax_actual": 79,
+        "argmax_expected": 79,
+        "argmax_match": true,
+        "max_abs_diff": 0.0,
+        "cosine": 0.9999998807907104,
+        "vocab_size": 264,
+        "exact": true,
+        "dtype_actual": "torch.bfloat16",
+        "dtype_expected": "torch.bfloat16",
+        "top5_actual": [
+          79,
+          188,
+          135,
+          52,
+          259
+        ],
+        "top5_expected": [
+          79,
+          188,
+          135,
+          52,
+          259
+        ],
+        "ok": true,
+        "length": 248
+      }
+    ],
+    "generation_prefill": {
+      "argmax_actual": 79,
+      "argmax_expected": 79,
+      "argmax_match": true,
+      "max_abs_diff": 0.0,
+      "cosine": 0.9999998807907104,
+      "vocab_size": 264,
+      "exact": true,
+      "dtype_actual": "torch.bfloat16",
+      "dtype_expected": "torch.bfloat16",
+      "top5_actual": [
+        79,
+        188,
+        135,
+        52,
+        259
+      ],
+      "top5_expected": [
+        79,
+        188,
+        135,
+        52,
+        259
+      ],
+      "ok": true
+    },
+    "decode": {
+      "steps": 8,
+      "matched": 8,
+      "expected_steps": 8,
+      "items": [
+        {
+          "argmax_actual": 142,
+          "argmax_expected": 142,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 0.9999999403953552,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            142,
+            76,
+            185,
+            238,
+            121
+          ],
+          "top5_expected": [
+            142,
+            76,
+            185,
+            238,
+            121
+          ],
+          "ok": true,
+          "step": 1,
+          "position": 248,
+          "input_token": 79
+        },
+        {
+          "argmax_actual": 243,
+          "argmax_expected": 243,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 1.000000238418579,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            243,
+            261,
+            115,
+            144,
+            238
+          ],
+          "top5_expected": [
+            243,
+            261,
+            115,
+            144,
+            238
+          ],
+          "ok": true,
+          "step": 2,
+          "position": 249,
+          "input_token": 142
+        },
+        {
+          "argmax_actual": 214,
+          "argmax_expected": 214,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 0.9999999403953552,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            214,
+            145,
+            108,
+            94,
+            237
+          ],
+          "top5_expected": [
+            214,
+            145,
+            108,
+            94,
+            237
+          ],
+          "ok": true,
+          "step": 3,
+          "position": 250,
+          "input_token": 243
+        },
+        {
+          "argmax_actual": 208,
+          "argmax_expected": 208,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 1.0,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            208,
+            255,
+            17,
+            1,
+            185
+          ],
+          "top5_expected": [
+            208,
+            255,
+            17,
+            1,
+            185
+          ],
+          "ok": true,
+          "step": 4,
+          "position": 251,
+          "input_token": 214
+        },
+        {
+          "argmax_actual": 27,
+          "argmax_expected": 27,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 0.9999999403953552,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            27,
+            135,
+            189,
+            43,
+            156
+          ],
+          "top5_expected": [
+            27,
+            135,
+            189,
+            43,
+            156
+          ],
+          "ok": true,
+          "step": 5,
+          "position": 252,
+          "input_token": 208
+        },
+        {
+          "argmax_actual": 76,
+          "argmax_expected": 76,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 0.9999998211860657,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            76,
+            173,
+            179,
+            56,
+            219
+          ],
+          "top5_expected": [
+            76,
+            173,
+            179,
+            56,
+            219
+          ],
+          "ok": true,
+          "step": 6,
+          "position": 253,
+          "input_token": 27
+        },
+        {
+          "argmax_actual": 85,
+          "argmax_expected": 85,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 1.0000001192092896,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            85,
+            26,
+            47,
+            193,
+            132
+          ],
+          "top5_expected": [
+            85,
+            26,
+            47,
+            193,
+            132
+          ],
+          "ok": true,
+          "step": 7,
+          "position": 254,
+          "input_token": 76
+        },
+        {
+          "argmax_actual": 209,
+          "argmax_expected": 209,
+          "argmax_match": true,
+          "max_abs_diff": 0.0,
+          "cosine": 1.0000001192092896,
+          "vocab_size": 264,
+          "exact": true,
+          "dtype_actual": "torch.bfloat16",
+          "dtype_expected": "torch.bfloat16",
+          "top5_actual": [
+            209,
+            149,
+            20,
+            38,
+            101
+          ],
+          "top5_expected": [
+            209,
+            149,
+            20,
+            38,
+            101
+          ],
+          "ok": true,
+          "step": 8,
+          "position": 255,
+          "input_token": 85
+        }
+      ],
+      "ok": true
+    },
+    "worker_image": {
+      "name": "nanovllm-explore-worker:hf5.16.1",
+      "id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54"
+    },
+    "exact_diagnostic": {
+      "stage": "compare",
+      "ok": true,
+      "matched": 12,
+      "total": 12,
+      "error": null
+    },
+    "acceptance_protocol": {
+      "criterion": "matched_tv_v1",
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "samples": 100,
+      "decode_steps": 16,
+      "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+      "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+      "prefix_block_size": 256,
+      "prefix_limitation": {
+        "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+        "reason": "Qwen4 文本原生模型携带线性注意力历史，当前引擎缺少固定状态前缀快照；模型上下文 256 也无法容纳 256-token 命中页、分叉和后续生成。",
+        "evidence": "{\"nano-vllm/nanovllm/engine/model_runner.py\": \"ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f\", \"nano-vllm/nanovllm/engine/scheduler.py\": \"c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/manifest.json\": \"e7a2c67156bc20719071ef8d1fed7075cfa298c57b8d2557c4d64af0585f4d37\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/state.json\": \"3c91e5943b019633b7a2af0398dadc430e6e9bbd9942a14fac74a3673e7737f5\", \"nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.report.json\": \"ab3331e28817d9630f5b9816143737c50b88d02ff8de34fd85acd1e1b7aa5663\"}"
+      },
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "tokenizer_sha256": "57630af28506f7edce296700e3157e5910a85b80bb9d18febcaa450f10a78c77",
+      "hf_attention": "eager",
+      "worker_image": "nanovllm-explore-worker:hf5.16.1",
+      "worker_image_id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54",
+      "device": "2",
+      "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+    },
+    "quality_rank": [
+      1.0,
+      1.0,
+      -0.0
+    ],
+    "tv_report": {
+      "ok": true,
+      "scope": "public",
+      "outcome": "passed",
+      "total": 100,
+      "threshold": 0.01,
+      "severe_threshold": 0.1,
+      "decode_steps": 16,
+      "rows": [
+        {
+          "id": 0,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "04fe0ca8a01f24c7e1ecbf214c9302f24fc5375e9614e06f69e2f02df2579bd7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 1,
+          "input_length": 125,
+          "chunk_ends": [
+            63,
+            125
+          ],
+          "case_sha256": "9872d377a49a52394b601b71a4807e2f9c0e35a12928e80156c2caa656840bf5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 2,
+          "input_length": 113,
+          "chunk_ends": [
+            57,
+            113
+          ],
+          "case_sha256": "fc83ebabde9111579856c2319b4991023a7ae41822c651f528acd880239f50c7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 3,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "25f315b7d5e18b32d9d06f812a64da64b4c8b2321728b5724f866b932252a3d4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 4,
+          "input_length": 122,
+          "chunk_ends": [
+            61,
+            122
+          ],
+          "case_sha256": "f7812ea6edd3cf311668d8593d9d36cf3156323f9d3618198256ad29d1f189f4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 5,
+          "input_length": 119,
+          "chunk_ends": [
+            60,
+            119
+          ],
+          "case_sha256": "0b7d7b1878f279a73437760fc75b254cf17d7631eac5eeeee76095182048d046",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 6,
+          "input_length": 107,
+          "chunk_ends": [
+            54,
+            107
+          ],
+          "case_sha256": "77c31ee290a3e5a481008dd0d9b84553a50eefcc05aa56060719e4d9fc4805d4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 7,
+          "input_length": 107,
+          "chunk_ends": [
+            54,
+            107
+          ],
+          "case_sha256": "552f02e1f37db84ff0804b991fc337c87d6abee72a0b1f20f17c6e910846989a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 8,
+          "input_length": 107,
+          "chunk_ends": [
+            54,
+            107
+          ],
+          "case_sha256": "8ea7a8b34cb0bb688ebcba48d287ede9f89b9211d3c0ab9fee50ae90c3139b59",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 9,
+          "input_length": 104,
+          "chunk_ends": [
+            52,
+            104
+          ],
+          "case_sha256": "6cdf14072e1fadd6bf97c4df1c2e19b0a484ed9d12ea63f663a8399ed33c3969",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 10,
+          "input_length": 116,
+          "chunk_ends": [
+            58,
+            116
+          ],
+          "case_sha256": "4724a60df3f744604807009fe5c5953ff5b89a8e64c7e2a6364dfb4914e21a7d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 11,
+          "input_length": 113,
+          "chunk_ends": [
+            57,
+            113
+          ],
+          "case_sha256": "c476d960f03c85c2793bb9e6664205f62c94b5a8f3ff542d3123b159689e799b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 12,
+          "input_length": 119,
+          "chunk_ends": [
+            60,
+            119
+          ],
+          "case_sha256": "11486362efcb056e5bbe61092a62bb16b9ee1a002c7eb9f2d1803083d2699160",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 13,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "7f627ac65fc25e355da454804b87b93c8782ead6559b84f328853c90e1bcb093",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 14,
+          "input_length": 107,
+          "chunk_ends": [
+            54,
+            107
+          ],
+          "case_sha256": "501ae08247ffa786f62da2034791ddca6c4b52a3e8b94633d33186ae71feed76",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 15,
+          "input_length": 113,
+          "chunk_ends": [
+            57,
+            113
+          ],
+          "case_sha256": "de20910d9d336e40a0cc5dba56f247bd4e2b896175d9c4dda307c6e7f3cdfe82",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 16,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "806be05f4c5e379cee12748c927035072fcf2001783616d750932c4b026e646d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 17,
+          "input_length": 107,
+          "chunk_ends": [
+            54,
+            107
+          ],
+          "case_sha256": "dd42561ada18950d7c1ef255b88d830e5b98f78e7a4fc376a9681e18233cf31e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 18,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "da3856d423218e6e5af7dd70d59c18caa862836c6a19026bb314d559bb5b11d4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 19,
+          "input_length": 119,
+          "chunk_ends": [
+            60,
+            119
+          ],
+          "case_sha256": "35fe7d37c27e21543e964cdf41c95e433b91dc605e3f858bc40f1f0ecec3f295",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 20,
+          "input_length": 110,
+          "chunk_ends": [
+            55,
+            110
+          ],
+          "case_sha256": "276c0af0399008b47616c80ee1b1e3f26a9f93606127b8e32224adddadbc09a4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 21,
+          "input_length": 117,
+          "chunk_ends": [
+            59,
+            117
+          ],
+          "case_sha256": "4eb45b76e6654cee4f13cb39a8e83d4650dcedba63dee5d2ccb15e427bdff6c8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 22,
+          "input_length": 101,
+          "chunk_ends": [
+            51,
+            101
+          ],
+          "case_sha256": "0729fc05ab7baf7e916ca08dded4dd17b10a98ff7e37992f29b1da044687f6d7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 23,
+          "input_length": 122,
+          "chunk_ends": [
+            61,
+            122
+          ],
+          "case_sha256": "147bfe8ddc483fde735183f9efed0aaa746f9bbed895959334554c7cd612b106",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 24,
+          "input_length": 105,
+          "chunk_ends": [
+            53,
+            105
+          ],
+          "case_sha256": "18d41a514d78d53199f3752f09c2380ee2367662b2ea87c932bd2e5ad2a55218",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 25,
+          "input_length": 122,
+          "chunk_ends": [
+            61,
+            122
+          ],
+          "case_sha256": "f5c89efee2ef42144f34c5ad8bd6f11283850fd78d4226668a844ef47f9e1e90",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 26,
+          "input_length": 106,
+          "chunk_ends": [
+            53,
+            106
+          ],
+          "case_sha256": "dda28de8c85ffdfcd2040acbf77f68aed08ffa9d87c848eea5ed43399684b734",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 27,
+          "input_length": 116,
+          "chunk_ends": [
+            58,
+            116
+          ],
+          "case_sha256": "f1288cd6ba74caf7bec843d0bf26ac6cf5d7e6a645323293419f49b2507883b7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 28,
+          "input_length": 114,
+          "chunk_ends": [
+            57,
+            114
+          ],
+          "case_sha256": "3b3ab72ed4bc09ed539b7858b7af6c42240f7047b5ca0f694aee492c7a41a79d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 29,
+          "input_length": 113,
+          "chunk_ends": [
+            57,
+            113
+          ],
+          "case_sha256": "bee81741deeda8c0ab60c6101e1b9b2775fefb235fdbe8f422280467b0cc8a17",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 30,
+          "input_length": 93,
+          "chunk_ends": [
+            47,
+            93
+          ],
+          "case_sha256": "afc673897fa4f128f9df012b86196cf3739e30e25eaa5bd80dfc3679914faab6",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 31,
+          "input_length": 120,
+          "chunk_ends": [
+            60,
+            120
+          ],
+          "case_sha256": "cfaf18be762e55b9a5f219c6150b81a984da35706b89166a2a04b7a3924ede60",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 32,
+          "input_length": 114,
+          "chunk_ends": [
+            57,
+            114
+          ],
+          "case_sha256": "6bc5e0e7d111fd164453ce2f84a942eb3a3ea5197ea8c2e19b98e74976d04f29",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 33,
+          "input_length": 117,
+          "chunk_ends": [
+            59,
+            117
+          ],
+          "case_sha256": "39afdd675a346cd408657f4ce1cdbc6eb09d00f3ba3ff126d35a57858327ff2e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 34,
+          "input_length": 102,
+          "chunk_ends": [
+            51,
+            102
+          ],
+          "case_sha256": "f70c3ebd98f9dfe3513d798c6c98709d497e0068febe0cc27dd8de6dff030b5c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 35,
+          "input_length": 113,
+          "chunk_ends": [
+            57,
+            113
+          ],
+          "case_sha256": "9fb23573547c41c95377646af7b623dfb4884af871d5cd8f6b55e421171e7897",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 36,
+          "input_length": 100,
+          "chunk_ends": [
+            50,
+            100
+          ],
+          "case_sha256": "e9ee9a37a2179eb61f3b47158171d414a0619f4da545129bc12104874176bcd2",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 37,
+          "input_length": 118,
+          "chunk_ends": [
+            59,
+            118
+          ],
+          "case_sha256": "9339a3c04030724c37da6d1c14f3801eb28685f435f55185cc6136bc1789047a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 38,
+          "input_length": 114,
+          "chunk_ends": [
+            57,
+            114
+          ],
+          "case_sha256": "1071958a2b13c6c1ee477d57f4d3d3dd3de4415d70311773c142bc73589a591d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 39,
+          "input_length": 120,
+          "chunk_ends": [
+            60,
+            120
+          ],
+          "case_sha256": "9c49329d8d161c02aed86cb32d2b4a0cf1fbbe11b1163a3cc61f23846890900e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 40,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "92500c1904e7ef1e87d57a3c86dc85f407a13cec203baa43d576f837a134ded2",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 41,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "5e74cc2716cbafe7f0aa470ad69e5ddf8e37d646ab888d5b80e611f60a59920f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 42,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "cf23374d76da154e113b0a23044697c95df50041f207ced9a8e4f55ef11be141",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 43,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "7a96d01ba4c10bb2711544ea9309264a84022d4a06d95a9e498240eeedd46ea4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 44,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "8704c312d9d996b99531dd9672537b82a51680d7fbc2c8470dc54dde2cd1328e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 45,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "60183e4804526f4984af0bd33eeb3c3195ecbd30a71bddee4c7b133a8c64c576",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 46,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "afec1521afe387e1a55c57be633b648f1cc8e0bab0e1d7c146a174520c1a5ddd",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 47,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "7808779337231c3f37e5daf390731fac212c56b3b2e04c52d1a99a904b282cbe",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 48,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "59069d55013606937a5c79eae4a552486b81ab51142b62e2f0845c69623a64c7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 49,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "30e33a4f6ad0ead9f48bfa97b74eead5b35cd5e4399f1f11afd9f6b9e214d018",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 50,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "86348cfba31ae4b3a0e062acea185cf5957b273b1205474bf8f1558301e831a8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 51,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "48c8a8e103c0948641d1a7f50a0141299da50dd133fc6ac1cbb777da6bc574d5",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 52,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "4a2eeb1e103f446585f2d3836f640bd07ddcd684778257dd2013a2c32f50c843",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 53,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "eff089e8e779be1fe16555e861683bdb6f741e014ed41b7be40f0ec9ddf18c71",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 54,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "f8cfd253642d6894001e617ca6732d5b12d69f3713fcbeea1661f7bb304d9341",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 55,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "8ef0a0b28de8075f6895ada508b4e738f84c3f1f445e8b53222d8856187b9b65",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 56,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "5b895521de1f9d9bde73aecfd68260f600255bd1d8bea271d57c6436f694033f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 57,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "957590df8a4b95fe28eca118e8613517071f59707fc9028f9be8bbb7075d4d47",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 58,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "9a060be27dfc72e72a46cc4040aa37e8197949f855fb82d3d3dbf4eea5830659",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 59,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "4ecfdd7e599a581a464d81715ec9c7c13fe1bac27c6f2c7d2e43a59fe8a2203c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 60,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "4481cc4fa5625099017a3cd540751ec496296752ed73d38e8a7555885790a06c",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 61,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "408495ff9d32c9496c01003b72c43ac1529db194886ce4c369954cc5923befbe",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 62,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "c8d4f213586814f7536bc90f95e45f496ead57981e576ec6be99c250f73bc461",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 63,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "063ab7d0b5c8aa6bce4f90828b87f0c375148cdd0cdff378e1b5ae3fe9c13cf8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 64,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "ea02f3df859541d7d81024439ce9f8419db6a904aa0a011e5b799d45b64c3083",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 65,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "9123dec3ff29dc42045c070efafa257ab0aff0b5f090d12eb62c5e5ce923b466",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 66,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "d4e3f8fa2e8fdd78529c65e7d7990eddc113965ea3bd2906462cbccb775df49b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 67,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "8a666be08099b0ec1787e93dbb519f9dde3ad6a1f935bf0d88af417902ac221d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 68,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "c515288d48af7839f24456561f87e3ded55accdbe12dfd9f5ddd8ce29051e086",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 69,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "6c1e6516ee76464c722e2bd963b425a11b22ce6da95328d80113223930d01e4a",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 70,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "d04864717e49b8d42895207594ad5a97a75bc4f1389dc14f981a77f458e740ec",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 71,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "673ea85756bda0635a094b1d1505cfcba31537614b48c6e656634820a22e04f6",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 72,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "a83f29586acb4116e3d5a002da31d75223e745f74b96f607f9fcabec1e9ff4d2",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 73,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "965f58a5a39628679045fedf6e7580fe2673f4e2b9c1cf24e644b6a8d6eeac97",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 74,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "751b8313074bb286eb7c433412e6429df130c918f6ae020a249fc10fb66df7d2",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 75,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "f39e744376cead2f8bfd2b998d9cc54a1a678526f5f66fad8f3a3c5499bb710b",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 76,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "95fadaeb53542e284511914357bd9faa76267a85756760a609e032cb117d1942",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 77,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "05eada0b210a960176c48788c1065853638202194684e041e29761cc272ec6cf",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 78,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "5be1abe93c64c1beb6b63cd716d478bac8f191f950a721ddd22ed35567c5f6f4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 79,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "274f61318474f5e549d52dce519c162fa8b9f0558aaa8da7b5508e991c42d126",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 80,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "de69dec77c883303f5c7a9559c2bad13b4bfdc6c978bb5e569804bc0d7e7c8f8",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 81,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "0cf9efc797041af8a60a1fc152eef8865186f4f57da7f00792671a5150314ccc",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 82,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "f875397e74dc0c02553870a1a631d81df6f1095ee43ffb83d10fdad64ebd6153",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 83,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "ed1c01850ce45843a8f42812ea4c70cd818504d90a6e2d8151f5f9012331471d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 84,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "d0d57829de59ccb199d4b8b458a0508e9db8374eb69f2a7ea61d08634c0384cc",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 85,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "f366179cbb449ea7b5f25a05c750ee2618e072b9440a380fc69b7671c6db2a4e",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 86,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "fa6a78745a9249aa4ff8bc151e7271d4e46457562ffd005545372a52541e8731",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 87,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "a3a11eadec5ba34948c18ade17be19885ee987aa0402d01685d7270dc307e20d",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 88,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "da866016704f87425aec3e69330b9954d5f1bb608bcfc0966087305974596bce",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 89,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "0f76b36903b57974d19b29befd11465b9c7bc0ddb77c32adf4104204d8667bb3",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 90,
+          "input_length": 31,
+          "chunk_ends": [
+            16,
+            31
+          ],
+          "case_sha256": "b2ac8916604ba2b877adc9965843f0181c11a5f354042208606ab75564081ac7",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 91,
+          "input_length": 63,
+          "chunk_ends": [
+            32,
+            63
+          ],
+          "case_sha256": "db4651168bf6c4c63a5c7d8c316ea4601c1589fb19859dd07f3524618bde82f1",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 92,
+          "input_length": 64,
+          "chunk_ends": [
+            32,
+            64
+          ],
+          "case_sha256": "a9bc4fe947fa3ac77322c3d25a198d899347bc8bda76c10f20348723deb96f28",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 93,
+          "input_length": 65,
+          "chunk_ends": [
+            33,
+            65
+          ],
+          "case_sha256": "2edc5a71b134dfcbb75674f642945b280391acdde44055dc622aa70b0ba236df",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 94,
+          "input_length": 96,
+          "chunk_ends": [
+            48,
+            96
+          ],
+          "case_sha256": "111ff178b8e3f375efec1ec8c4f7373bc88843e87416f439c92a4a5466314b33",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 95,
+          "input_length": 127,
+          "chunk_ends": [
+            64,
+            127
+          ],
+          "case_sha256": "ab89e51de6389a801577316f2a476b0e8224fd28d1d2c402a54e7b4b641b1a14",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 96,
+          "input_length": 128,
+          "chunk_ends": [
+            64,
+            128
+          ],
+          "case_sha256": "ce5648bfcc58bb9840f21376d8c9b047e42fa6d94dd31acc5708bbbf7452a713",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 97,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "88cac6be79fb1ee9c84b0ec8f20a0ed7b916bef00ab288c9b77d09e7b155e61f",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 98,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "66476f6fa707b6725dc8ff3600ece736a1a3cf52d3d32d6009c73cdf7af1aaa4",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        },
+        {
+          "id": 99,
+          "input_length": 240,
+          "chunk_ends": [
+            64,
+            128,
+            192,
+            240
+          ],
+          "case_sha256": "9ce5619e7b1c071fe2ae8fa6c2d272c004e9af4505af752f997485e50a99f163",
+          "tv": {
+            "full": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "chunk": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "issues": {},
+          "over": {
+            "full": "00000000000000000",
+            "chunk": "00000000000000000"
+          }
+        }
+      ],
+      "complete": true,
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "first_exceedance": null,
+      "first_severe": null,
+      "first_hard_error": null,
+      "first_reference_error": null,
+      "quality_rank": [
+        1.0,
+        1.0,
+        -0.0
+      ],
+      "replay": null,
+      "severe_replay": null,
+      "hard_replay": null,
+      "reference_replay": null,
+      "reference": {
+        "dtype": "torch.bfloat16",
+        "attention": "eager",
+        "torch": "2.12.0+rocm10.0.0",
+        "transformers": "5.16.1",
+        "vocab_size": 264
+      },
+      "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "protocol_sha256": "3825dbcc406f4d6ffcf7729253fb731dd21abb3f1d20d6dbae1227f69af4630f",
+      "corpus_sha256": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+      "worker_image_id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54",
+      "input_manifest_sha256": "b0a5343f080d5c8fd3b60a80ae663d9a65fe2d88b6adc99812286c1418da3591",
+      "input_manifest": "public.inputs.3825dbcc406f4d6f.json",
+      "prefix_limitation": {
+        "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+        "reason": "Qwen4 文本原生模型携带线性注意力历史，当前引擎缺少固定状态前缀快照；模型上下文 256 也无法容纳 256-token 命中页、分叉和后续生成。",
+        "evidence": "{\"nano-vllm/nanovllm/engine/model_runner.py\": \"ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f\", \"nano-vllm/nanovllm/engine/scheduler.py\": \"c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/manifest.json\": \"e7a2c67156bc20719071ef8d1fed7075cfa298c57b8d2557c4d64af0585f4d37\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/state.json\": \"3c91e5943b019633b7a2af0398dadc430e6e9bbd9942a14fac74a3673e7737f5\", \"nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.report.json\": \"ab3331e28817d9630f5b9816143737c50b88d02ff8de34fd85acd1e1b7aa5663\"}"
+      },
+      "artifact_batches": [
+        {
+          "first_id": 0,
+          "last_id": 19,
+          "receipts": {
+            "tv_reference": "32f0f385148123955befa918c4f10d32e7e25f8406559a7bc846ddc0d7a46a29",
+            "tv_engine": "46d256190f2bad97b17a705be6b36fbac354806a118fc96b9667840c02a0834a"
+          }
+        },
+        {
+          "first_id": 20,
+          "last_id": 39,
+          "receipts": {
+            "tv_reference": "98f394078778dc9a563b92c4a54f5817cc84a51319b8203c50c6476ded7a3e3b",
+            "tv_engine": "76d13cfa21f6d175d666542bd3bc1e09d57ef6328c0adf0f222fd70502682fa5"
+          }
+        },
+        {
+          "first_id": 40,
+          "last_id": 59,
+          "receipts": {
+            "tv_reference": "6f006572d2ce65601f33ba9fff8f6c0c1b69629bc163ed4f630275a205201924",
+            "tv_engine": "1268a430737d952943a471379fb273e54435e05fd625aa45ee8deebe5cd61efc"
+          }
+        },
+        {
+          "first_id": 60,
+          "last_id": 79,
+          "receipts": {
+            "tv_reference": "e4b59e8357ef392465f958941f5728205a13f57e54a79cff4dbb28c2f387d4c9",
+            "tv_engine": "078ada9252bb55680cad868b368fcb3fab86b59c0df230a8f83933a9f691e954"
+          }
+        },
+        {
+          "first_id": 80,
+          "last_id": 99,
+          "receipts": {
+            "tv_reference": "c0a2d420d0a62ffe3a7b1be211dca5aff47eefbd7deb6497b89d26e844851005",
+            "tv_engine": "281db0d691daa02d0d78ac89766aaa0a27c02885a51f57ad899729e1939bd41a"
+          }
+        }
+      ]
+    }
+  }
+}

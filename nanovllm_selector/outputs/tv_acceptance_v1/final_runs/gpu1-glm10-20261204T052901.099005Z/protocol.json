@@ -1,0 +1,18 @@
+{
+  "criterion": "matched_tv_v1",
+  "threshold": 0.01,
+  "severe_threshold": 0.1,
+  "samples": 100,
+  "decode_steps": 16,
+  "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+  "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+  "prefix_block_size": 256,
+  "prefix_limitation": null,
+  "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+  "tokenizer_sha256": "61ba6d490683f21ada77899e6297d6e6e4e7cc4f6a37a2f1805a470f06ff0704",
+  "hf_attention": "eager",
+  "worker_image": "nanovllm-explore-worker:hf5.3.0",
+  "worker_image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+  "device": "1",
+  "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+}

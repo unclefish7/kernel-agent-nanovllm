@@ -1,0 +1,21 @@
+{
+  "criterion": "matched_tv_v1",
+  "threshold": 0.01,
+  "severe_threshold": 0.1,
+  "samples": 100,
+  "decode_steps": 16,
+  "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+  "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+  "prefix_block_size": 256,
+  "prefix_limitation": {
+    "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+    "reason": "LFM2 原生短卷积的历史窗口影响下一词分数。当前引擎的固定请求状态缺少前缀快照。",
+    "evidence": "{\"nano-vllm/nanovllm/engine/model_runner.py\": \"ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f\", \"nano-vllm/nanovllm/engine/scheduler.py\": \"c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b\", \"nanovllm_selector/outputs/explore_baselines_20261125/lfm25/attempt_2.report.json\": \"9ac478960f4a9bf80a2f1519506709007799d2d91db8984487dcbffd5029be47\", \"nanovllm_selector/outputs/lfm25_1_2b/probe.json\": \"44b9a3d82e7e1e3dcfb58828800f6881805019591d9b233655ecee59698072ba\"}"
+  },
+  "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+  "tokenizer_sha256": "5a4000bc7c14275a5ea324789019bb4b9a9bdd8df53a2869a516d1eba08c1be6",
+  "hf_attention": "sdpa",
+  "worker_image": "nanovllm-explore-worker:local",
+  "worker_image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+  "device": "2"
+}

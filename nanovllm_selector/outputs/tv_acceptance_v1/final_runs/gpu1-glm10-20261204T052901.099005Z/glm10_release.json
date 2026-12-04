@@ -1,0 +1,164 @@
+{
+  "host_before": {
+    "pci": "0000:27:00.0",
+    "kfd_vram_by_pid": {},
+    "gpu_busy_percent": 0,
+    "mem_info_vram_used": 6860800,
+    "mem_info_vram_total": 34342961152
+  },
+  "host_after": {
+    "pci": "0000:27:00.0",
+    "kfd_vram_by_pid": {},
+    "gpu_busy_percent": 0,
+    "mem_info_vram_used": 6860800,
+    "mem_info_vram_total": 34342961152
+  },
+  "observation": {
+    "ok": true,
+    "ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "creates": [
+      {
+        "context_length": 301,
+        "before": {
+          "rss_kib": 858796,
+          "fd_count": 7,
+          "thread_count": 4,
+          "process_group": false,
+          "allocated": 0,
+          "reserved": 0,
+          "gpu_free": 34286338048,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        },
+        "after_create": {
+          "rss_kib": 2010044,
+          "fd_count": 23,
+          "thread_count": 9,
+          "process_group": true,
+          "allocated": 11535359488,
+          "reserved": 11555307520,
+          "gpu_free": 22336765952,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        }
+      },
+      {
+        "context_length": 301,
+        "before": {
+          "rss_kib": 2011624,
+          "fd_count": 15,
+          "thread_count": 6,
+          "process_group": false,
+          "allocated": 352321536,
+          "reserved": 11563696128,
+          "gpu_free": 22315794432,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        },
+        "after_create": {
+          "rss_kib": 2264264,
+          "fd_count": 23,
+          "thread_count": 10,
+          "process_group": true,
+          "allocated": 11522776576,
+          "reserved": 11542724608,
+          "gpu_free": 22336765952,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        }
+      },
+      {
+        "context_length": 301,
+        "before": {
+          "rss_kib": 2216852,
+          "fd_count": 15,
+          "thread_count": 7,
+          "process_group": false,
+          "allocated": 352321536,
+          "reserved": 11551113216,
+          "gpu_free": 22328377344,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        },
+        "after_create": {
+          "rss_kib": 2246388,
+          "fd_count": 23,
+          "thread_count": 10,
+          "process_group": true,
+          "allocated": 11522776576,
+          "reserved": 11542724608,
+          "gpu_free": 22336765952,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        }
+      },
+      {
+        "context_length": 301,
+        "before": {
+          "rss_kib": 2204804,
+          "fd_count": 15,
+          "thread_count": 7,
+          "process_group": false,
+          "allocated": 352321536,
+          "reserved": 11551113216,
+          "gpu_free": 22328377344,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        },
+        "after_create": {
+          "rss_kib": 2226824,
+          "fd_count": 23,
+          "thread_count": 10,
+          "process_group": true,
+          "allocated": 11522776576,
+          "reserved": 11542724608,
+          "gpu_free": 22336765952,
+          "default_dtype": "torch.float32",
+          "default_device": "cpu"
+        }
+      }
+    ],
+    "after_batch": {
+      "rss_kib": 2225820,
+      "fd_count": 15,
+      "thread_count": 7,
+      "process_group": false,
+      "allocated": 33554432,
+      "reserved": 33554432,
+      "gpu_free": 33845936128,
+      "default_dtype": "torch.float32",
+      "default_device": "cpu"
+    },
+    "engine_reply": {
+      "ok": true,
+      "issues": {
+        "0": "ValueError: 预期历史 256，实际历史 0，实际输入长度 27",
+        "1": "ValueError: 预期历史 256，实际历史 0，实际输入长度 29",
+        "2": "ValueError: 预期历史 256，实际历史 0，实际输入长度 23",
+        "3": "ValueError: 预期历史 256，实际历史 0，实际输入长度 22"
+      },
+      "hits": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    }
+  },
+  "checks": {
+    "four_actual_zero_hits": true,
+    "four_successful_creates": true,
+    "group_released": true,
+    "host_kfd_clear": true,
+    "host_vram_at_baseline": true
+  },
+  "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+  "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+  "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab",
+  "input_manifest": "public.inputs.50a7fe727661b250.json"
+}
