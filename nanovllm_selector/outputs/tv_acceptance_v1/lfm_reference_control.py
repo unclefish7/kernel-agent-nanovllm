@@ -1,5 +1,6 @@
 """在实际 LFM checkpoint 上，仅改变最后一个 token，检查更早的预测是否随之改变。"""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -13,6 +14,9 @@ from nanovllm_selector.port.explore.worker import forwards
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    args = parser.parse_args()
     torch.set_num_threads(4)
     torch.use_deterministic_algorithms(True)
     cases = json.loads(Path("/inputs.json").read_bytes())
@@ -20,7 +24,7 @@ def main():
     cut = cases[0]["chunk_ends"][0]
     assert cases[0]["chunk_ends"] == [cut, len(ids)] and cut < len(ids) - 1
     model = AutoModelForCausalLM.from_pretrained("/model", dtype=torch.bfloat16, attn_implementation="sdpa",
-                                                  local_files_only=True, trust_remote_code=False).eval()
+                                                  local_files_only=True, trust_remote_code=False).to(args.device).eval()
     other = ids.copy()
     other[-1] = (other[-1] + 1) % model.config.vocab_size
 
@@ -43,7 +47,7 @@ def main():
         result[path] = dict(first_chunk_max_tv=tv[:cut].max().item(), earlier_suffix_max_tv=tv[cut:-1].max().item(),
                             earlier_suffix_changed=int((tv[cut:-1] > 0).sum()), last_token_tv=tv[-1].item(),
                             per_position_tv=tv.tolist())
-    print(json.dumps(dict(checkpoint_sha256=checkpoint_sha256(Path("/model")), device="cpu",
+    print(json.dumps(dict(checkpoint_sha256=checkpoint_sha256(Path("/model")), device=args.device,
                           transformers=transformers.__version__, torch=str(torch.__version__),
                           dtype=str(model.dtype), input_ids=ids, changed_last_id=other[-1],
                           chunk_ends=cases[0]["chunk_ends"], result=result), indent=2))
