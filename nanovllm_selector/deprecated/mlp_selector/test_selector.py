@@ -8,13 +8,14 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+import requests
 import torch
 from torch import nn
 from torch.nn import functional as F
 
-from agent import select
-from candidates import SelectedActivation, install, restore, validate_plan
-from vendor.swiglu_fwd import _swiglu_fwd
+from .agent import select
+from .candidates import SelectedActivation, install, restore, validate_plan
+from .vendor.swiglu_fwd import _swiglu_fwd
 
 
 def plan(candidate="native"):
@@ -84,13 +85,12 @@ class SelectorTest(unittest.TestCase):
         self.assertNotIn("warmup/geak_packed_swiglu", wrapper.calls)
 
     def test_agent_parses_json_without_recording_secret(self):
-        Path("cache/tmp").mkdir(parents=True, exist_ok=True)
         response = Mock()
         response.json.return_value = {"choices": [{"finish_reason": "stop",
             "message": {"content": json.dumps(plan()["choice"])}}]}
-        with tempfile.TemporaryDirectory(dir="cache/tmp") as folder, patch.dict(
+        with tempfile.TemporaryDirectory() as folder, patch.dict(
             os.environ, {"DEEPSEEK_API_KEY": "unit-test-not-a-real-key"}
-        ), patch("agent.requests.post", return_value=response) as post:
+        ), patch.object(requests, "post", return_value=response) as post:
             output_dir = Path(folder)
             actual = select({"binding": {}, "candidates": []}, output_dir)
             self.assertEqual(actual, plan())

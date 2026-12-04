@@ -9,7 +9,7 @@ import torch
 from torch import nn
 
 from nanovllm.utils.context import get_context
-from vendor.swiglu_fwd import _swiglu_fwd
+from .vendor.swiglu_fwd import _swiglu_fwd
 
 
 def catalog():

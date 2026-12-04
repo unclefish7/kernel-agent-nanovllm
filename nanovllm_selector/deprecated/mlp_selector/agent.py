@@ -5,7 +5,7 @@ import os
 
 import requests
 
-from candidates import validate_plan
+from .candidates import validate_plan
 
 
 SYSTEM_PROMPT = """你是推理算子选择器，不是 kernel 编写器。
