@@ -1,0 +1,5 @@
+{
+  "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+  "reason": "Qwen4 文本原生模型携带线性注意力历史，当前引擎缺少固定状态前缀快照；模型上下文 256 也无法容纳 256-token 命中页、分叉和后续生成。",
+  "evidence": "{\"nano-vllm/nanovllm/engine/model_runner.py\": \"ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f\", \"nano-vllm/nanovllm/engine/scheduler.py\": \"c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/manifest.json\": \"e7a2c67156bc20719071ef8d1fed7075cfa298c57b8d2557c4d64af0585f4d37\", \"nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/state.json\": \"3c91e5943b019633b7a2af0398dadc430e6e9bbd9942a14fac74a3673e7737f5\", \"nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.report.json\": \"ab3331e28817d9630f5b9816143737c50b88d02ff8de34fd85acd1e1b7aa5663\"}"
+}

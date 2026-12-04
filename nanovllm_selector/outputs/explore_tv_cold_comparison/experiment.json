@@ -1,0 +1,52 @@
+{
+  "parent": "0383ad25babb625f662a011ad27c6e2686443c73",
+  "engine": "ba57abd1ecfc2acbbc43f04db667fad6f12a2149",
+  "models": {
+    "deepseek_v3": {
+      "device": 0,
+      "model": "tmp/models/deepseek-v3-tiny-katuni4ka",
+      "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "baselines": [
+        "deepseek"
+      ],
+      "prefix_required": true
+    },
+    "glm5": {
+      "device": 1,
+      "model": "tmp/models/glm5-dsa-tiny",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "image": "nanovllm-explore-worker:hf5.3.0",
+      "image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+      "hf_attention": "eager",
+      "baselines": [
+        "glm9",
+        "glm10"
+      ],
+      "prefix_required": true
+    },
+    "qwen4": {
+      "device": 2,
+      "model": "tmp/qwen4exp-tiny/text",
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "image": "nanovllm-explore-worker:hf5.16.1",
+      "image_id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54",
+      "hf_attention": "eager",
+      "baselines": [
+        "qwen4"
+      ],
+      "prefix_required": false
+    }
+  },
+  "agent": "deepseek-flash",
+  "reasoning_effort": "max",
+  "max_turns": 72,
+  "max_candidates": 10,
+  "timeout_seconds": 900,
+  "seed_candidate": null,
+  "optional_graph": null,
+  "baseline_manifest": "nanovllm_selector/outputs/tv_acceptance_v1/frozen.json",
+  "historical_scores": "nanovllm_selector/outputs/tv_acceptance_v1/summary.json"
+}
