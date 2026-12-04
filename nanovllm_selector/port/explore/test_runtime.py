@@ -1,10 +1,12 @@
 """离线检查宿主与 Docker 的交接。测试临时目录始终位于仓库中。"""
 
+import csv
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import shutil
 import socket
 import subprocess
 import tarfile
@@ -53,6 +55,163 @@ class RuntimeTests(unittest.TestCase):
         self.out = self.root / "session"
         self.runtime = runtime.DockerRuntime(self.model, self.out, image="local-worker", device="cpu")
 
+    def test_tv_gate_keeps_exact_mismatch_as_diagnostic(self):
+        source = self.root / "candidate.py"
+        source.write_text("pass")
+        frozen = hashlib.sha256(source.read_bytes()).hexdigest()
+        policy = {"checkpoint_sha256": "a" * 64}
+        self.runtime.__dict__["acceptance_protocol"] = policy
+        exact = {"ok": False, "outcome": "candidate_failed", "stage": "compare", "criterion": "exact",
+                 "candidate_sha256": frozen, "checkpoint_sha256": policy["checkpoint_sha256"], "matched": 2,
+                 "total": 12, "error": "有 10 个位置未逐项全等"}
+        tv = {"ok": True, "outcome": "passed", "quality_rank": [0.93, 0.95, -0.045],
+              "candidate_sha256": frozen}
+        with patch.object(self.runtime, "evaluate_exact", return_value=exact), \
+                patch("nanovllm_selector.port.explore.tv_acceptance.measure", return_value=tv) as measure:
+            report = self.runtime.evaluate(source)
+        measure.assert_called_once_with(self.runtime, source, holdout=False, policy=policy)
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["exact_diagnostic"]["ok"])
+        self.assertNotIn("error", report)
+        self.assertEqual(report["criterion"], "matched_tv_v1")
+
+    def test_exact_pass_cannot_hide_tv_coverage_failure(self):
+        self.runtime.__dict__["acceptance_protocol"] = {"checkpoint_sha256": "weights"}
+        exact = dict(ok=True, stage="compare", candidate_sha256="candidate", checkpoint_sha256="weights")
+        tv = dict(ok=False, outcome="candidate_failed", candidate_sha256="candidate", quality_rank=[0, 0, 0],
+                  error="应命中256，实际命中0")
+        with patch.object(self.runtime, "evaluate_exact", return_value=exact), \
+                patch("nanovllm_selector.port.explore.tv_acceptance.measure", return_value=tv):
+            result = self.runtime.evaluate(self.root / "candidate.py", holdout=True)
+        self.assertTrue(result["holdout"])
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"], tv["error"])
+
+    def test_trial_numeric_failure_keeps_hard_verdict_and_public_tv_feedback(self):
+        policy = {"checkpoint_sha256": "weights"}
+        self.runtime.__dict__["acceptance_protocol"] = policy
+        exact = dict(ok=False, stage="trial", outcome="candidate_failed", error="decode_1 非有限",
+                     candidate_sha256="candidate", checkpoint_sha256="weights",
+                     invalid_scores={"reason": "nonfinite_logits", "row": "decode_1"})
+        for outcome in ("passed", "reference_unreliable", "candidate_failed"):
+            tv = dict(ok=outcome == "passed", outcome=outcome, quality_rank=[1, 1, 0],
+                      scope="public", rows=[{"id": 0}], candidate_sha256="candidate", checkpoint_sha256="weights")
+            with self.subTest(outcome=outcome), patch.object(self.runtime, "evaluate_exact", return_value=exact), \
+                    patch("nanovllm_selector.port.explore.tv_acceptance.measure", return_value=tv):
+                report = self.runtime.evaluate(self.root / "candidate.py")
+                self.assertFalse(report["ok"])
+                self.assertEqual((report["outcome"], report["stage"], report["error"]),
+                                 ("candidate_failed", "trial", exact["error"]))
+                self.assertIn("tv_report", report)
+                self.assertEqual(report["tv_report"], tv)
+                self.assertEqual(report["invalid_scores"], exact["invalid_scores"])
+        for holdout, overrides in ((True, {}), (False, {"outcome": "evaluation_error"}),
+                                   (False, {"invalid_scores": {}}), (False, {"stage": "runtime"})):
+            with self.subTest(holdout=holdout, overrides=overrides), \
+                    patch.object(self.runtime, "evaluate_exact", return_value={**exact, **overrides}), \
+                    patch("nanovllm_selector.port.explore.tv_acceptance.measure") as measure:
+                report = self.runtime.evaluate(self.root / "candidate.py", holdout=holdout)
+                self.assertNotIn("tv_report", report)
+                measure.assert_not_called()
+
+    def test_tool_checks_session_protocol_before_first_worker(self):
+        (self.out / "acceptance_protocol.json").write_text(json.dumps({"worker_source_sha256": "0" * 64}))
+        with patch.object(self.module, "_bounded_command", return_value=(0, b"{}", b"")) as docker:
+            report = self.runtime.call("read_code", {"target": "engine"})
+        self.assertEqual(report["outcome"], "evaluation_error")
+        self.assertIn("源码", report["error"])
+        self.assertFalse((self.out / ".worker-source.sha256").exists())
+        docker.assert_not_called()
+
+    def test_workers_share_frozen_sources_and_restarted_runtime_detects_drift(self):
+        # 在独立的小型工作树内改源码，观察真正传给 docker run 的只读挂载。
+        repo = self.module.ROOT
+        for base in ("nanovllm_selector/extract", "nanovllm_selector/port", "nanovllm_selector/port/explore",
+                     "nano-vllm/nanovllm", "nano-vllm/nanovllm/engine", "nano-vllm/nanovllm/layers",
+                     "nano-vllm/nanovllm/models", "nano-vllm/nanovllm/utils"):
+            dest = self.root / base
+            dest.mkdir(parents=True, exist_ok=True)
+            for src in (repo / base).glob("*.py"):
+                if not src.name.startswith("test_"):
+                    shutil.copyfile(src, dest / src.name)
+        (self.model / "model.safetensors").write_bytes(b"weights")
+        selector = self.root / "nanovllm_selector"
+        engine = self.root / "nano-vllm/nanovllm"
+        (selector / "outputs").mkdir()
+        (selector / "outputs/attempt_1.py").touch()
+        (selector / "port/explore/tv_holdout.jsonl.gz").touch()
+        (engine / "outputs").mkdir()
+        (engine / "outputs/attempt_1.py").touch()
+        extension = engine / "layers/operators"
+        extension.mkdir()
+        layer = extension / "gated.py"
+        layer.write_bytes(b"# new engine layer")
+        hidden = (engine / "test_engine.py", extension / "attempt_9.py", selector / "port/explore/seed.py",
+                  engine / "tests/nested.py", engine / "candidates/generated.py")
+        for path in hidden:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        (extension / "linked.py").symlink_to(selector / "outputs/attempt_1.py")
+        watched = ("port/explore/measurement.py", "engine/model_runner.py")
+        before = [(root / path).read_bytes() for root, path in zip((selector, engine), watched)]
+        seen = []
+
+        def docker(cmd, *args, **kwargs):
+            if cmd[:3] == ["docker", "image", "inspect"]:
+                return 0, b"sha256:" + b"a" * 64, b""
+            if cmd[:2] == ["docker", "run"]:
+                mounts = {}
+                for arg in cmd:
+                    if arg.startswith("--mount="):
+                        fields, = csv.reader([arg.removeprefix("--mount=")])
+                        mount = dict(f.split("=", 1) for f in fields if "=" in f)
+                        self.assertIn("readonly", fields)
+                        mounts[mount["dst"]] = Path(mount["src"])
+                roots = [mounts["/workspace/nanovllm_selector"], mounts["/workspace/nano-vllm/nanovllm"]]
+                for root in roots:
+                    self.assertFalse((root / "outputs").exists())
+                    self.assertFalse(any(p.suffix != ".py" for p in root.rglob("*") if p.is_file()))
+                self.assertEqual((roots[1] / "layers/operators/gated.py").read_bytes(), b"# new engine layer")
+                self.assertFalse((roots[1] / "layers/operators/linked.py").exists())
+                for path in hidden:
+                    index = int(path.is_relative_to(engine))
+                    self.assertFalse((roots[index] / path.relative_to((selector, engine)[index])).exists())
+                seen.append([(root / path).read_bytes() for root, path in zip(roots, watched)])
+            return 0, b'{"ok":false,"stage":"engine","error":"fixture"}', b""
+
+        candidate = self.root / "candidate.py"
+        candidate.write_bytes(b"class Candidate: pass")
+        with patch.object(self.module, "ROOT", self.root), patch.object(self.module, "_bounded_command", docker):
+            def restart():
+                return self.module.DockerRuntime(self.model, self.out, image="local-worker", device="cpu")
+
+            rt = restart()
+            policy = rt.acceptance_protocol
+            self.assertRegex(policy.get("worker_source_sha256", ""), r"^[0-9a-f]{64}$")
+            self.assertEqual(restart().acceptance_protocol, policy)
+            for path in hidden:
+                path.write_bytes(b"# historical fixture")
+            self.assertEqual(restart().acceptance_protocol, policy)
+            layer.unlink()
+            self.assertNotEqual(restart().acceptance_protocol, policy)
+            layer.write_bytes(b"# new engine layer")
+            (selector / watched[0]).write_bytes(b"# changed selector")
+            self.assertNotEqual(restart().acceptance_protocol, policy)
+            (selector / watched[0]).write_bytes(before[0])
+            (engine / watched[1]).write_bytes(b"# changed engine")
+            self.assertNotEqual(restart().acceptance_protocol, policy)
+            (selector / watched[0]).write_bytes(b"# changed selector")
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                tool = pool.submit(rt.call, "read_code", {"target": "engine"})
+                exact = pool.submit(rt.evaluate_exact, candidate)
+                tool.result()
+                exact.result()
+            self.assertEqual(seen, [before, before])
+            # 独立调用旧工具接口时也不能在同一输出目录混用两套源码。
+            stale = restart().call("read_code", {"target": "engine"})
+            self.assertEqual(stale.get("outcome"), "evaluation_error")
+            self.assertEqual(len(seen), 2)
+
     def test_explore_and_evaluate_record_and_reuse_the_resolved_image(self):
         image_id = "sha256:" + "a" * 64
         commands = []
@@ -69,7 +228,7 @@ class RuntimeTests(unittest.TestCase):
         candidate.write_text("class Test: pass\n")
         with patch.object(self.module, "_bounded_command", side_effect=docker):
             evidence = self.runtime.call("run_model", {"target": "hf", "prompt_ids": [1]})
-            report = self.runtime.evaluate(candidate)
+            report = self.runtime.evaluate_exact(candidate)
         self.assertEqual(sum(c[:3] == ["docker", "image", "inspect"] for c in commands), 1)
         self.assertEqual([c[-2] for c in commands if c[:2] == ["docker", "run"]], [image_id] * 2)
         for reply in (evidence, report):
@@ -267,7 +426,7 @@ class RuntimeTests(unittest.TestCase):
             return {**capture, "ok": False, "stage": "compare", "outcome": "candidate_failed"}
 
         with patch.object(self.runtime, "_invoke", side_effect=invoke):
-            report = self.runtime.evaluate(candidate, holdout=True)
+            report = self.runtime.evaluate_exact(candidate, holdout=True)
         self.assertEqual(len(commands), 2)
         self.assertEqual(report["candidate_sha256"], digest)
         self.assertEqual(report["stage"], "compare")
@@ -301,7 +460,7 @@ class RuntimeTests(unittest.TestCase):
                 return reply
 
             with self.subTest(phase=phase, field=field), patch.object(self.runtime, "_invoke", side_effect=invoke):
-                report = self.runtime.evaluate(candidate)
+                report = self.runtime.evaluate_exact(candidate)
                 self.assertEqual((report["ok"], report["outcome"]), (False, "evaluation_error"))
                 self.assertEqual(calls, ["engine"] if phase == "engine" else ["engine", "reference"])
                 if phase == "reference" and field == "candidate_sha256":
@@ -328,7 +487,7 @@ class RuntimeTests(unittest.TestCase):
                     "request_sha256": hashlib.sha256(request).hexdigest()}
 
         with patch.object(self.runtime, "_invoke", side_effect=invoke), ThreadPoolExecutor(2) as pool:
-            results = [pool.submit(self.runtime.evaluate, path, holdout=bool(i)) for i, path in enumerate(candidates)]
+            results = [pool.submit(self.runtime.evaluate_exact, path, holdout=bool(i)) for i, path in enumerate(candidates)]
             for i, (future, path) in enumerate(zip(results, candidates)):
                 report = future.result()
                 self.assertTrue(report["ok"], report)
@@ -360,7 +519,7 @@ class RuntimeTests(unittest.TestCase):
                 return result
 
             with self.subTest(mode=mode), patch.object(self.runtime, "_invoke", side_effect=capture):
-                result = self.runtime.evaluate(candidate)
+                result = self.runtime.evaluate_exact(candidate)
                 self.assertEqual((result["ok"], result["outcome"]), (False, "evaluation_error"))
 
     def test_host_rejects_linked_candidate_and_output_paths(self):
@@ -368,10 +527,10 @@ class RuntimeTests(unittest.TestCase):
         source.write_text("pass")
         candidate = self.root / "candidate.py"
         candidate.symlink_to(source)
-        self.assertFalse(self.runtime.evaluate(candidate)["ok"])
+        self.assertFalse(self.runtime.evaluate_exact(candidate)["ok"])
         candidate.unlink()
         os.link(source, candidate)
-        self.assertFalse(self.runtime.evaluate(candidate)["ok"])
+        self.assertFalse(self.runtime.evaluate_exact(candidate)["ok"])
         redirected = self.root / "redirected"
         redirected.symlink_to(self.out, target_is_directory=True)
         with self.assertRaises(ValueError):
@@ -385,7 +544,7 @@ class RuntimeTests(unittest.TestCase):
         candidate.write_text("pass")
         failure = {"ok": False, "outcome": "evaluation_error", "stage": "input", "error": "无词表"}
         with patch.object(self.runtime, "_invoke", return_value=failure):
-            result = self.runtime.evaluate(candidate)
+            result = self.runtime.evaluate_exact(candidate)
         self.assertEqual((result["stage"], result["outcome"]), ("input", "evaluation_error"))
 
         def oversized(job, command, *, mounts, scratch, collect):
@@ -395,7 +554,7 @@ class RuntimeTests(unittest.TestCase):
             return {"ok": True, "stage": "engine", "candidate_sha256": hashlib.sha256(candidate.read_bytes()).hexdigest()}
 
         with patch.object(self.runtime, "_invoke", side_effect=oversized):
-            result = self.runtime.evaluate(candidate)
+            result = self.runtime.evaluate_exact(candidate)
         self.assertFalse(result["ok"])
         self.assertIn("engine.json", result["error"])
         self.assertEqual(result.get("candidate_sha256"), hashlib.sha256(candidate.read_bytes()).hexdigest())
@@ -417,7 +576,7 @@ class RuntimeTests(unittest.TestCase):
         ):
             with self.subTest(error=error), patch.object(self.runtime, "_invoke", return_value={
                     "ok": False, "stage": "engine", "error": error}):
-                report = self.runtime.evaluate(candidate)
+                report = self.runtime.evaluate_exact(candidate)
                 self.assertEqual((report["ok"], report["outcome"]), (False, outcome))
                 self.assertEqual(report["error"], error)
 

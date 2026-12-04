@@ -19,9 +19,10 @@ import tempfile
 import threading
 import time
 import uuid
+from functools import cached_property
 from pathlib import Path, PurePosixPath
 
-from .public_case import PublicCase
+from .public_case import PublicCase, read_bounded
 
 ROOT = Path(__file__).resolve().parents[3]
 PYTHON = "/opt/pytorch-venv/bin/python"
@@ -152,6 +153,13 @@ def _has_artifacts(result):
     return result.get("ok") is True or result.get("status") == "unreliable"
 
 
+def _numeric_trial_failure(report):
+    invalid = report.get("invalid_scores")
+    return (report.get("stage") == "trial" and report.get("ok") is False
+            and report.get("outcome") == "candidate_failed" and isinstance(invalid, dict)
+            and invalid.get("reason") in ("nonfinite_logits", "sampling_mismatch"))
+
+
 def _receive_files(stream, dest):
     """在全新的宿主目录下只重建常规文件；忽略归档的属主与权限。"""
     dest.mkdir()
@@ -189,21 +197,82 @@ def _bind(source, destination):
     return "--mount=" + value.getvalue()
 
 
-def _package_sources(job):
-    # 工作树中的源码可能是 0600。只暂存 Python 源码，供容器的非特权 UID 读取。
-    source = ROOT / "nanovllm_selector"
-    dest = job / "nanovllm_selector"
-    for package in ("extract", "port", "port/explore"):
-        directory = dest / package
-        directory.mkdir(parents=True, exist_ok=True)
-        directory.chmod(0o755)
-        for path in (source / package).glob("*.py"):
-            if not path.name.startswith("test_") and not path.is_symlink() and path.is_file():
-                target = directory / path.name
-                shutil.copyfile(path, target)
-                target.chmod(0o444)
-    dest.chmod(0o755)
-    return dest
+_SELECTOR_PACKAGES = ("nanovllm_selector/extract", "nanovllm_selector/port", "nanovllm_selector/port/explore")
+_ENGINE_PACKAGE = "nano-vllm/nanovllm"
+_NON_SOURCE = {"test", "tests", "candidate", "candidates", "seed", "outputs", "fixtures", "artifacts", "__pycache__"}
+
+
+def _source_name(name):
+    return (name.isidentifier() and name not in _NON_SOURCE
+            and not name.startswith(("test_", "attempt_", "candidate_")) and not name.endswith("_test"))
+
+
+def _source_inventory(root, out_dir):
+    # selector 沿用原有的三个非递归包入口；引擎还支持没有 __init__.py 的子包。
+    packages = [root / name for name in _SELECTOR_PACKAGES]
+    engine = root / _ENGINE_PACKAGE
+    if engine.resolve(strict=True) != engine:
+        raise ValueError("引擎源码目录不能经过链接")
+    for directory, dirs, files in os.walk(engine):
+        directory = Path(directory)
+        if directory == out_dir or "prompt.json" in files or "acceptance_protocol.json" in files:
+            dirs.clear()
+            continue
+        packages.append(directory)
+        dirs[:] = [name for name in dirs if _source_name(name) and not (directory / name).is_symlink()]
+    inventory = {}
+    for directory in packages:
+        if directory.resolve(strict=True) != directory:
+            raise ValueError(f"worker 源码目录不能经过链接：{directory}")
+        for path in directory.glob("*.py"):
+            info = path.lstat()
+            if _source_name(path.stem) and stat.S_ISREG(info.st_mode):
+                inventory[path.relative_to(root)] = (info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns)
+    return inventory
+
+
+class _WorkerSources:
+    def __init__(self, root, out_dir):
+        before = _source_inventory(root, out_dir)
+        self.files = tuple((p, (root / p).read_bytes()) for p in sorted(before))
+        if before != _source_inventory(root, out_dir):
+            raise ValueError("冻结期间 worker 执行源码发生变化")
+        manifest = {p.as_posix(): hashlib.sha256(data).hexdigest() for p, data in self.files}
+        self.sha256 = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def pin(self, directory):
+        # 独立工具 CLI 每次启动一个 runtime。并发首用以硬链接原子选定同一份内容。
+        policy = directory / "acceptance_protocol.json"
+        if os.path.lexists(policy):
+            saved = json.loads(read_bounded(policy, 1 << 20))
+            if not isinstance(saved, dict) or saved.get("worker_source_sha256") != self.sha256:
+                raise ValueError("worker 源码与会话冻结的验收协议不符")
+        marker = directory / ".worker-source.sha256"
+        expected = self.sha256.encode("ascii")
+        if not marker.exists():
+            with tempfile.NamedTemporaryFile(dir=directory) as tmp:
+                tmp.write(expected)
+                tmp.flush()
+                try:
+                    os.link(tmp.name, marker)
+                except FileExistsError:
+                    pass
+        if read_bounded(marker, 64) != expected:
+            raise ValueError("输出目录已绑定其他 worker 源码版本")
+
+    def mounts(self, directory):
+        for relative, data in self.files:
+            path = directory / relative
+            if not path.parent.exists():
+                path.parent.mkdir(parents=True)
+                # 即使宿主 umask 为 077，容器中的非特权 UID 也能遍历整个挂载。
+                for parent in relative.parents:
+                    if parent.parts:
+                        (directory / parent).chmod(0o755)
+            path.write_bytes(data)
+            path.chmod(0o444)
+        return [(directory / package, "/workspace/" + package)
+                for package in ("nanovllm_selector", "nano-vllm/nanovllm")]
 
 
 def _model_mounts(model, job):
@@ -328,7 +397,7 @@ class DockerRuntime:
 
     def __init__(self, model_dir: Path, out_dir: Path, *, image: str,
                  device: str | None = None, timeout: float = 600, public_case: PublicCase | None = None,
-                 hf_attention: str | None = None):
+                 hf_attention: str | None = None, prefix_limitation: dict | None = None):
         self.model_dir = Path(model_dir).resolve(strict=True)
         if not (self.model_dir / "config.json").is_file() or not self.model_dir.is_dir():
             raise ValueError("模型目录必须含有 config.json")
@@ -344,12 +413,20 @@ class DockerRuntime:
             raise ValueError("模型挂载不能包含宿主输出或仓库根目录")
         self.out_dir = _safe_dir(out_dir)
         self.public_case = public_case
+        if prefix_limitation is not None:
+            if (not isinstance(prefix_limitation, dict)
+                    or set(prefix_limitation) != {"checkpoint_sha256", "reason", "evidence"}
+                    or not all(isinstance(v, str) and v.strip() for v in prefix_limitation.values())
+                    or not re.fullmatch("[0-9a-f]{64}", prefix_limitation["checkpoint_sha256"])):
+                raise ValueError("前缀能力限制需要 checkpoint_sha256、reason 和独立 evidence")
+        self.prefix_limitation = dict(prefix_limitation) if prefix_limitation else None
         if hf_attention not in (None, "eager", "sdpa"):
             raise ValueError("HF 注意力实现只接受 eager 或 sdpa")
         self.hf_attention = hf_attention
         self.image = image
         self._image_id = None
         self._image_lock = threading.Lock()
+        self._sources = _WorkerSources(ROOT, self.out_dir)
         self.timeout = timeout
         self.last_error = None
         self._gpu = None
@@ -378,6 +455,13 @@ class DockerRuntime:
                 *(f"--group-add={gid}" for gid in groups)]
 
     def _invoke(self, job, command, *, request=None, mounts=(), scratch=None, collect=None, reply_limit=MAX_REPLY):
+        self._sources.pin(self.out_dir)
+        with tempfile.TemporaryDirectory(prefix=".worker-src-", dir=job) as temp:
+            sources = self._sources.mounts(Path(temp))
+            return self._run_worker(job, command, request=request, mounts=[*sources, *mounts],
+                                    scratch=scratch, collect=collect, reply_limit=reply_limit)
+
+    def _run_worker(self, job, command, *, request, mounts, scratch, collect, reply_limit):
         deadline = time.monotonic() + self.timeout
         env = {"PATH": os.environ["PATH"], "HOME": str(job), "DOCKER_CONFIG": str(job / "docker"),
                "TMPDIR": str(job), "PYTHONDONTWRITEBYTECODE": "1"}
@@ -387,9 +471,6 @@ class DockerRuntime:
             env["DOCKER_HOST"] = host
         name = "nanovllm-explore-" + uuid.uuid4().hex
         device_options = self._device_options(env, deadline)
-        sources = job / "nanovllm_selector"
-        if not sources.exists():
-            sources = _package_sources(job)
         options = ["docker", "run", "--detach", "--rm", "--pull=never", "--name=" + name,
                    "--network=none", "--ipc=private", "--shm-size=512m", "--read-only",
                    "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
@@ -397,9 +478,7 @@ class DockerRuntime:
                    "--memory-swap=16g", "--ulimit=core=0:0", "--workdir=/workspace",
                    "--tmpfs=/tmp:rw,noexec,nosuid,nodev,mode=1777,size=2g,nr_inodes=65536",
                    "--tmpfs=/jit:rw,exec,nosuid,nodev,mode=0700,uid=65534,gid=65534,size=1g,nr_inodes=32768",
-                   *device_options, *_model_mounts(self.model_dir, job),
-                   _bind(sources, "/workspace/nanovllm_selector"),
-                   _bind(ROOT / "nano-vllm/nanovllm", "/workspace/nano-vllm/nanovllm")]
+                   *device_options, *_model_mounts(self.model_dir, job)]
         options.extend(_bind(src, dst) for src, dst in mounts)
         if self.hf_attention is not None:
             options.append("--env=NANOVLLM_HF_ATTENTION=" + self.hf_attention)
@@ -571,7 +650,67 @@ class DockerRuntime:
 
         return measure(self, candidate)
 
+    @cached_property
+    def acceptance_protocol(self):
+        from .tv_acceptance import protocol
+        if self._image_id is None:
+            with tempfile.TemporaryDirectory(prefix=".tv-image-", dir=self.out_dir) as temp:
+                env = {"PATH": os.environ["PATH"], "HOME": temp, "DOCKER_CONFIG": temp}
+                if host := os.environ.get("DOCKER_HOST"):
+                    if not host.startswith("unix://"):
+                        raise ValueError("TV 验收需要本地 Docker")
+                    env["DOCKER_HOST"] = host
+                rc, raw, error = _bounded_command(["docker", "image", "inspect", "--format", "{{.Id}}", self.image],
+                                                  env, time.monotonic() + self.timeout)
+                image_id = raw.decode().strip()
+                if rc or not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
+                    raise ValueError(f"无法冻结本地 worker 镜像：{error.decode(errors='replace')[:512]}")
+                self._image_id = image_id
+        return protocol(self)
+
+    @property
+    def worker_source_sha256(self):
+        return self._sources.sha256
+
     def evaluate(self, candidate: Path, *, holdout: bool = False) -> dict:
+        """先验证真实生成的结构与身份，再在冻结的同路径样本上判定概率质量。"""
+        from .tv_acceptance import CRITERION, measure
+
+        exact = self.evaluate_exact(candidate, holdout=holdout)
+        report = {**exact, "criterion": CRITERION, "holdout": holdout,
+                  "exact_diagnostic": {k: exact.get(k) for k in ("stage", "ok", "matched", "total", "error")}}
+        try:
+            policy = self.acceptance_protocol
+            report["acceptance_protocol"] = policy
+            trial = not holdout and _numeric_trial_failure(exact)
+            if not trial and (exact.get("stage") not in ("reference", "compare")
+                              or exact.get("outcome") == "evaluation_error"):
+                return report
+            if exact.get("checkpoint_sha256") != policy["checkpoint_sha256"]:
+                raise ValueError("精确诊断和同路径协议的权重不符")
+            table = measure(self, candidate, holdout=holdout, policy=policy)
+            if table["candidate_sha256"] != exact["candidate_sha256"]:
+                raise ValueError("两次评分之间冻结候选发生变化")
+            if trial:
+                _check_identity("公开 TV 诊断", table,
+                                {"scope": "public", "checkpoint_sha256": policy["checkpoint_sha256"]})
+                if table["outcome"] == "evaluation_error":
+                    report["error"] += "；公开 TV 诊断无效：" + table["error"]
+                else:
+                    report["tv_report"] = table
+                self.last_error = report["error"]
+                return report
+            report.update(stage="compare", outcome=table["outcome"], ok=table["ok"],
+                          quality_rank=table["quality_rank"], tv_report=table)
+            report.pop("error", None)
+            self.last_error = None
+            if not table["ok"]:
+                self.last_error = report["error"] = table["error"]
+            return report
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+            return {**report, **self._failure(exc)}
+
+    def evaluate_exact(self, candidate: Path, *, holdout: bool = False) -> dict:
         self.last_error = None
         digest = None
         case = None if holdout else self.public_case
@@ -607,6 +746,9 @@ class DockerRuntime:
                         if case is not None:
                             case.check_reference(result)
                         _check_identity("reference", result, expected, partial=early_error)
+                        if _numeric_trial_failure(result):
+                            _check_identity("trial", result, {k: expected[k] for k in
+                                            ("candidate_sha256", "checkpoint_sha256", "holdout", "request_sha256")})
                     except ValueError as exc:
                         failure = self._failure(exc)
                         failure["expected_candidate_sha256"] = digest

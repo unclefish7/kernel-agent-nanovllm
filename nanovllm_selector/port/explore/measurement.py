@@ -355,7 +355,7 @@ def engine_path(llm, case, budget, vocab):
     return scores, ends
 
 
-def engine(cases):
+def engine(cases, *, save_scores=None):
     from nanovllm import LLM
     from nanovllm.models import ARCH
     from safetensors.torch import save_file
@@ -386,14 +386,18 @@ def engine(cases):
             chunk, boundaries = engine_path(llm, case, min(64, (n + 1) // 2), config.vocab_size)
             check_ends(boundaries, n)
             ends.append(boundaries)
-            save_file({"full": full, "chunk": chunk}, f"/result/{case['id']}.safetensors")
+            scores = {"full": full, "chunk": chunk}
+            if save_scores is None:
+                save_file(scores, f"/result/{case['id']}.safetensors")
+            else:
+                save_scores(case, scores)
     finally:
         atexit.unregister(llm.exit)
         llm.exit()
     return dict(ok=True, chunk_ends=ends)
 
 
-def hf_chunk(model, case):
+def hf_chunk(model, case, *, verify_inputs=False):
     import torch
     from .worker import forwards
 
@@ -401,22 +405,53 @@ def hf_chunk(model, case):
     widths = _widths(ends)
     outputs = []
     calls = 0
+    consumed = 0
+    history = case["input_ids"] + case["forced_ids"]
 
     def capture(module, args, output):
         nonlocal calls
+        logits = output.logits
+        width = widths[calls] if calls < len(widths) else 1
+        if verify_inputs and (logits.ndim != 3 or logits.shape[0] != 1 or logits.shape[1] not in (1, width)
+                              or logits.shape[2] != model.config.vocab_size):
+            raise ValueError("HF 未返回当前单请求对应的完整词表 logits")
         calls += 1
         if calls >= len(widths):
-            outputs.append(output.logits[0, -1].detach().clone())
+            outputs.append(logits[0, -1].detach().clone())
 
     def keep_last(module, args, kwargs):
         kwargs["logits_to_keep"] = 1
         return args, kwargs
 
+    def verify(module, args, kwargs):
+        nonlocal consumed
+        width = widths[calls] if calls < len(widths) else 1
+        ids = kwargs.get("input_ids")
+        if ids is None or ids.tolist() != [history[consumed:consumed + width]]:
+            raise ValueError("HF 实际消费的 token 与冻结输入不符")
+        positions = [kwargs[k] for k in ("position_ids", "cache_position") if kwargs.get(k) is not None]
+        if positions:
+            expected = list(range(consumed, consumed + width))
+            if any(pos.reshape(-1).tolist() != expected for pos in positions):
+                raise ValueError("HF 实际位置与冻结输入不符")
+        else:
+            mask = kwargs.get("attention_mask")
+            cache = kwargs.get("past_key_values")
+            history_length = 0 if cache is None else cache.get_seq_length()
+            if (mask is None or tuple(mask.shape) != (1, consumed + width) or not (mask == 1).all().item()
+                    or int(history_length) != consumed):
+                raise ValueError("无法确认 HF 本步的历史长度和位置")
+        consumed += width
+
     with ExitStack() as stack:
+        if verify_inputs:
+            stack.enter_context(model.register_forward_pre_hook(verify, with_kwargs=True))
         if "logits_to_keep" in inspect.signature(model.forward).parameters:
             stack.enter_context(model.register_forward_pre_hook(keep_last, with_kwargs=True))
         stack.enter_context(model.register_forward_hook(capture))
         forwards(model, case["input_ids"], case["forced_ids"], None, [], None, None, prompt_chunks=widths)
+    if verify_inputs and consumed != len(history):
+        raise ValueError("HF 运行没有覆盖全部预定输入")
     result = torch.stack(outputs).cpu()
     _matrix(result, model.config.vocab_size)
     return result
@@ -473,7 +508,20 @@ def main():
     try:
         with torch.inference_mode(), redirect_stdout(sys.stderr):
             phases = {"reference": reference, "engine": engine, "chunk_reference": chunk_reference, "score": score}
-            result = phases[sys.argv[1]](json.load(sys.stdin))
+            if sys.argv[1].startswith("tv_"):
+                from .tv_acceptance import prepare_reference, score_base
+                phases.update(tv_reference=prepare_reference, tv_engine=engine, tv_score=score_base)
+            if sys.argv[1].startswith("prefix_"):
+                from . import prefix_tv
+                phases.update(prefix_reference=prefix_tv.reference, prefix_engine=prefix_tv.engine,
+                              prefix_score=prefix_tv.score)
+            phase = sys.argv[1]
+            request = json.load(sys.stdin)
+            if sys.argv[2:] == ["--bind-artifacts"]:
+                from .tv_artifacts import run_producer
+                result = run_producer(phase, request, phases[phase])
+            else:
+                result = phases[phase](request)
     except Exception as exc:
         result = dict(ok=False, error=f"{type(exc).__name__}: {exc}"[:512])
     print(json.dumps(result, allow_nan=False, separators=(",", ":")), flush=True)
