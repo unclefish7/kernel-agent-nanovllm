@@ -2,7 +2,7 @@
 
 从仓库根目录运行：
 
-    python -m unittest -v nanovllm_selector.test_extract
+    python -m unittest -v nanovllm_selector.deprecated.graph_port.tests.test_extract
 
 默认使用 tmp/models/Qwen3-0.6B，可用环境变量 EXTRACT_MODEL 指向别的目录；
 模型目录不存在时整组跳过。

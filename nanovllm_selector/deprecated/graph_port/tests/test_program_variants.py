@@ -5,7 +5,7 @@ import unittest
 
 from nanovllm_selector.extract.schema import Graph
 from nanovllm_selector.extract.shapes import profile_shapes
-from nanovllm_selector.test_mixed_state import tiny_mixed_graph
+from nanovllm_selector.deprecated.graph_port.tests.test_mixed_state import tiny_mixed_graph
 
 
 class TestProgramVariants(unittest.TestCase):

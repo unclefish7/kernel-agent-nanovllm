@@ -70,13 +70,13 @@ class PromptContractsTest(unittest.TestCase):
             generate_model(graph, {}, "index\n", "template\n", lambda _: self.fail("调用了模型"))
 
     def test_stale_legacy_replay_coverage_blocks_generation(self):
-        graph = load_graph(Path(__file__).parents[1] / "outputs/graph_qwen3/graph.json")
+        graph = load_graph(Path(__file__).resolve().parents[3] / "outputs/graph_qwen3/graph.json")
         graph["reconcile"]["replay"]["checked"] -= 1
         with self.assertRaisesRegex(ValueError, r"重放.*452.*453.*重新抽取"):
             build_sections(graph, {}, "index\n", "template\n")
 
     def test_variants_require_probe_evidence_even_on_a_legacy_graph(self):
-        graph = load_graph(Path(__file__).parents[1] / "outputs/graph_qwen3/graph.json")
+        graph = load_graph(Path(__file__).resolve().parents[3] / "outputs/graph_qwen3/graph.json")
         node = graph["nodes"][0]
         node["attrs"]["program_variants"] = decode_projection(0)["attrs"]["program_variants"]
         with self.assertRaisesRegex(ValueError, "program_variants.*shape_probes"):
@@ -159,7 +159,7 @@ class PromptContractsTest(unittest.TestCase):
     @unittest.skipUnless(find_spec("torch") and find_spec("transformers"), "需要本地 CPU 抽图环境")
     def test_generation_gate_checks_variant_samples_and_replay(self):
         from nanovllm_selector.extract.shapes import profile_shapes
-        from nanovllm_selector.test_mixed_state import tiny_mixed_graph
+        from nanovllm_selector.deprecated.graph_port.tests.test_mixed_state import tiny_mixed_graph
 
         graph = tiny_mixed_graph()
         profile_shapes(graph, 1, 5, tiny_mixed_graph)
@@ -235,7 +235,7 @@ class PromptContractsTest(unittest.TestCase):
             self.assertIn(name, methods)
 
     def test_incomplete_verified_artifact_is_rejected_before_call(self):
-        path = Path(__file__).parents[1] / "outputs/lfm25_1_2b/graph_final.json"
+        path = Path(__file__).resolve().parents[3] / "outputs/lfm25_1_2b/graph_final.json"
         if not path.is_file():
             self.skipTest("需要本地已通过验证的混合图")
         for change in ("program_inputs", "producer", "readers", "update"):

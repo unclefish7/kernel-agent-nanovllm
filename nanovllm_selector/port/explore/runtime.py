@@ -197,7 +197,7 @@ def _bind(source, destination):
     return "--mount=" + value.getvalue()
 
 
-_SELECTOR_PACKAGES = ("nanovllm_selector/extract", "nanovllm_selector/port", "nanovllm_selector/port/explore")
+_SELECTOR_PACKAGES = ("nanovllm_selector/port", "nanovllm_selector/port/explore")
 _ENGINE_PACKAGE = "nano-vllm/nanovllm"
 _NON_SOURCE = {"test", "tests", "candidate", "candidates", "seed", "outputs", "fixtures", "artifacts", "__pycache__"}
 
@@ -208,7 +208,7 @@ def _source_name(name):
 
 
 def _source_inventory(root, out_dir):
-    # selector 沿用原有的三个非递归包入口；引擎还支持没有 __init__.py 的子包。
+    # 参考图由宿主读取。隔离 worker 只需要当前移植包和引擎源码。
     packages = [root / name for name in _SELECTOR_PACKAGES]
     engine = root / _ENGINE_PACKAGE
     if engine.resolve(strict=True) != engine:

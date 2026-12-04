@@ -77,8 +77,6 @@ TOOL_NAMES = {item["function"]["name"] for item in TOOLS}
 
 def initial_messages(model: Path, spec: Path, kernels: Path, template: Path,
                      graph: Path | None = None, *, public_case: PublicCase | None = None) -> list[dict]:
-    from ..prompt import _check_agent_graph, _render_graph, load_graph
-
     config_bytes = (model / "config.json").read_bytes()
     config = json.loads(config_bytes)
     task = """在单卡 nano-vLLM 中实现此 checkpoint 对应的完整 Python 模型。请主动查实际原生
@@ -103,6 +101,8 @@ hidden_states 为 [T, hidden]。将原生模型的维度适配到这个入口，
              "同路径 TV 验收与已有模型的数值实现经验\n" +
              (Path(__file__).resolve().parents[1] / "exact_reference.md").read_text()]
     if graph is not None:
+        from ..prompt import _check_agent_graph, _render_graph, load_graph
+
         data = load_graph(graph)
         try:
             identity = data.get("model") or {}

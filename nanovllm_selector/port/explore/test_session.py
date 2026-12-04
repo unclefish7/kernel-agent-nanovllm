@@ -470,6 +470,7 @@ def completion(message, *, tokens=0, finish=None):
 
 class ThinkingChatTests(unittest.TestCase):
     def test_cli_explore_defaults_to_max_off_restores_old_payload_and_graph_keeps_its_default(self):
+        from nanovllm_selector.deprecated.graph_port import iterate as graph_iterate
         from nanovllm_selector.port import iterate
 
         cases = [(True, None, "max"), (True, "off", None), (False, None, None),
@@ -480,12 +481,12 @@ class ThinkingChatTests(unittest.TestCase):
                 self.subTest(explore=explore, effort=effort),
                 TemporaryDirectory() as directory,
                 patch.dict(os.environ, {"TEST_API_CREDENTIAL": "fixture"}),
-                patch.object(iterate, "load_dotenv", return_value=[]),
+                patch.object(iterate if explore else graph_iterate, "load_dotenv", return_value=[]),
                 patch("nanovllm_selector.port.explore.session.initial_messages", return_value=[]),
                 patch("nanovllm_selector.port.explore.runtime.DockerRuntime", return_value=Runtime([{"ok": True}] * 2)),
-                patch.object(iterate, "load_graph", return_value={}),
-                patch.object(iterate, "build_messages", return_value=[]),
-                patch.object(iterate, "subprocess_evaluate", return_value=lambda _: {"ok": True}),
+                patch.object(graph_iterate, "load_graph", return_value={}),
+                patch.object(graph_iterate, "build_messages", return_value=[]),
+                patch.object(graph_iterate, "subprocess_evaluate", return_value=lambda _: {"ok": True}),
                 patch("urllib.request.urlopen", return_value=reply) as wire,
                 redirect_stdout(io.StringIO()) as log,
             ):

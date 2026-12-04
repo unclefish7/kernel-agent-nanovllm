@@ -10,8 +10,8 @@ from unittest.mock import patch
 import torch
 
 from nanovllm_selector.port.evaluate import compare_logits, pick_model_class
-from nanovllm_selector.port import iterate
-from nanovllm_selector.port.iterate import build_feedback, load_dotenv, run_loop, subprocess_evaluate
+from nanovllm_selector.deprecated.graph_port import iterate
+from nanovllm_selector.deprecated.graph_port.iterate import build_feedback, load_dotenv, run_loop, subprocess_evaluate
 
 
 class TestLoop(unittest.TestCase):
@@ -171,7 +171,7 @@ class TestDiagnosticSubprocess(unittest.TestCase):
                 path.write_text(json.dumps({"purpose": "prefill_diagnostic", "length": length,
                                             "first_difference": None, "logits": {"max_abs_diff": 0.5}}))
             return subprocess.CompletedProcess(cmd, 0, "", "")
-        with patch("nanovllm_selector.port.iterate.subprocess.run", side_effect=fake_run):
+        with patch("nanovllm_selector.deprecated.graph_port.iterate.subprocess.run", side_effect=fake_run):
             report = subprocess_evaluate(model_dir="local", arch="Fake", exact=exact,
                                          diagnose_length=length, work_dir=Path(tmp))(candidate)
         self.assertEqual(json.loads(candidate.with_suffix(".report.json").read_text()), official)
@@ -229,7 +229,7 @@ class TestDiagnosticSubprocess(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(iterate, "load_graph", return_value={}), patch.object(
             iterate, "build_messages", return_value=[]
         ), patch.object(iterate, "load_dotenv", return_value=[]), patch.object(iterate, "make_llm", return_value=llm), patch(
-            "nanovllm_selector.port.iterate.subprocess.run", side_effect=child
+            "nanovllm_selector.deprecated.graph_port.iterate.subprocess.run", side_effect=child
         ):
             args = ["--model", "local", "--graph", "g", "--spec", "s", "--template", "t", "--kernels", "k",
                     "--out-dir", tmp, "--diagnose-length", "7", "--max-iters", "2"]

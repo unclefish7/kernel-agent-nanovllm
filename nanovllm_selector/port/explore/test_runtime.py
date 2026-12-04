@@ -168,6 +168,8 @@ class RuntimeTests(unittest.TestCase):
                         self.assertIn("readonly", fields)
                         mounts[mount["dst"]] = Path(mount["src"])
                 roots = [mounts["/workspace/nanovllm_selector"], mounts["/workspace/nano-vllm/nanovllm"]]
+                self.assertFalse((roots[0] / "extract").exists())
+                self.assertFalse((roots[0] / "deprecated").exists())
                 for root in roots:
                     self.assertFalse((root / "outputs").exists())
                     self.assertFalse(any(p.suffix != ".py" for p in root.rglob("*") if p.is_file()))
@@ -692,7 +694,8 @@ status = dict(line.split(":", 1) for line in p("/proc/self/status").read_text().
 assert int(status["CapEff"], 16) == 0 and int(status["NoNewPrivs"]) == 1
 assert resource.getrlimit(resource.RLIMIT_CORE) == (0, 0)
 assert not any(p(n).exists() for n in ("/var/run/docker.sock", "/workspace/nanovllm_selector/.env", "/dev/kfd"))
-for path in ("/model/config.json", "/workspace/nanovllm_selector/extract", "/workspace/nano-vllm/nanovllm"):
+assert not any(p("/workspace/nanovllm_selector", name).exists() for name in ("extract", "deprecated"))
+for path in ("/model/config.json", "/workspace/nanovllm_selector/port/explore", "/workspace/nano-vllm/nanovllm"):
     assert os.statvfs(path).f_flag & os.ST_RDONLY
 assert not list(p("/dev/dri").glob("renderD*"))
 print(json.dumps({"ok": True}))

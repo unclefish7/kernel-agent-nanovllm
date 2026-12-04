@@ -2,7 +2,7 @@
 
 运行（容器里，工作目录 /workspace）：
 
-    python -m nanovllm_selector.port.test_port
+    python -m unittest nanovllm_selector.deprecated.graph_port.tests.test_port
 
 不访问网络、不需要 GPU、不需要 torch；`yaml` 是唯一第三方依赖。
 """
@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from nanovllm_selector.port import cli
+from nanovllm_selector.deprecated.graph_port import cli
 from nanovllm_selector.port.generate import (
     ValidationError,
     generate_model,
@@ -35,7 +35,7 @@ from nanovllm_selector.port.prompt import (
     prompt_stats,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[4]
 GRAPH_PATH = REPO_ROOT / "nanovllm_selector" / "outputs" / "graph_qwen3" / "graph.json"
 
 MATERIAL_ROOTS = (REPO_ROOT, REPO_ROOT / "tmp" / "port-deps")

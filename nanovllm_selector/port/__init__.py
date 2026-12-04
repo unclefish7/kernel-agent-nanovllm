@@ -1,7 +1,1 @@
-"""ModelPort 下游：把参考图、引擎规约、算子库、模板组装成 agent 输入。
-
-入口：
-    python -m nanovllm_selector.port.cli --graph <graph.json> --dry-run
-"""
-
-__all__ = []
+"""模型移植公共组件；主动探索会话与同路径 TV 验收见 explore。"""

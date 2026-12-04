@@ -18,7 +18,6 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-from .prompt import build_messages
 
 LLMFn = Callable[[list[dict]], str]
 
@@ -207,6 +206,8 @@ def generate_model(
     include_toolbox: bool = True,
 ) -> str:
     """组装 prompt、调用 llm、剥围栏、校验；返回可直接写盘的代码。"""
+    from .prompt import build_messages
+
     messages = build_messages(
         graph,
         spec_path,
