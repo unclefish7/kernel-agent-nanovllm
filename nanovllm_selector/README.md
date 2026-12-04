@@ -99,9 +99,15 @@ python -B -m nanovllm_selector.port.explore \
 
 探索默认最多 64 轮、6 份候选。每轮都会显示当前候选的提交期限。按默认预算，第一份候选最迟在第 11 轮提交。提前提交后，剩余候选平分余下轮数。agent 可在同一轮查询多个已知模块的源码、权重和引擎接口。宿主逐个返回调用结果。需要模块树给出路径，或需要 `run_model` 给出张量地址时，agent 取得回执后再发起依赖该结果的查询。首版进入引擎后，后续轮次根据公开的实际运行结果修订。
 
-候选完成公开数值对照时，宿主还会在 100 条固定公开提示上测量输出分布，保存为 `attempt_N.public_errors.json`。候选需要修订时，下一轮对话直接附上整张表。每条提示有三列对照，依次为引擎整段对 Transformers 整段、引擎分段对 Transformers 整段、引擎分段对 Transformers 同样分段。各列第 0 项比较 prefill 末位，第 1 至 16 项比较逐步 decode；两侧在每一步都输入相同的 token。距离采用总变差（TV），即两侧完整词表概率逐项差的绝对值之和的一半。每列 17 位的 `over` 与距离一一对应，距离严格大于 0.01 时标记为 1。表中分别统计原固定参照和同分段参照下达到阈值的提示条数，共 100 条测齐后给出是否至少 99 条达标。
+**当前 `--explore` 的正式标准是同路径 TV（`matched_tv_v1`）。** 公开与独立各有 100 条基础提示。nano-vLLM 和 Transformers 分别做一次整段 prefill、一次相同边界的分段 prefill，然后消费完全相同的 16 个续写 token。每个位置在 CPU 上把完整词表 logits 按温度 1 转为 FP64 概率，计算 `TV = Σ|pᵢ−qᵢ|/2`。每条提示 34 个位置均 ≤ 0.01 时计入达标率。任何一个位置 > 0.10、候选 logits 非有限、错误词表形状或错误的输入 token/位置，都会使该候选失败。达标率越高越好，低于 99% 仍可通过。原 12/10 位置的精确评分保存在 `exact_diagnostic` 和逐位置字段，供历史对照。
 
-`first_exceedance` 指出首个超限的提示、步骤和比较列。`replay` 保留该条公开输入的 token、引擎实际块长和固定续词。用 `run_model` 重放 Transformers 的分段路径时，把 `input_ids` 传给 `prompt_ids`，把 `prompt_chunks` 原样传入，把 `forced_ids` 传给 `decode_ids`。整段路径省略 `prompt_chunks`。某步候选 logits 出现 NaN 或无穷大时，该格 TV 为 `null`，对应标志为 `?`。其他可计算步骤仍保留原值。表中另给首个数值异常及其重放输入。测量未完成时，表内标明缺失的提示或对照列。正式验收仍要求公开与独立输入的所有评分位置全词表 logits 逐项相等。短上下文模型的内置请求会为全部 8 步正式 decode 预留位置；用户指定的公开长度按原值校验。
+**跨请求复用另测 100 对请求。** 先计算 `A=P+X`，再在同一引擎请求 `B=P+Y`。冻结的 P 为一页 256 个 token，X 和 Y 从页边界分叉。检查 B 实际只处理后缀、沿用正确位置，再与 Transformers 在相同边界保留的 P 状态对照，按 1 次 prefill 末位和 16 步 decode 计分。候选实际关闭复用时该项失败。宿主已独立确认引擎缺少必要的状态快照时，可在运行前提供 `--prefix-limitation 文件.json`，字段为权重摘要 `checkpoint_sha256`、原因 `reason`、独立证据 `evidence`。报告据此限定为基础生成验收。同路径 Transformers 参照缺测时，该项无法通过。
+
+公开报告 `attempt_N.report.json` 的 `tv_report` 给出各路径逐步 TV、预计与实际命中、可测样本数、首个超过 0.01 和首个严重错误及其复现输入。每列的第 0 步是 prefill 末位，第 1 至 16 步是 decode。看 `summary.base` 与 `summary.prefix` 时，`passed` 表示达到 0.01 的样本数，`outcome` 才是该项能力的验收结论。例如 100 条全部实测，其中 95 条达标、最坏一步为 0.04 且各项结构检查通过，该项能力仍然通过。若有一条的某一步为 0.11，该项失败。
+
+复现基础路径时，按 `chunk_ends` 的相邻差值构造 `prompt_chunks`，再喂入 `forced_ids`。复现跨请求复用时，用 `prefix_ids` 作 P、`source_suffix_ids` 作 X、`target_suffix_ids` 作 Y。短上下文可以单独截短 Y，基础路径保留原长。已观察到整页命中的 checkpoint 会保留这项回归要求。
+
+宿主冻结执行源码、镜像、权重、语料和分词器，校验每份完整词表文件与对应样本的绑定。公开集允许多轮改进，先比较必测能力中较低的达标率，再比较平均达标率及最坏 TV。最终只对择优冻结的一份代码运行独立集，报告为 `attempt_N.holdout.json`。历史 exact 会话保留原报告，新协议使用新的输出目录。0.10 是经验界线。一些 tiny-random 模型的输出分布很平，打乱词表后仍可能低于该值。[阈值校准与真实模型回归](outputs/tv_acceptance_v1/README.md)
 
 主动探索默认使用 `max` 思考强度。通过 `--llm-model deepseek-flash --reasoning-effort max` 可显式指定本次配置，`--reasoning-effort off` 可复现原先关闭思考的配置。服务返回的模型名、思考 token 计数和结束原因写到标准输出。供同一 API 续跑的私有响应数据存放在本次输出目录的 `.chat-replay/`，它与可分享的工具调用和验收报告分开。删除该目录会丢失相应的完整续跑上下文。[DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)
 
@@ -115,7 +121,7 @@ python -B -m nanovllm_selector.port.explore \
 
 标准公开输入发生数值差异时，`attempt_N.diagnosis.json` 对照可配对的模块输入和输出。prefill 失败时重跑相应提示；各次 prefill 均通过且生成请求未复用共享前缀时，按报告中的 token 重建历史，只观测最早失败的 decode 步。重放得到的 token 历史须与公开报告一致。共享前缀或旧报告缺少必要历史时，给 agent 的反馈标明只观测了 prefill。自定义公开文本目前通过正式报告提供逐步分数差异。诊断报告还列出前一个匹配边界、首个数值差异以及未配对的路径数量。状态缓冲区内部的读写仍需结合源码和探针判断。LFM 的旧候选在第一个 decode 步首次出现可比较的数值差异，位置是第 0 层卷积的输出投影输入，2,048 个元素中有 2,046 个不同。[失败候选的层诊断](outputs/engine_feedback_checks/lfm_attempt_1_decode_1.json) · [通过候选的对照](outputs/engine_feedback_checks/lfm_attempt_2_decode_2.json)
 
-要让内部 agent 排查另一段实际文本或不同的历史前缀比例，可以加 `--public-case 用例.json`。文件的 `text` 存放文本，`lengths` 是依次请求的前缀长度，例如 `[300, 540, 777]`。宿主把用例与候选一起冻结，将公开失败报告送回 agent。续跑沿用冻结用例。通过后，独立验收仍使用预先指定的另一段文本。[可复现的公开用例](outputs/deepseek_v3_tiny/max_context_ab/public_case.json)
+要让内部 agent 排查另一段实际文本或不同的历史前缀比例，可以加 `--public-case 用例.json`。文件的 `text` 存放文本，`lengths` 是依次请求的前缀长度，例如 `[300, 540, 777]`。宿主把用例与候选一起冻结，将公开失败报告送回 agent。续跑沿用冻结用例。该输入用于逐位置诊断，正式 TV 评分使用独立冻结的两套百条语料。[可复现的公开用例](outputs/deepseek_v3_tiny/max_context_ab/public_case.json)
 
 外部编码 agent 可以使用同一套命令行接口。用 `--context` 取得与在线后端相同的初始上下文和四个工具定义，再按需要向 `--tool 工具名` 的标准输入写入一组 JSON 参数。每次调用输出一个 JSON 对象，同一输出目录保留观测张量与 `external_tools.jsonl`。例如下面两条命令分别获取上下文与原生模块树的前八项。
 

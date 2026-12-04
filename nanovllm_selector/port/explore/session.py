@@ -6,12 +6,18 @@ import ast
 import fcntl
 import hashlib
 import json
+import math
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from ..generate import PortError, ThinkingReply, strip_code_fence, validate_model_code
 from .public_case import PublicCase
+from .runtime import DockerRuntime, _numeric_trial_failure
+
+
+TV_CRITERION = "matched_tv_v1"
 
 
 def _params(properties, required=()):
@@ -87,11 +93,14 @@ read_code 可以读取实例路径、类或所调用的完整函数名。检查�
 hidden_states 为 [T, hidden]。将原生模型的维度适配到这个入口，保持单卡各运算的
 顺序、数值类型、后端与舍入位置。
 不要从候选调用 Hugging Face 原模型或更改引擎的评测环境。先查观察依据，准备好后
-直接回复完整 Python 文件。宿主机会把失败报告送回本对话，供下一轮定位。"""
+直接回复完整 Python 文件。公开验收先检查必测覆盖、严重误差和参照缺口，再比较同路径的
+完整词表概率分布。按公开报告的词元、分段、前缀预计与实际命中重放。预算允许时，
+继续提高基础与必测复用中的最低达标率，再提高平均达标率、降低最坏 TV。宿主保留最好版本，
+仅对最终冻结的候选进行一次独立验收。"""
     parts = [task, "本地 checkpoint 配置\n" + json.dumps(config, ensure_ascii=False),
              "引擎规约\n" + spec.read_text(), "可参考的算子目录\n" + kernels.read_text(),
              "已注册模型的接口示例\n" + template.read_text(),
-             "已有模型上的严格数值经验，是否适用请以当前模型的实际源码和运行结果判断\n" +
+             "同路径 TV 验收与已有模型的数值实现经验\n" +
              (Path(__file__).resolve().parents[1] / "exact_reference.md").read_text()]
     if graph is not None:
         data = load_graph(graph)
@@ -118,7 +127,7 @@ hidden_states 为 [T, hidden]。将原生模型的维度适配到这个入口，
                 provenance = "抽图时已加载权重，图未记录可用于核对本次 checkpoint 的权重摘要。"
             parts.append("参考图摘要\n" + provenance + "\n" + _render_graph(data)[:24000])
     if public_case is not None:
-        parts.append("公开验收会用本地分词器对 text 分词，按 lengths 依次请求其前缀，再用最长前缀开始生成。"
+        parts.append("另有冻结的公开诊断用例，用本地分词器对 text 分词，按 lengths 依次请求其前缀，再用最长前缀开始生成。"
                      "请依据原生源码和实际调用决定分支，用多组不同的新旧词元长度检验。可用 run_model 的 "
                      "prompt_chunks 实测带历史的原生前向。公开输入中的数值不能作为候选的硬编码条件。\n"
                      f"公开用例 SHA-256 {public_case.sha256}\n" + public_case.to_bytes().decode("utf-8"))
@@ -296,7 +305,7 @@ def _publish_accepted(directory, model_dir, original):
     return name
 
 
-def _diagnostic_length(report):
+def _diagnostic_length(report, *, fallback=128):
     """优先重现失败的预填充；只有生成失败时用其原始提示的长度。"""
     if report.get("stage") != "compare" or report.get("ok") is not False:
         return None
@@ -310,7 +319,7 @@ def _diagnostic_length(report):
             decode, *decode.get("items", [])]
     if any(row.get("ok") is False or row.get("exact") is False for row in rows):
         lengths = report.get("lengths") or [row.get("length") for row in prefills]
-        return max((n for n in lengths if type(n) is int and n > 0), default=128)
+        return max((n for n in lengths if type(n) is int and n > 0), default=fallback)
     return None
 
 
@@ -391,7 +400,237 @@ def _public_errors(candidate, digest, checkpoint, runtime, run_missing, log):
     return data
 
 
-def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True, assistant=None):
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def _json_sha256(value):
+    return hashlib.sha256(_canonical(value).encode()).hexdigest()
+
+
+def _tv_report_cases(table, protocol, directory, scope):
+    """核实正式输入清单和反馈样本的来源。中途失败可能只有部分行，还没有清单。"""
+    name = f"{scope}.inputs.{_json_sha256(protocol)[:16]}.json"
+    manifest = directory / name
+    declared = table["input_manifest"]
+    if declared not in (None, name) or manifest.is_symlink():
+        raise ValueError("TV 输入清单与场景或协议不符")
+    rows = table["rows"]
+    manifest_sha = table["input_manifest_sha256"]
+    if (not isinstance(rows, list) or len(rows) > protocol["samples"]
+            or not isinstance(manifest_sha, str) or not re.fullmatch("[0-9a-f]{64}", manifest_sha)):
+        raise ValueError("TV 样本覆盖或冻结输入摘要不符")
+    cases = None
+    if declared is not None or manifest.exists():
+        complete = json.loads(manifest.read_bytes())
+        if (not isinstance(complete, list) or len(complete) != protocol["samples"]
+                or (declared is not None and len(rows) != len(complete))):
+            raise ValueError("TV 输入清单的样本数不符")
+        cases = complete[:len(rows)]
+    if (cases is not None or not rows) and _json_sha256(cases or []) != manifest_sha:
+        raise ValueError("TV 报告与实际输入清单摘要不符")
+    for i, row in enumerate(rows):
+        if (not isinstance(row, dict) or type(row.get("id")) is not int or row["id"] != i
+                or not re.fullmatch("[0-9a-f]{64}", row["case_sha256"])):
+            raise ValueError("TV 报告缺少可定位的样本行")
+        if cases is not None:
+            case = cases[i]
+            if (not isinstance(case, dict) or case.get("scope") != scope or case.get("id") != i
+                    or _json_sha256(case) != row["case_sha256"]):
+                raise ValueError("TV 样本行与冻结输入不符")
+    for key in ("replay", "severe_replay", "hard_replay", "reference_replay"):
+        replay = table.get(key)
+        if replay is not None:
+            i = replay.get("id") if isinstance(replay, dict) else None
+            if (type(i) is not int or not 0 <= i < len(rows) or replay.get("scope") != scope
+                    or _json_sha256(replay) != rows[i]["case_sha256"]):
+                raise ValueError("TV 复现样本与本场景的行摘要不符")
+    return cases
+
+
+def _verify_passing_rows(table, protocol, cases, scope):
+    """从已冻结的实际输入和逐步 TV 重算通过条件，公开和独立使用同一评分器。"""
+    from .measurement import check_ends
+    from .tv_acceptance import Acceptance
+
+    if table["input_manifest"] is None:
+        raise ValueError("通过的 TV 测量缺少冻结输入清单")
+    scoring = Acceptance(scope, prefix_required=protocol["prefix_limitation"] is None)
+    for i, (case, row) in enumerate(zip(cases, table["rows"], strict=True)):
+        if len(case["forced_ids"]) != protocol["decode_steps"]:
+            raise ValueError(f"TV 样本 {i} 的续写位置数不符")
+        check_ends(case["chunk_ends"], len(case["input_ids"]))
+        actual = scoring.record(case)
+        if "prefix" in scoring.paths:
+            if actual["prefix_expected"] != protocol["prefix_block_size"]:
+                raise ValueError(f"TV 样本 {i} 的前缀长度与协议不符")
+            actual["prefix_hit"] = row["prefix_hit"]
+        for path in scoring.paths:
+            scoring.scores(actual, path, row["tv"][path])
+    checked = scoring.finish()
+    if not checked["ok"] or any(k not in table or _canonical(table[k]) != _canonical(v)
+                                for k, v in checked.items()):
+        raise ValueError("逐步 TV、前缀命中、输入绑定或重算的汇总结果与通过报告不符")
+
+
+def _check_tv_report(report, protocol, digest, holdout, directory):
+    if (report.get("criterion") != TV_CRITERION
+            or _canonical(report.get("acceptance_protocol")) != _canonical(protocol)):
+        raise ValueError("报告的验收协议与本次冻结的政策不同")
+    if report.get("candidate_sha256") != digest or report.get("holdout") is not holdout:
+        raise ValueError("报告缺少正确的候选摘要或验收场景")
+    stage, outcome, passed = report.get("stage"), report.get("outcome"), report.get("ok")
+    outcomes = ("passed", "candidate_failed", "reference_unreliable", "evaluation_error")
+    if type(passed) is not bool or outcome not in outcomes or passed != (outcome == "passed"):
+        raise ValueError("正式 TV 报告的 ok 与 outcome 不符")
+    if ("checkpoint_sha256" in report or stage in ("trial", "reference", "compare")) and (
+            report.get("checkpoint_sha256") != protocol["checkpoint_sha256"]):
+        raise ValueError("报告的 checkpoint 摘要与冻结协议不符")
+    if "worker_image" in report:
+        image = report["worker_image"]
+        if (not isinstance(image, dict) or image.get("id") != protocol["worker_image_id"]
+                or ("worker_image" in protocol and image.get("name") != protocol["worker_image"])):
+            raise ValueError("报告的 worker 镜像与冻结协议不符")
+
+    exact = report.get("exact_diagnostic")
+    if stage not in ("class", "report"):
+        if (not isinstance(exact, dict) or type(exact.get("ok")) is not bool
+                or exact.get("criterion", "exact") not in (None, "exact")):
+            raise ValueError("缺少有效的历史 exact 诊断来源")
+    table = report.get("tv_report")
+    if table is None:
+        early = {"class": ("candidate_failed",), "report": ("evaluation_error",),
+                 "input": ("evaluation_error",), "runtime": ("evaluation_error",),
+                 "engine": ("candidate_failed", "evaluation_error"), "trial": ("candidate_failed", "evaluation_error"),
+                 "reference": ("evaluation_error",)}
+        if (outcome not in early.get(stage, ()) or (stage == "class" and holdout)
+                or report.get("quality_rank") is not None):
+            raise ValueError("当前阶段和结论不能来自无 TV 测量的早期失败")
+        if stage in ("class", "report"):
+            if exact is not None:
+                raise ValueError("宿主校验报告含有其他阶段的诊断")
+        elif stage != "runtime" and (exact.get("stage") != stage or exact["ok"]):
+            raise ValueError("早期失败与实际 exact 阶段不符")
+        return
+
+    diagnostic = not holdout and _numeric_trial_failure(report)
+    if diagnostic:
+        if (exact.get("stage") != "trial" or exact["ok"] or not report.get("error")
+                or exact.get("error") != report["error"]):
+            raise ValueError("公开 trial 硬失败缺少对应的交接诊断")
+    elif (stage != "compare" or exact.get("stage") not in ("compare", "reference")
+          or (exact["stage"] == "reference" and exact["ok"])):
+        raise ValueError("当前阶段不能产生此 TV 误差表")
+    scope = "holdout" if holdout else "public"
+    if not isinstance(table, dict) or table.get("scope") != scope:
+        raise ValueError("TV 误差表缺失或验收范围不符")
+    measured = table.get("outcome")
+    if (measured not in outcomes or (diagnostic and measured == "evaluation_error")
+            or table.get("ok") is not (measured == "passed")
+            or (not diagnostic and measured != outcome)):
+        raise ValueError("TV 误差表的测量结论与正式阶段不符")
+    expected = {"candidate_sha256": digest, "protocol_sha256": _json_sha256(protocol),
+                "corpus_sha256": protocol[scope], "total": protocol["samples"],
+                **{k: protocol[k] for k in ("checkpoint_sha256", "worker_image_id", "threshold",
+                                            "severe_threshold", "decode_steps", "prefix_limitation")}}
+    if any(k not in table or _canonical(table[k]) != _canonical(v) for k, v in expected.items()):
+        raise ValueError("TV 误差表与冻结的候选、协议、checkpoint、镜像或语料不符")
+    rank = table.get("quality_rank")
+    if (not isinstance(rank, list) or len(rank) != 3
+            or any(type(x) not in (float, int) or not math.isfinite(x) for x in rank)
+            or not 0 <= rank[0] <= rank[1] <= 1 or not -(1 + 1e-14) <= rank[2] <= 0):
+        raise ValueError("TV 误差表缺少有效的 quality_rank")
+    if not diagnostic or report.get("quality_rank") is not None:
+        outer_rank = report.get("quality_rank")
+        if (not isinstance(outer_rank, list) or any(type(x) not in (float, int) for x in outer_rank)
+                or outer_rank != rank):
+            raise ValueError("正式报告与 TV 误差表的 quality_rank 不符")
+    cases = _tv_report_cases(table, protocol, directory, scope)
+    if table["ok"]:
+        _verify_passing_rows(table, protocol, cases, scope)
+
+
+def _candidate_report(candidate, original, digest, runtime, log, *, protocol, holdout=False, code=None,
+                      replay_only=False):
+    path = candidate.with_suffix(".holdout.json" if holdout else ".report.json")
+    case = None if holdout else getattr(runtime, "public_case", None)
+    case_identity = {"public_case_sha256": case.sha256} if case is not None else {}
+    identity = ({"criterion": TV_CRITERION, "acceptance_protocol": protocol, "candidate_sha256": digest,
+                 "holdout": holdout} if protocol is not None else {})
+    saved = path.exists()
+    try:
+        if candidate.read_bytes() != original:
+            raise ValueError(f"{candidate.name} 已发生变化")
+        if saved:
+            report = json.loads(path.read_bytes())
+        else:
+            if replay_only:
+                raise ValueError("冻结候选的验收报告缺失，无法恢复")
+            errors = [] if holdout else _candidate_errors(code)
+            log(f"  验收候选 {candidate.name}" + ("（独立输入）" if holdout else ""))
+            if errors:
+                report = {**identity, **case_identity, "ok": False, "stage": "class",
+                          "outcome": "candidate_failed", "error": "\n".join(errors)}
+            else:
+                report = runtime.evaluate(candidate, holdout=holdout)
+        if not isinstance(report, dict):
+            raise ValueError("验收结果必须是 JSON 对象")
+        if (candidate.read_bytes() != original or report.get("candidate_sha256", digest) != digest
+                or (saved and protocol is not None and "candidate_sha256" not in report)):
+            raise ValueError(f"{path.name} 的候选摘要与 {candidate.name} 不符")
+        if report.get("public_case_sha256") != case_identity.get("public_case_sha256"):
+            raise ValueError("报告与会话冻结的公开用例不符")
+        if "holdout" in report and report["holdout"] is not holdout:
+            raise ValueError("报告的验收类型与本轮不符")
+        if protocol is not None:
+            _check_tv_report(report, protocol, digest, holdout, candidate.parent)
+            if report["stage"] == "class":
+                class_errors = _candidate_errors(code) if saved else errors
+                if not class_errors or report.get("error") != "\n".join(class_errors):
+                    raise ValueError("宿主静态校验与冻结候选的 class 失败报告不符")
+        elif report.get("criterion") == TV_CRITERION or "acceptance_protocol" in report:
+            raise ValueError("旧会话不能使用 TV 验收协议")
+        if case is not None and (report.get("ok") is True or report.get("stage") == "compare"
+                                 or (protocol is not None and report.get("stage") in ("trial", "reference"))):
+            case.check_reference(report)
+    except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
+        report = _invalid_report(f"{path.name}：{exc}")
+    if not saved and not replay_only:
+        _write(path, {**identity, **case_identity, **report})
+    return report
+
+
+def _record_public_tv(summary, report, messages, diagnosis):
+    record = summary["history"][-1]
+    details = {k: report[k] for k in ("outcome", "quality_rank", "error", "invalid_scores") if k in report}
+    table = report.get("tv_report")
+    if table is not None:
+        details.update({k: table[k] for k in ("summary", "first_exceedance", "first_severe", "first_hard_error",
+                                              "first_reference_error", "prefix_limitation") if k in table})
+    record.update(details)
+    summary.update(outcome=report["outcome"])
+    if "error" in report:
+        summary["error"] = report["error"]
+    else:
+        summary.pop("error", None)
+    if report["outcome"] in ("reference_unreliable", "evaluation_error"):
+        return True
+    if record["ok"] and record["quality_rank"] == [1, 1, 0]:
+        return True
+    feedback = ("公开验收结果。先查必测覆盖、硬错误与参照缺口，按最早异常的输入、分段和预计/实际命中复现。"
+                "公开通过的候选会保留。可继续提高最低达标率、平均达标率，再降低最坏 TV。\n"
+                + _canonical({"stage": record["stage"], **details}))
+    if diagnosis is not None:
+        feedback += ("\n附加层诊断重放历史公开 exact 请求的单请求路径。按下面 TV 样本的实际分段、命中与"
+                     "续词另行复现 TV 偏差。\n" + _canonical(diagnosis))
+    if table is not None:
+        feedback += "\n" + _canonical(table)
+    messages.append({"role": "user", "content": feedback})
+    return False
+
+
+def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagnose_missing=True, assistant=None,
+                     replay_only=False):
     import io
     import tokenize
 
@@ -403,41 +642,29 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
         raise PortError(f"第 {turn} 轮的助手回复与冻结候选 {candidate.name} 不符")
     messages.append(assistant if assistant is not None else {"role": "assistant", "content": code})
 
-    def report_for(holdout):
-        path = candidate.with_suffix(".holdout.json" if holdout else ".report.json")
-        case_identity = {"public_case_sha256": public_case.sha256} if public_case is not None and not holdout else {}
-        saved = path.exists()
-        if saved:
-            report = json.loads(path.read_bytes())
-        elif candidate.read_bytes() != original:
-            report = _invalid_report(f"{candidate.name} 已发生变化")
-        else:
-            errors = [] if holdout else _candidate_errors(code)
-            log(f"  验收候选 {candidate.name}" + ("（独立输入）" if holdout else ""))
-            report = ({**case_identity, "ok": False, "stage": "class", "error": "\n".join(errors)} if errors
-                      else runtime.evaluate(candidate, holdout=holdout))
-        if hashlib.sha256(candidate.read_bytes()).hexdigest() != digest:
-            report = _invalid_report(f"验收期间 {candidate.name} 的摘要发生变化")
-        elif report.get("candidate_sha256", digest) != digest:
-            report = _invalid_report(f"{path.name} 的候选摘要与 {candidate.name} 不符")
-        elif report.get("public_case_sha256") != case_identity.get("public_case_sha256"):
-            report = _invalid_report(f"{path.name} 与会话冻结的公开用例不符")
-        elif "holdout" in report and report["holdout"] is not holdout:
-            report = _invalid_report(f"{path.name} 的验收类型与本轮不符")
-        elif public_case is not None and not holdout and (report.get("ok") is True or report.get("stage") == "compare"):
-            try:
-                public_case.check_reference(report)
-            except ValueError as exc:
-                report = _invalid_report(f"{path.name}：{exc}")
-        if not saved:
-            _write(path, {**report, **case_identity})
-        return report
-
-    report = report_for(False)
+    protocol = summary.get("acceptance_protocol")
+    report = _candidate_report(candidate, original, digest, runtime, log, protocol=protocol, code=code,
+                               replay_only=replay_only)
     passed = report.get("ok") is True
     summary["history"].append({"path": candidate.name, "turn": turn, "sha256": digest,
                                "stage": report.get("stage"), "ok": passed})
     summary.update(path=candidate.name, stage=report.get("stage"), candidate_sha256=digest)
+    if protocol is not None:
+        diagnosis = None
+        exact = report.get("exact_diagnostic") or {}
+        if (public_case is None and report.get("outcome") == "candidate_failed"
+                and exact.get("ok") is False and exact.get("stage") == "compare"):
+            exact_report = {**report, **exact}
+            length = _diagnostic_length(exact_report, fallback=None)
+            if length is not None:
+                diagnosis = _diagnose(candidate, digest, length, runtime, diagnose_missing and not replay_only,
+                                      _decode_history(exact_report))
+                if diagnosis is not None:
+                    if candidate.read_bytes() != original:
+                        summary.update(_invalid_report("公开 exact 层诊断期间候选文件发生变化"))
+                        return True
+                    summary["history"][-1]["diagnosis_file"] = candidate.with_suffix(".diagnosis.json").name
+        return _record_public_tv(summary, report, messages, diagnosis)
     table = None
     if report.get("stage") in ("compare", "trial") and report.get("outcome") not in ("evaluation_error", "reference_unreliable"):
         table = _public_errors(candidate, digest, report.get("checkpoint_sha256"), runtime, diagnose_missing, log)
@@ -447,7 +674,7 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
                 return True
             summary["history"][-1]["public_errors_file"] = candidate.with_suffix(".public_errors.json").name
     if passed:
-        holdout = report_for(True)
+        holdout = _candidate_report(candidate, original, digest, runtime, log, protocol=None, holdout=True)
         summary.update(ok=holdout.get("ok") is True, stage="holdout")
         if holdout.get("outcome") == "evaluation_error":
             summary.update(outcome="evaluation_error", error=holdout.get("error"))
@@ -514,27 +741,73 @@ def _judge_candidate(candidate, turn, runtime, summary, messages, log, *, diagno
     return False
 
 
+def _finish_tv(out_dir, summary, runtime, log, frozen):
+    eligible = [item for item in summary["history"] if item["ok"]]
+    if not eligible:
+        if frozen is not None:
+            summary.update(_invalid_report("冻结的独立候选缺少公开通过报告"))
+        return
+    best = max(eligible, key=lambda item: item["quality_rank"])
+    protocol = summary["acceptance_protocol"]
+    selection = {"path": best["path"], "sha256": best["sha256"], "quality_rank": best["quality_rank"],
+                 "public_attempts": len(summary["history"]),
+                 "protocol_sha256": _json_sha256(protocol)}
+    candidate = out_dir / best["path"]
+    original = candidate.read_bytes()
+    if hashlib.sha256(original).hexdigest() != best["sha256"]:
+        summary.update(_invalid_report("公开验收后冻结候选文件发生变化"))
+        return
+    if frozen is None:
+        # 先独占写入凭据。若进程在运行独立集后中断，恢复时也不能再发起第二次调用。
+        _write(out_dir / "holdout_selection.json", selection)
+    elif frozen != selection or not candidate.with_suffix(".holdout.json").exists():
+        summary.update(_invalid_report("独立验收已启动，冻结记录不符或独立报告缺失"))
+        return
+    report = _candidate_report(candidate, original, best["sha256"], runtime, log, protocol=protocol, holdout=True,
+                               replay_only=frozen is not None)
+    summary.update(path=candidate.name, candidate_sha256=best["sha256"], quality_rank=best["quality_rank"],
+                   frozen=selection, ok=report["ok"], stage="holdout", outcome=report["outcome"])
+    summary.pop("error", None)
+    if report.get("error"):
+        summary["error"] = report["error"]
+    if summary["ok"]:
+        try:
+            summary["accepted_model"] = _publish_accepted(out_dir, getattr(runtime, "model_dir", None), original)
+        except (OSError, ValueError) as exc:
+            summary.update(_invalid_report(str(exc)))
+
+
 def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, max_turns: int,
                 resume=False, from_candidate: Path | None = None, log=lambda *_: None) -> dict:
     """从公开工具结果与候选原文恢复对话。轮数、候选次数均为整个会话的累计上限。"""
     if min(max_attempts, max_turns) < 1:
         raise ValueError("调用轮数和候选次数必须为正数")
     prompt = out_dir / "prompt.json"
+    protocol_file = out_dir / "acceptance_protocol.json"
+    protocol = getattr(runtime, "acceptance_protocol", None)
+    if protocol is None and isinstance(runtime, DockerRuntime):
+        raise ValueError("DockerRuntime 缺少正式 TV 验收协议")
+    if protocol is not None:
+        if not isinstance(protocol, dict) or protocol.get("criterion") != TV_CRITERION:
+            raise ValueError("运行时的验收协议缺少受支持的 TV 判据")
+        protocol = json.loads(_canonical(protocol))
     case_file = out_dir / "public_case.json"
     public_case = getattr(runtime, "public_case", None)
     seed = out_dir / "seed.py"
     supplied = Path(from_candidate).read_bytes() if from_candidate is not None else None
     if not resume:
-        if supplied is not None and max_attempts < 2:
+        if protocol is None and supplied is not None and max_attempts < 2:
             raise ValueError("种子占用首个候选，--max-iters 至少为 2，以便失败后修订")
         if (out_dir / ".chat-replay").exists():
             raise FileExistsError("新会话的输出目录已有私有重放记录")
         if os.path.lexists(case_file):
             raise FileExistsError("新会话的输出目录已有冻结公开用例")
+        if (os.path.lexists(protocol_file) or os.path.lexists(out_dir / "holdout_selection.json")
+                or any(out_dir.glob("attempt_*"))):
+            raise FileExistsError("新会话的输出目录已有验收记录")
         out_dir.mkdir(parents=True, exist_ok=True)
         if supplied is not None:
-            if any((out_dir / name).exists() for name in ("prompt.json", "tools.jsonl", "trace.json", "seed.py")
-                   ) or any(out_dir.glob("attempt_*")):
+            if any((out_dir / name).exists() for name in ("prompt.json", "tools.jsonl", "trace.json", "seed.py")):
                 raise FileExistsError("新种子会话的输出目录已有会话文件")
             _publish(seed, supplied)
         elif seed.exists():
@@ -543,6 +816,12 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
     trace = out_dir / "trace.json"
     with prompt.open(encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if resume:
+            saved = json.loads(protocol_file.read_bytes()) if protocol_file.exists() else None
+            if _canonical(saved) != _canonical(protocol):
+                raise ValueError("本次验收协议与已有会话的版本、阈值或必测能力不一致")
+        elif protocol is not None:
+            _write(protocol_file, protocol)
         if json.load(lock) != messages:
             raise ValueError("本次初始提示与已有 prompt.json 不同")
         if os.path.lexists(case_file):
@@ -572,12 +851,12 @@ def run_session(*, messages, chat, runtime, out_dir: Path, max_attempts: int, ma
                 return {**previous, **_invalid_report(str(exc))}
             try:
                 return _continue(list(messages), chat, runtime, out_dir, max_attempts, max_turns, log,
-                                 ledger, timeline, previous)
+                                 ledger, timeline, previous, protocol)
             except PortError as exc:
                 return {**previous, **_invalid_report(str(exc))}
 
 
-def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, ledger, timeline, previous):
+def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, ledger, timeline, previous, protocol):
     trace = out_dir / "trace.json"
     turns = max(previous.get("turns", 0), max(timeline, default=0))
     attempts = sum(isinstance(item, Path) for item in timeline.values())
@@ -585,6 +864,27 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
         return {**previous, "ok": False, "stage": "budget", "turns": turns,
                 "error": f"总预算低于已有记录（{turns} 轮，{attempts} 个候选）"}
     summary = {"ok": False, "history": [], "tool_calls": 0, "turns": turns}
+    frozen = None
+    if protocol is not None:
+        summary.update(criterion=TV_CRITERION, acceptance_protocol=protocol)
+        public_policy = {k: protocol[k] for k in ("criterion", "threshold", "severe_threshold", "samples",
+                         "decode_steps", "prefix_block_size", "prefix_limitation", "capabilities", "hf_attention")
+                         if k in protocol}
+        messages.append({"role": "user", "content": "本次冻结的 TV 验收政策\n" + _canonical(public_policy)})
+        selection_path = out_dir / "holdout_selection.json"
+        holdouts = list(out_dir.glob("attempt_*.holdout.json"))
+        if selection_path.exists():
+            try:
+                frozen = json.loads(selection_path.read_bytes())
+            except (OSError, ValueError) as exc:
+                return {**summary, **_invalid_report(f"无法读取独立验收冻结记录：{exc}")}
+            candidates = [item for item in timeline.values() if isinstance(item, Path)]
+            if (not isinstance(frozen, dict) or frozen.get("public_attempts") != len(candidates)
+                    or any(not item.with_suffix(".report.json").exists() for item in candidates)
+                    or any(path.with_suffix("").with_suffix(".py").name != frozen.get("path") for path in holdouts)):
+                return {**summary, **_invalid_report("独立验收与已冻结的公开记录不符")}
+        elif holdouts or previous.get("frozen"):
+            return {**summary, **_invalid_report("已有独立验收，缺少冻结候选记录")}
     terminal = False
     last_candidate = max((turn for turn, item in timeline.items() if isinstance(item, Path)), default=None)
     for turn, item in sorted(timeline.items()):
@@ -594,10 +894,11 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
             summary["tool_calls"] += len(item)
             continue
         terminal = _judge_candidate(item, turn, runtime, summary, messages, log,
-                                    diagnose_missing=turn == last_candidate, assistant=assistant)
+                                    diagnose_missing=turn == last_candidate, assistant=assistant,
+                                    replay_only=frozen is not None)
         if terminal:
             break
-    if not terminal and len(summary["history"]) < max_attempts:
+    if frozen is None and not terminal and len(summary["history"]) < max_attempts:
         pending = previous.get("pending", {}).get("path")
         pending_done = any(item["path"] == pending for item in summary["history"])
         force_next = previous.get("stage") == "turn_limit" or (previous.get("synthesis_due") and not pending_done)
@@ -616,6 +917,8 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
                            f"最迟第 {deadline} 轮提交完整 Python 文件。")
             if code_only:
                 instruction += "本轮工具已关闭，唯一有效的回复是含配置声明入口类的完整 Python 源码。"
+            elif protocol is not None and summary["history"]:
+                instruction += "先看公开 TV、硬错误与覆盖，按保留候选的质量继续改进。"
             elif summary["history"]:
                 instruction += "先读上一份公开引擎报告。只查能区分当前故障原因的证据，随后提交完整修订。"
             else:
@@ -680,5 +983,9 @@ def _continue(messages, chat, runtime, out_dir, max_attempts, max_turns, log, le
                 break
         else:
             summary["stage"] = "turn_limit"
+    if (protocol is not None and summary.get("outcome") != "evaluation_error"
+            and (terminal or frozen is not None or len(summary["history"]) == max_attempts
+                 or summary["turns"] >= max_turns)):
+        _finish_tv(out_dir, summary, runtime, log, frozen)
     _write(trace, summary, replace=True)
     return summary

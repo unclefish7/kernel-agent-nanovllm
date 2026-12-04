@@ -317,6 +317,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-turns", type=int, default=64, help="探索模式最多调用 agent 的轮数，默认 64")
     parser.add_argument("--worker-image", default="nanovllm-explore-worker:local", help="本机的隔离执行镜像")
     parser.add_argument("--hf-attention", choices=("eager", "sdpa"), help="本次探索与验收的 Transformers 注意力实现")
+    parser.add_argument("--prefix-limitation", type=Path,
+                        help="宿主预先确认的前缀能力限制 JSON，含 checkpoint_sha256、reason 和 evidence；默认要求实际命中")
     parser.add_argument("--device", default="0", help="探索模式使用的物理 GPU 编号")
     parser.add_argument("--diagnose-length", type=int, help="严格数值验收失败后，追加指定词元长度的单请求 prefill 诊断")
     parser.add_argument("--exact", action=argparse.BooleanOptionalAction, default=True,
@@ -338,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--from-candidate 需要 --explore")
     if args.public_case is not None and not args.explore:
         parser.error("--public-case 需要 --explore")
+    if args.prefix_limitation is not None and not args.explore:
+        parser.error("--prefix-limitation 需要 --explore")
     if args.diagnose_length is not None and args.diagnose_length < 1:
         parser.error("--diagnose-length 必须为正")
     if not args.explore and args.graph is None:
@@ -384,8 +388,12 @@ def main(argv: list[str] | None = None) -> int:
             if client is None:
                 client = make_chat(**chat_options)
             return client(turn_messages, tools)
+        limitation = None
+        if args.prefix_limitation is not None:
+            from .explore.public_case import read_bounded
+            limitation = json.loads(read_bounded(args.prefix_limitation, 16 << 10))
         runtime = DockerRuntime(model, args.out_dir, image=args.worker_image, device=args.device, public_case=public_case,
-                                hf_attention=args.hf_attention)
+                                hf_attention=args.hf_attention, prefix_limitation=limitation)
         result = run_session(messages=messages, chat=call, runtime=runtime, out_dir=args.out_dir,
                              max_attempts=args.max_iters, max_turns=args.max_turns, resume=args.resume,
                              from_candidate=args.from_candidate, log=print)

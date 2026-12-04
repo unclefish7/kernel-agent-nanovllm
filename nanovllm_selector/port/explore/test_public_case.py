@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -51,7 +52,15 @@ class PublicCaseTests(unittest.TestCase):
         self.start_args = ("--public-case", self.source, "--from-candidate", self.seed)
 
     def run_cli(self, *extra):
-        with patch.object(iterate, "load_dotenv", return_value=[]), redirect_stdout(io.StringIO()):
+        # 此夹具重放旧精确报告。新协议的会话冻结与独立集隔离另见 test_session。
+        ctor = runtime.DockerRuntime
+        def legacy_runtime(*args, **kwargs):
+            actual = ctor(*args, **kwargs)
+            return SimpleNamespace(model_dir=actual.model_dir, public_case=actual.public_case,
+                                   evaluate=actual.evaluate, diagnose=actual.diagnose)
+
+        with (patch.object(iterate, "load_dotenv", return_value=[]),
+              patch.object(runtime, "DockerRuntime", side_effect=legacy_runtime), redirect_stdout(io.StringIO())):
             return iterate.main([*self.cli, *map(str, extra)])
 
     def test_strict_schema_and_resource_limits(self):
@@ -227,7 +236,7 @@ class PublicCaseTests(unittest.TestCase):
                 return response
 
             with self.subTest(damage=damage), patch.object(rt, "_invoke", side_effect=invoke):
-                result = rt.evaluate(self.seed, holdout=holdout)
+                result = rt.evaluate_exact(self.seed, holdout=holdout)
                 self.assertEqual(result["ok"], damage in (None, "holdout"), result)
                 if not result["ok"]:
                     self.assertEqual(result["outcome"], "evaluation_error")

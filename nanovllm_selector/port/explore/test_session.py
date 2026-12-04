@@ -36,6 +36,428 @@ class Runtime:
         return next(self.reports)
 
 
+TV_POLICY = {"criterion": "matched_tv_v1", "threshold": 0.01, "severe_threshold": 0.10,
+             "samples": 100, "decode_steps": 16, "prefix_block_size": 256, "prefix_limitation": None,
+             "public": "a" * 64, "holdout": "b" * 64, "checkpoint_sha256": "c" * 64,
+             "worker_image_id": "sha256:" + "d" * 64}
+
+
+def tv_cases(scope):
+    return [dict(scope=scope, id=i, input_ids=[2, 3], forced_ids=[4] * 16, chunk_ends=[1, 2],
+                 prefix_ids=[7] * 256, source_suffix_ids=[5]) for i in range(100)]
+
+
+def tv_verdict(rank=(1, 1, 0), *, holdout=False, outcome="passed", prefix_required=True, **details):
+    ok = outcome == "passed"
+    from .tv_acceptance import Acceptance
+
+    scope = "holdout" if holdout else "public"
+    table = {"scope": scope, "ok": ok, "outcome": outcome, "quality_rank": list(rank),
+             "summary": {}, "rows": [], "first_exceedance": None,
+             "first_severe": None, "replay": None}
+    if ok:
+        samples = Acceptance(scope, prefix_required=prefix_required)
+        counts = {"full": 100, "chunk": round(rank[0] * 100), "prefix": round((2 * rank[1] - rank[0]) * 100)}
+        for case in tv_cases(scope):
+            row = samples.record(case)
+            if prefix_required:
+                row["prefix_hit"] = 256
+            for path in samples.paths:
+                value = -rank[2] if case["id"] >= counts[path] or rank[0] == 1 else 0
+                samples.scores(row, path, [value] * 17)
+        table = samples.finish()
+    table.update(details)
+    return {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY, "stage": "compare",
+            "ok": ok, "outcome": outcome, "quality_rank": list(rank), "tv_report": table,
+            "holdout": holdout, "exact_diagnostic": {"ok": False, "criterion": "exact", "stage": "compare"}}
+
+
+class TVRuntime(Runtime):
+    acceptance_protocol = TV_POLICY
+
+    def evaluate(self, candidate, *, holdout=False):
+        from .tv_acceptance import digest, freeze_inputs
+
+        report = super().evaluate(candidate, holdout=holdout)
+        source = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        report.setdefault("candidate_sha256", source)
+        report.setdefault("holdout", holdout)
+        report.setdefault("exact_diagnostic", {"stage": report["stage"], "ok": False})
+        table = report.get("tv_report")
+        if table is not None:
+            scope = "holdout" if holdout else "public"
+            policy = self.acceptance_protocol
+            cases = tv_cases(scope)[:len(table.get("rows", []))]
+            manifest = freeze_inputs(candidate.parent, scope, policy, cases) if len(cases) == 100 else None
+            bindings = dict(input_manifest=manifest,
+                            input_manifest_sha256=digest(cases), candidate_sha256=source,
+                            checkpoint_sha256=policy["checkpoint_sha256"], worker_image_id=policy["worker_image_id"],
+                            protocol_sha256=digest(policy), corpus_sha256=policy[scope],
+                            total=policy["samples"], decode_steps=policy["decode_steps"],
+                            threshold=policy["threshold"], severe_threshold=policy["severe_threshold"],
+                            prefix_limitation=policy["prefix_limitation"])
+            for name, value in bindings.items():
+                table.setdefault(name, value)
+            report.setdefault("checkpoint_sha256", policy["checkpoint_sha256"])
+        return report
+
+    def public_errors(self, candidate):
+        raise AssertionError("正式 TV 报告已经包含公开误差")
+
+
+class TVSessionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory(dir=Path(__file__).resolve().parents[3] / "tmp")
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name) / "session"
+        self.requests = []
+
+    def chat(self, messages, tools):
+        self.requests.append(messages)
+        return {"role": "assistant", "content": CODE + f"# 第 {len(self.requests)} 份\n"}
+
+    def session(self, runtime, attempts, *, turns=20, **kwargs):
+        return run_session(messages=[], chat=self.chat, runtime=runtime, out_dir=self.out,
+                           max_attempts=attempts, max_turns=turns, **kwargs)
+
+    def test_best_public_rank_survives_tie_and_late_hard_failure(self):
+        ranks = [(.40, .70, -.02), (.60, .70, -.09), (.60, .80, -.08),
+                 (.60, .80, -.05), (.60, .80, -.05)]
+        hard = {"path": "prefix", "expected": 256, "actual": 0}
+        gap = {"id": 2, "error": "状态快照缺失"}
+        runtime = TVRuntime([*(tv_verdict(r) for r in ranks),
+                             tv_verdict(outcome="candidate_failed", first_hard_error=hard,
+                                        first_reference_error=gap),
+                             tv_verdict((.53, .55, -.07), holdout=True)])
+        result = self.session(runtime, 6)
+        self.assertTrue(result["ok"])
+        winner = (self.out / "attempt_4.py").read_bytes()
+        self.assertEqual(runtime.judged, [((self.out / f"attempt_{i}.py").read_bytes(), False)
+                                         for i in range(1, 7)] + [(winner, True)])
+        self.assertEqual((self.out / result["accepted_model"]).read_bytes(), winner)
+        self.assertEqual(result["path"], "attempt_4.py")
+        self.assertEqual(result["history"][-1]["first_hard_error"], hard)
+        self.assertEqual(result["history"][-1]["first_reference_error"], gap)
+
+    def test_only_zero_worst_tv_is_perfect_and_holdout_result_is_terminal(self):
+        private = "独立样本的失败详情"
+        runtime = TVRuntime([tv_verdict((1, 1, -.001)), tv_verdict(),
+                             tv_verdict(holdout=True, outcome="candidate_failed", error=private)])
+        result = self.session(runtime, 5)
+        self.assertEqual([h for _, h in runtime.judged], [False, False, True])
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["stage"], "holdout")
+        self.assertIn(private, (self.out / "attempt_2.holdout.json").read_text())
+        self.assertFalse(self.session(runtime, 8, resume=True)["ok"])
+        self.assertEqual(len(self.requests), 2)
+        self.assertNotIn(private, str(self.requests))
+        self.assertEqual(len(runtime.judged), 3)
+
+    def test_turn_budget_freezes_earlier_eligible_candidate(self):
+        runtime = TVRuntime([tv_verdict((0, 0, -.05)),
+                             tv_verdict(outcome="candidate_failed", first_severe={"tv": .11}),
+                             tv_verdict(holdout=True)])
+        result = self.session(runtime, 5, turns=2)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["path"], "attempt_1.py")
+        self.assertTrue(self.session(runtime, 7, turns=12, resume=True)["ok"])
+        self.assertEqual(len(self.requests), 2)
+        self.assertEqual(len(runtime.judged), 3)
+
+    def test_public_feedback_contains_full_tv_rows_replay_and_prefix_hits(self):
+        from .tv_acceptance import digest
+
+        cases = tv_cases("public")
+        rows = [{"id": case["id"], "case_sha256": digest(case), "prefix_expected": 256,
+                 "prefix_hit": 0, "tv": [0.0123456789] * 40} for case in cases]
+        detail = {"rows": rows, "first_exceedance": {"tv": .02}, "first_severe": {"tv": .11},
+                  "replay": cases[0], "first_hard_error": {"path": "prefix"},
+                  "first_reference_error": {"id": 3}}
+        runtime = TVRuntime([tv_verdict(outcome="candidate_failed", **detail),
+                             tv_verdict(outcome="reference_unreliable", first_reference_error={"id": 9})])
+        result = self.session(runtime, 3)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["outcome"], "reference_unreliable")
+        self.assertEqual(result["history"][-1]["first_reference_error"], {"id": 9})
+        self.assertEqual(len(self.requests), 2)
+        table = json.loads(self.requests[1][-2]["content"].splitlines()[-1])
+        for key, value in detail.items():
+            self.assertEqual(table[key], value)
+        self.assertFalse(list(self.out.glob("*.holdout.json")))
+
+    def test_resume_binds_protocol_thresholds_capabilities_and_version(self):
+        runtime = TVRuntime([tv_verdict(), tv_verdict(holdout=True)])
+        self.assertTrue(self.session(runtime, 1)["ok"])
+        for change in ({"threshold": .02}, {"severe_threshold": .11},
+                       {"prefix_limitation": {"reason": "仅验基础能力"}}, {"criterion": "v2"}):
+            runtime.acceptance_protocol = {**TV_POLICY, **change}
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "协议"):
+                self.session(runtime, 3, resume=True)
+        with self.assertRaisesRegex(ValueError, "协议"):
+            self.session(Runtime([]), 3, resume=True)
+        self.out = self.out.with_name("old")
+        self.assertTrue(self.session(Runtime([{"ok": True}, {"ok": True}]), 1)["ok"])
+        with self.assertRaisesRegex(ValueError, "协议"):
+            self.session(TVRuntime([]), 3, resume=True)
+        self.assertEqual(len(self.requests), 2)
+
+    def test_refuses_foreign_reports_and_invalid_passing_rank(self):
+        for i, fields in enumerate(({"criterion": "exact"},
+                                    {"acceptance_protocol": {**TV_POLICY, "threshold": .5}},
+                                    {"tv_report": {"scope": "holdout", "replay": "private sample"}},
+                                    {"quality_rank": [True, 1, 0]}, {"quality_rank": None})):
+            self.out = self.out.with_name(str(i))
+            runtime = TVRuntime([{**tv_verdict(), **fields}])
+            with self.subTest(fields=fields):
+                result = self.session(runtime, 2)
+                self.assertEqual(result["outcome"], "evaluation_error")
+                self.assertEqual([h for _, h in runtime.judged], [False])
+                self.assertNotIn("private sample", str(self.requests))
+
+    def test_prompt_and_reports_use_the_frozen_policy_and_public_scope(self):
+        policy = {**TV_POLICY, "threshold": .008, "holdout": "独立集内部标识"}
+        for i, table in enumerate(({"protocol_sha256": "0" * 64}, {"corpus_sha256": "独立集内部标识"})):
+            self.out = self.out.with_name(str(i))
+            policy["public"] = "公开集标识"
+            report = tv_verdict(**table)
+            report["acceptance_protocol"] = policy
+            runtime = TVRuntime([report, {**tv_verdict(holdout=True), "acceptance_protocol": policy}])
+            runtime.acceptance_protocol = policy
+            with self.subTest(table=table):
+                result = self.session(runtime, 1)
+                self.assertEqual(result["outcome"], "evaluation_error")
+                self.assertIn("0.008", str(self.requests[-1]))
+                self.assertNotIn(policy["holdout"], str(self.requests[-1]))
+
+    def test_saved_tv_report_requires_candidate_binding_before_replay(self):
+        runtime = TVRuntime([tv_verdict(), tv_verdict(holdout=True)])
+        self.assertTrue(self.session(runtime, 1)["ok"])
+        saved = self.out / "attempt_1.holdout.json"
+        report = json.loads(saved.read_text())
+        del report["candidate_sha256"]
+        saved.write_text(json.dumps(report))
+        result = self.session(runtime, 2, resume=True)
+        self.assertEqual(result["outcome"], "evaluation_error")
+        self.assertFalse(result["ok"])
+        self.assertEqual(len(runtime.judged), 2)
+
+    def test_early_engine_failure_returns_error_without_a_tv_table(self):
+        early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY,
+                 "ok": False, "outcome": "candidate_failed", "stage": "engine", "error": "未装载词表权重"}
+        runtime = TVRuntime([early, tv_verdict(), tv_verdict(holdout=True)])
+        self.assertTrue(self.session(runtime, 2)["ok"])
+        self.assertIn(early["error"], self.requests[1][-2]["content"])
+
+    def test_saved_compare_failure_requires_split_checkpoint_stage_and_table_provenance(self):
+        for holdout in (False, True):
+            self.out = self.out.with_name(str(holdout))
+            failure = tv_verdict(holdout=holdout, outcome="candidate_failed")
+            runtime = TVRuntime([tv_verdict(), failure] if holdout else [failure])
+            self.assertEqual(self.session(runtime, 1)["outcome"], "candidate_failed")
+            path = self.out / ("attempt_1.holdout.json" if holdout else "attempt_1.report.json")
+            original = path.read_bytes()
+            damage = [(None, "holdout", None), (None, "checkpoint_sha256", "e" * 64),
+                      (None, "checkpoint_sha256", None), (None, "tv_report", None),
+                      (None, "stage", "engine"), (None, "stage", "unknown"),
+                      ("exact_diagnostic", "stage", "input"),
+                      ("tv_report", "ok", None), ("tv_report", "outcome", None),
+                      ("tv_report", "candidate_sha256", None), ("tv_report", "checkpoint_sha256", None),
+                      ("tv_report", "protocol_sha256", None), ("tv_report", "corpus_sha256", None),
+                      ("tv_report", "worker_image_id", "foreign"), ("tv_report", "scope", None),
+                      ("tv_report", "input_manifest", "foreign.inputs.json"),
+                      ("tv_report", "replay", tv_cases("public" if holdout else "holdout")[0])]
+            requests = len(self.requests)
+            for parent, key, value in damage:
+                with self.subTest(holdout=holdout, parent=parent, key=key, value=str(value)[:20]):
+                    report = json.loads(original)
+                    part = report if parent is None else report[parent]
+                    if value is None:
+                        del part[key]
+                    else:
+                        part[key] = value
+                    path.write_text(json.dumps(report))
+                    result = self.session(runtime, 1, resume=True)
+                    self.assertEqual(result["outcome"], "evaluation_error")
+                    self.assertEqual(json.loads(path.read_bytes()), report)
+            self.assertEqual(len(self.requests), requests)
+            self.assertEqual([h for _, h in runtime.judged], [False, True] if holdout else [False])
+
+    def test_early_failure_cannot_borrow_a_checkpoint_phase_or_split(self):
+        for i, changes in enumerate(({"checkpoint_sha256": "wrong"}, {"stage": "invented"},
+                                     {"stage": "trial"}, {"outcome": "reference_unreliable"},
+                                     {"exact_diagnostic": {"ok": False, "stage": "input"}})):
+            with self.subTest(changes=changes):
+                self.out = self.out.with_name(str(i))
+                early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY,
+                         "ok": False, "stage": "engine", "outcome": "candidate_failed",
+                         "exact_diagnostic": {"ok": False, "stage": "engine"}, **changes}
+                self.assertEqual(self.session(TVRuntime([early]), 1)["outcome"], "evaluation_error")
+
+    def test_fresh_failure_cannot_be_stamped_as_the_current_candidate_or_split(self):
+        early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY, "stage": "engine",
+                 "ok": False, "outcome": "candidate_failed", "holdout": False,
+                 "exact_diagnostic": {"ok": False, "stage": "engine"}}
+        for key in ("candidate_sha256", "holdout", "class"):
+            self.out = self.out.with_name(key)
+            source = CODE + f"# 第 {len(self.requests) + 1} 份\n"
+            report = {**early, "candidate_sha256": hashlib.sha256(source.encode()).hexdigest()}
+            if key == "class":
+                del report["exact_diagnostic"]
+                report.update(stage="class", error="虚构的语法错误")
+            else:
+                del report[key]
+            runtime = Runtime([report])
+            runtime.acceptance_protocol = TV_POLICY
+            with self.subTest(key=key):
+                result = self.session(runtime, 1)
+                self.assertEqual(result["outcome"], "evaluation_error")
+                self.assertEqual(self.session(runtime, 2, resume=True)["outcome"], "evaluation_error")
+                self.assertEqual(len(runtime.judged), 1)
+
+    def test_public_trial_hard_failure_keeps_its_diagnostic_tv_on_resume(self):
+        from .runtime import DockerRuntime
+
+        checkpoint = self.out.parent / "checkpoint"
+        checkpoint.mkdir()
+        (checkpoint / "config.json").write_text("{}")
+        runtime = DockerRuntime(checkpoint, self.out, device="cpu", image="fixture")
+        runtime.__dict__["acceptance_protocol"] = TV_POLICY
+        hard = {"reason": "sampling_mismatch", "row": "decode_1"}
+
+        def exact(candidate, *, holdout):
+            trial = candidate.name == "attempt_1.py"
+            fields = {"error": "采样交接失败", "invalid_scores": hard} if trial else {}
+            return dict(ok=not trial, outcome="candidate_failed" if trial else "passed",
+                        stage="trial" if trial else "compare", holdout=holdout,
+                        checkpoint_sha256=TV_POLICY["checkpoint_sha256"],
+                        candidate_sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(), **fields)
+
+        def measure(rt, candidate, *, holdout, policy):
+            return TVRuntime([tv_verdict(holdout=holdout)]).evaluate(candidate, holdout=holdout)["tv_report"]
+
+        with (patch.object(runtime, "evaluate_exact", side_effect=exact) as judge,
+              patch("nanovllm_selector.port.explore.tv_acceptance.measure", side_effect=measure)):
+            result = self.session(runtime, 1)
+            self.assertEqual((result["stage"], result["outcome"]), ("trial", "candidate_failed"))
+            self.assertFalse((self.out / "holdout_selection.json").exists())
+            path = self.out / "attempt_1.report.json"
+            saved = path.read_bytes()
+            for target, changes in ((None, {"invalid_scores": {}}), (None, {"holdout": True}),
+                                    ("tv_report", {"outcome": "candidate_failed"}), ("tv_report", {"rows": []}),
+                                    ("tv_report", {"ok": False, "outcome": "evaluation_error"}),
+                                    ("tv_report", {"scope": "holdout"}), ("exact_diagnostic", {"ok": True})):
+                with self.subTest(target=target, changes=changes):
+                    report = json.loads(saved)
+                    part = report if target is None else report[target]
+                    part.update(changes)
+                    path.write_text(json.dumps(report))
+                    self.assertEqual(self.session(runtime, 1, resume=True)["outcome"], "evaluation_error")
+            path.write_bytes(saved)
+            result = self.session(runtime, 2, resume=True)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["path"], "attempt_2.py")
+        feedback = self.requests[-1][-2]["content"]
+        self.assertIn("采样交接失败", feedback)
+        table = json.loads(feedback.splitlines()[-1])
+        self.assertEqual((table["ok"], table["outcome"]), (True, "passed"))
+        self.assertEqual(result["history"][0]["invalid_scores"], hard)
+        self.assertEqual([call.kwargs["holdout"] for call in judge.call_args_list], [False, False, True])
+
+    def test_passing_aggregates_cannot_hide_missing_or_invalid_rows_on_either_split(self):
+        for i, damage in enumerate((lambda rows: rows.pop(), lambda rows: rows[1].update(id=0),
+                                    lambda rows: rows[0]["tv"]["full"].pop(),
+                                    lambda rows: rows[0]["tv"].update(chunk=[0] * 16 + [.1001]),
+                                    lambda rows: rows[0]["tv"].update(chunk=[0] * 16 + [.025]),
+                                    lambda rows: rows[0].update(prefix_expected=0, prefix_hit=0),
+                                    lambda rows: rows[0].update(case_sha256="0" * 64))):
+            for holdout in (False, True):
+                self.out = self.out.with_name(f"{i}-{holdout}")
+                report = tv_verdict(holdout=holdout)
+                damage(report["tv_report"]["rows"])
+                runtime = TVRuntime([tv_verdict(), report] if holdout else [report, tv_verdict(holdout=True)])
+                with self.subTest(fault=i, holdout=holdout):
+                    result = self.session(runtime, 1)
+                    self.assertFalse(result["ok"])
+                    self.assertEqual(result["outcome"], "evaluation_error")
+                    self.assertFalse((self.out / "model.py").exists())
+
+    def test_base_only_report_can_pass_only_with_frozen_capability_limitation(self):
+        for required in (True, False):
+            self.out = self.out.with_name(str(required))
+            limitation = {"reason": "缺少快照", "evidence": "宿主检查", "checkpoint_sha256": "c" * 64}
+            policy = {**TV_POLICY, "prefix_limitation": None if required else limitation}
+            reports = [{**tv_verdict(holdout=h, prefix_required=False), "acceptance_protocol": policy}
+                       for h in (False, True)]
+            runtime = TVRuntime(reports)
+            runtime.acceptance_protocol = policy
+            self.assertEqual(self.session(runtime, 1)["ok"], not required)
+            self.assertEqual([h for _, h in runtime.judged], [False] if required else [False, True])
+
+    def test_later_reference_gap_preserves_complete_public_candidate(self):
+        gap = {"path": "prefix", "error": "缺少同路径参照"}
+        runtime = TVRuntime([tv_verdict((1, 1, -.005)),
+                             tv_verdict(outcome="reference_unreliable", first_reference_error=gap),
+                             tv_verdict(holdout=True)])
+        result = self.session(runtime, 2)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["path"], "attempt_1.py")
+        self.assertEqual(result["history"][-1]["first_reference_error"], gap)
+
+    def test_tv_failure_replays_exact_decode_diagnosis_without_rerunning_it(self):
+        failure = tv_verdict(outcome="candidate_failed", first_severe={"tv": .2})
+        failure.update(exact_diagnostic={"ok": False, "criterion": "exact", "stage": "compare"},
+                       lengths=[12], comparisons=[{"ok": True, "length": 12}],
+                       generation_prefill={"ok": True}, cached_prefix_tokens=[0, 0],
+                       decode={"items": [{"step": 1, "input_token": 7, "ok": True},
+                                         {"step": 2, "input_token": 3, "ok": False}]})
+        runtime = TVRuntime([failure])
+        with patch.object(runtime, "diagnose", create=True, return_value={
+            "purpose": "decode_diagnostic", "decode_ids": [7, 3], "length": 12,
+            "first_difference": {"engine_path": "fixture.layers.1"}
+        }) as diagnose:
+            self.assertFalse(self.session(runtime, 1)["ok"])
+            runtime.reports = iter([tv_verdict(), tv_verdict(holdout=True)])
+            self.assertTrue(self.session(runtime, 2, resume=True)["ok"])
+        diagnose.assert_called_once_with(self.out / "attempt_1.py", 12, decode_ids=[7, 3])
+        feedback = self.requests[-1][-2]["content"]
+        for term in ("exact", "TV", "fixture.layers.1"):
+            self.assertIn(term, feedback)
+
+    def test_interrupted_independent_call_cannot_be_retried_or_tuned_on_resume(self):
+        class Interrupted(TVRuntime):
+            def evaluate(self, candidate, *, holdout=False):
+                if holdout:
+                    self.judged.append((candidate.read_bytes(), True))
+                    raise KeyboardInterrupt
+                return super().evaluate(candidate, holdout=holdout)
+
+        runtime = Interrupted([tv_verdict()])
+        with self.assertRaises(KeyboardInterrupt):
+            self.session(runtime, 2)
+        result = self.session(runtime, 9, resume=True)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["outcome"], "evaluation_error")
+        self.assertIn("独立", result["error"])
+        self.assertEqual(len(self.requests), 1)
+        self.assertEqual([h for _, h in runtime.judged], [False, True])
+
+    def test_custom_case_binds_top_level_reference_identity_even_when_exact_failed(self):
+        from .public_case import PublicCase
+
+        case = PublicCase("公开样本", (2, 4))
+        identity = dict(public_case_sha256=case.sha256, prompt_sha256=hashlib.sha256(case.text.encode()).hexdigest(),
+                        lengths=[2, 4])
+        runtime = TVRuntime([{**tv_verdict(), **identity}, tv_verdict(holdout=True)])
+        runtime.public_case = case
+        result = self.session(runtime, 1)
+        self.assertTrue(result["ok"])
+        self.assertEqual((self.out / "public_case.json").read_bytes(), case.to_bytes())
+        path = self.out / "attempt_1.report.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "lengths": [2]}))
+        self.assertEqual(self.session(runtime, 4, resume=True)["outcome"], "evaluation_error")
+        self.assertEqual(len(runtime.judged), 2)
+
+
 def completion(message, *, tokens=0, finish=None):
     if finish is None:
         finish = "tool_calls" if message.get("tool_calls") else "stop"
