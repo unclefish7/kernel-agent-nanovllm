@@ -1,0 +1,148 @@
+{
+  "ok": true,
+  "history": [
+    {
+      "path": "attempt_1.py",
+      "turn": 13,
+      "sha256": "6e53a2b213ee261f9670ee4ecf80d9227c2089e19c037503454dd73472569149",
+      "stage": "compare",
+      "ok": true,
+      "outcome": "passed",
+      "quality_rank": [
+        0.0,
+        0.41,
+        -0.06428366981923976
+      ],
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 82,
+          "maximum": 0.04556286744072151,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 82,
+          "maximum": 0.04556286744072151,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 0,
+          "maximum": 0.06428366981923976,
+          "outcome": "passed"
+        }
+      },
+      "first_exceedance": {
+        "id": 0,
+        "path": "prefix",
+        "step": 0,
+        "tv": 0.016707913843736516
+      },
+      "first_severe": null,
+      "first_hard_error": null,
+      "first_reference_error": null,
+      "prefix_limitation": null
+    },
+    {
+      "path": "attempt_2.py",
+      "turn": 18,
+      "sha256": "7929754a90b084c12f2b802f2aa466506f86f24fb04e6a28cb06b3e2d7c596fc",
+      "stage": "compare",
+      "ok": true,
+      "outcome": "passed",
+      "quality_rank": [
+        1.0,
+        1.0,
+        -0.0
+      ],
+      "summary": {
+        "full": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "chunk": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "base": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        },
+        "prefix": {
+          "total": 100,
+          "measured": 100,
+          "passed": 100,
+          "maximum": 0.0,
+          "outcome": "passed"
+        }
+      },
+      "first_exceedance": null,
+      "first_severe": null,
+      "first_hard_error": null,
+      "first_reference_error": null,
+      "prefix_limitation": null
+    }
+  ],
+  "tool_calls": 60,
+  "turns": 18,
+  "criterion": "matched_tv_v1",
+  "acceptance_protocol": {
+    "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+    "criterion": "matched_tv_v1",
+    "decode_steps": 16,
+    "device": "3",
+    "hf_attention": "sdpa",
+    "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+    "prefix_block_size": 256,
+    "prefix_limitation": null,
+    "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+    "samples": 100,
+    "severe_threshold": 0.1,
+    "threshold": 0.01,
+    "tokenizer_sha256": "0953c067c2ca42dcbaa7d2f8981c290ccc7c2856ee203e1761b21c47d86946d2",
+    "worker_image": "nanovllm-explore-worker:local",
+    "worker_image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+    "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+  },
+  "stage": "holdout",
+  "path": "attempt_2.py",
+  "candidate_sha256": "7929754a90b084c12f2b802f2aa466506f86f24fb04e6a28cb06b3e2d7c596fc",
+  "outcome": "passed",
+  "quality_rank": [
+    1.0,
+    1.0,
+    -0.0
+  ],
+  "frozen": {
+    "path": "attempt_2.py",
+    "sha256": "7929754a90b084c12f2b802f2aa466506f86f24fb04e6a28cb06b3e2d7c596fc",
+    "quality_rank": [
+      1.0,
+      1.0,
+      -0.0
+    ],
+    "public_attempts": 2,
+    "protocol_sha256": "0436debf06492971355f55c2a9f648ad472c0a1b05e947fb22a9fda045de36fd"
+  },
+  "accepted_model": "model_qwen3.py"
+}

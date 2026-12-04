@@ -1,0 +1,18 @@
+{
+  "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+  "criterion": "matched_tv_v1",
+  "decode_steps": 16,
+  "device": "3",
+  "hf_attention": "sdpa",
+  "holdout": "42ad6370d2e360e14df5dbc2e3c5d05becb0aab47bbf4f36e0366484788c2897",
+  "prefix_block_size": 256,
+  "prefix_limitation": null,
+  "public": "90173553c041f638e5df430ee167da4f1a586856e63387a4f6837832abcd32d8",
+  "samples": 100,
+  "severe_threshold": 0.1,
+  "threshold": 0.01,
+  "tokenizer_sha256": "0953c067c2ca42dcbaa7d2f8981c290ccc7c2856ee203e1761b21c47d86946d2",
+  "worker_image": "nanovllm-explore-worker:local",
+  "worker_image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+  "worker_source_sha256": "a3c0517453c837e5751982fc28d60fe9531f3bf5394d68a2ecd57ff6f2c8b6ab"
+}
