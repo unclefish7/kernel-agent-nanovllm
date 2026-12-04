@@ -1,0 +1,13 @@
+# 模型代码与验收产物
+
+| 想查看的内容 | 从这里进入 |
+| --- | --- |
+| 当前同路径 TV 验收，含八种模型的九份历史候选 | [总表与原始报告](tv_acceptance_v1/README.md) · [机器可读汇总](tv_acceptance_v1/summary.json) |
+| 项目内部 DeepSeek 从空会话适配 Qwen3，公开修订到独立验收 | [会话说明](tv_acceptance_v1/cold_qwen3_final/README.md) · [可直接加载的模型](tv_acceptance_v1/cold_qwen3_final/session/model_qwen3.py) |
+| 各模型当时如何适配和定位问题 | [MiniCPM5](minicpm5_1b/README.md) · [LFM2.5](lfm25_1_2b/README.md) · [DeepSeek-V3](deepseek_v3_tiny/README.md) · [Qwen3-Next](qwen3_next_moe_tiny/README.md) · [Qwen4-Exp](qwen4_exp_tiny/README.md) · [GLM-5](glm5_dsa_tiny/tv_cold/README.md) |
+| 早期公开阈值扫描、精确验收、引擎版本回归 | [TV 阈值实验](tv_panel_100/README.md) · [Qwen3 精确对照](qwen3_exact/README.md) · [四模型探索记录](explore_baselines_20261125/summary.json) · [引擎回归](explore_regression/engine_ba57abd/summary.json) |
+| 更早的图、迭代候选、算子选择和多卡实验 | `graph_*`、`iter_*`、`mlp_agent/` 及 [Llama 多卡实验](tp_llama_0_3/README.md) |
+
+新实验继续使用独立的会话目录。历史报告的候选摘要、源码版本与输入清单用于复核当时的实测；对已有模型按当前规则的结论见第一行。[回到项目首页](../README.md)
+
+目录迁移后的 GPU0 抽查复用了已发布的 Qwen3 候选，公开样本 0、1 在整段、分段和前缀复用的 102 个位置均为 TV = 0。报告的分母仍为 100，状态保留为未完整验收。[两条样本的原始结果](layout_regression/qwen3_public_subset.json) · [项目测试](layout_regression/project.log) · [Docker 集成测试](layout_regression/runtime.log) · [GPU0 引擎与旧算子测试](layout_regression/engine_gpu0.log)
