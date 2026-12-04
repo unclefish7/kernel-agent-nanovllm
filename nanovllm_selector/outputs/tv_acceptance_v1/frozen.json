@@ -1,0 +1,313 @@
+{
+  "queues": {
+    "0": ["qwen3", "llama", "minicpm"],
+    "1": ["glm9", "glm10", "deepseek"],
+    "2": ["lfm", "qwen_next", "qwen4"]
+  },
+  "candidates": {
+    "qwen3": {
+      "model": "tmp/models/Qwen3-0.6B",
+      "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+      "candidate": "nanovllm_selector/outputs/explore_baselines_20261125/qwen3/model_qwen3.py",
+      "candidate_sha256": "ea3d16c1b8901bfe79f3e9f5bac4f8bf88c5f0916d1152c61fbc66a10ab56372",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": true
+    },
+    "llama": {
+      "model": "tmp/models/llama-3.2-1B",
+      "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+      "candidate": "nanovllm_selector/outputs/explore_baselines_20261125/llama/model_llama.py",
+      "candidate_sha256": "e0ab5aee23ca9e1eb17943e97951d9893dfc0833a7e56fa74c3f4d0329ece41d",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": true
+    },
+    "minicpm": {
+      "model": "tmp/models/MiniCPM5-1B",
+      "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd",
+      "candidate": "nanovllm_selector/outputs/explore_baselines_20261125/minicpm5/model_llama.py",
+      "candidate_sha256": "163d79a5e9e5384e9bab58573aa2169843acac438c900d5eb30c235e9dda02f8",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": true
+    },
+    "lfm": {
+      "model": "tmp/models/LFM2.5-1.2B-Base",
+      "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+      "candidate": "nanovllm_selector/outputs/explore_baselines_20261125/lfm25/model_lfm2.py",
+      "candidate_sha256": "d345e9d60daae6ff3b4bcaff143fbef278bfa7cae11145cc6722b46f3e40f8f7",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": false,
+      "base_only_reason": "LFM2 原生短卷积的历史窗口影响下一词分数。当前引擎的固定请求状态缺少前缀快照。",
+      "evidence_sha256": {
+        "nanovllm_selector/outputs/lfm25_1_2b/probe.json": "44b9a3d82e7e1e3dcfb58828800f6881805019591d9b233655ecee59698072ba",
+        "nanovllm_selector/outputs/explore_baselines_20261125/lfm25/attempt_2.report.json": "9ac478960f4a9bf80a2f1519506709007799d2d91db8984487dcbffd5029be47",
+        "nano-vllm/nanovllm/engine/model_runner.py": "ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f",
+        "nano-vllm/nanovllm/engine/scheduler.py": "c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b"
+      }
+    },
+    "deepseek": {
+      "model": "tmp/models/deepseek-v3-tiny-katuni4ka",
+      "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+      "candidate": "nanovllm_selector/outputs/deepseek_v3_tiny/max_context_ab/refinement/model_deepseek_v3.py",
+      "candidate_sha256": "69ed3439af3bff39f9107d0b4b4644c990acc94619e2517fe780142b0c46b6eb",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": true
+    },
+    "qwen_next": {
+      "model": "tmp/models/qwen3-next-moe-tiny",
+      "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+      "candidate": "nanovllm_selector/outputs/qwen3_next_moe_tiny/engine_feedback/model_qwen3_next.py",
+      "candidate_sha256": "51794994d461440bced93315fc077a28541444f34b8b8239764304ce42d14382",
+      "archive": "nanovllm_selector/outputs/tv_panel_100/models.json",
+      "image": "nanovllm-explore-worker:local",
+      "image_id": "sha256:ce081f15b24b286c742cdd49eebd786419c30f2d64dc1a9bfad34a6f6582e0c4",
+      "hf_attention": "sdpa",
+      "require_reuse": false,
+      "base_only_reason": "Qwen3-Next 原生递归矩阵和卷积历史影响下一词分数。当前引擎的固定请求状态缺少前缀快照。",
+      "evidence_sha256": {
+        "nanovllm_selector/outputs/qwen3_next_moe_tiny/reference_state_control/request.json": "359dc7e5014fbed1976661207ec358493cb4c58530572c6500cb557976a9fe39",
+        "nanovllm_selector/outputs/qwen3_next_moe_tiny/reference_state_control/metrics.json": "9adec3e49d4a01e45aa62f05c62b469a754df0c903db1a7d62e7806f93f47e7c",
+        "nanovllm_selector/outputs/qwen3_next_moe_tiny/engine_feedback/attempt_3.report.json": "ee737848c2e20ec54fbbf6a74f6050c130e40c3a293f4ce8ea9994e0351fdc8e",
+        "nano-vllm/nanovllm/engine/model_runner.py": "ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f",
+        "nano-vllm/nanovllm/engine/scheduler.py": "c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b"
+      }
+    },
+    "glm9": {
+      "model": "tmp/models/glm5-dsa-tiny",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate": "nanovllm_selector/outputs/glm5_dsa_tiny/tv_cold/session/attempt_9.py",
+      "candidate_sha256": "7bd5b9f07e5e6ab2dce45981e08502cc39efb239262332d68434bd0d75c2a562",
+      "archive": "nanovllm_selector/outputs/glm5_dsa_tiny/tv_cold/session/attempt_9.report.json",
+      "image": "nanovllm-explore-worker:hf5.3.0",
+      "image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+      "hf_attention": "eager",
+      "require_reuse": true
+    },
+    "glm10": {
+      "model": "tmp/models/glm5-dsa-tiny",
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "candidate": "nanovllm_selector/outputs/glm5_dsa_tiny/tv_cold/session/attempt_10.py",
+      "candidate_sha256": "10ea03ab2941dc9f8ca96289e2df4670c010ea277370ae2d82f0535d04af5366",
+      "archive": "nanovllm_selector/outputs/glm5_dsa_tiny/tv_cold/session/attempt_10.report.json",
+      "image": "nanovllm-explore-worker:hf5.3.0",
+      "image_id": "sha256:f8fd20e2934ce14fb01f73565ee81ceea50c012a6c7647d7e4d14b1995094bdc",
+      "hf_attention": "eager",
+      "require_reuse": true
+    },
+    "qwen4": {
+      "model": "tmp/qwen4exp-tiny/text",
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "candidate": "nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.py",
+      "candidate_sha256": "4504818708448d8b462f092b300c9a118a1671ce241c2549747084d356307fbc",
+      "archive": "nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.report.json",
+      "image": "nanovllm-explore-worker:hf5.16.1",
+      "image_id": "sha256:ea4a900d4f5d5ee78fed4b8a925595485d710f8efe9c8eb9b50e5d9753558d54",
+      "hf_attention": "eager",
+      "require_reuse": false,
+      "base_only_reason": "Qwen4 文本原生模型携带线性注意力历史，当前引擎缺少固定状态前缀快照；模型上下文 256 也无法容纳 256-token 命中页、分叉和后续生成。",
+      "evidence_sha256": {
+        "nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/state.json": "3c91e5943b019633b7a2af0398dadc430e6e9bbd9942a14fac74a3673e7737f5",
+        "nanovllm_selector/outputs/qwen4_exp_tiny/checkpoint/manifest.json": "e7a2c67156bc20719071ef8d1fed7075cfa298c57b8d2557c4d64af0585f4d37",
+        "nanovllm_selector/outputs/qwen4_exp_tiny/explore/attempt_7.report.json": "ab3331e28817d9630f5b9816143737c50b88d02ff8de34fd85acd1e1b7aa5663",
+        "nano-vllm/nanovllm/engine/model_runner.py": "ced611f58e0e20900d276709aeb7d59387edc2b39defa8686c367b1d59f8790f",
+        "nano-vllm/nanovllm/engine/scheduler.py": "c7a4fbbffe488649e065d3d575b6b832af6fa16a172f3a412055279803baa01b"
+      }
+    }
+  },
+  "inventory": {
+    "tmp/models/LFM2.5-1.2B-Base": {
+      "architectures": [
+        "Lfm2ForCausalLM"
+      ],
+      "checkpoint_sha256": "7a662bf17061d8d72a0e0131188991d43797050fbd54e454b652ea03eebf9883",
+      "weight_bytes": 2340697936,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "chat_template.jinja": "89e790f027916b5a2bca145a6a8454e06ffc7a5043bf3b6d97829aff86bb543f",
+        "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4",
+        "tokenizer.json": "d7a0ab0fc22e41ec8c6d7450a9ff9ce40e196ec5e5a2fa6a2105e064e0514ed7",
+        "tokenizer_config.json": "8cba5b0c7acab23a0d4cc9ac587346c9220a1b6d288fc5346fe118202fd6f43e"
+      }
+    },
+    "tmp/models/MiniCPM5-1B": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "checkpoint_sha256": "e58d35fb94527c4f593214714f0a6b2f63d68a8fed1f1308782a541784a9f4cd",
+      "weight_bytes": 2161290912,
+      "shards": [
+        "model-00000-of-00001.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "chat_template.jinja": "7451a05cf1e28a79d97d7c0bc951028c0b1915119bf9046acd06a0e3d931f47c",
+        "special_tokens_map.json": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db",
+        "tokenizer.json": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+        "tokenizer_config.json": "094efb3cf1ff412284cc5945fc99dff58673a912760d04483a04aa1c716f66fd"
+      }
+    },
+    "tmp/models/Qwen3-0.6B": {
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "checkpoint_sha256": "da1660eb40bc069707b41c3991966a6a89c0d25e1332bc183efe5d211be50070",
+      "weight_bytes": 1503300328,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    },
+    "tmp/models/Qwen3.5-0.8B-Base": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "checkpoint_sha256": "a7a4a94b7fbfe60c3dcf7f702a7daffc0177db012d92fa319edafea5b3d46a0a",
+      "weight_bytes": 1746942600,
+      "shards": [
+        "model.safetensors-00001-of-00001.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+        "tokenizer_config.json": "e611fbccc7c29ef3b1cafb1cb7ea548d189968632901d678fd62be68c47885de",
+        "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      }
+    },
+    "tmp/models/deepseek-v3-tiny-katuni4ka": {
+      "architectures": [
+        "DeepseekV3ForCausalLM"
+      ],
+      "checkpoint_sha256": "d440dc7e3ebd4c7cddf6fd8de55f3ef5c01f9f44112fde27845bf82db46550aa",
+      "weight_bytes": 6680880,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "special_tokens_map.json": "acb949a6d246354249847f5e1f0dabe04c258271eab55a6d6fac251d7af41075",
+        "tokenizer.json": "e0e4a567ee99fa93d4cb00342b1dac9abdba52a96660f93b918f44060fd589d2",
+        "tokenizer_config.json": "17f5c83f95aece4b31e57265d9c730bf996d94b672e47e0bd44701a6ac034e27"
+      }
+    },
+    "tmp/models/deepseek-v3-tiny-random": {
+      "architectures": [
+        "DeepseekV3ForCausalLM"
+      ],
+      "checkpoint_sha256": "751862f80ee0d51e408d235f075a926344dc2101135a8cf4a4fd968de4239e7d",
+      "weight_bytes": 8785464,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "special_tokens_map.json": "59cda48bbe8bab9d61ffb410e6e3c07b6d98bff73cee7c88ff8b51f95f21ab1c",
+        "tokenizer.json": "a49bab7514c6c69cc3a37edc3746fd46be732b22beee7b5ef359fb082ce4cfe5",
+        "tokenizer_config.json": "0514d1b3d3ae0327f7c6a353f502597168673e4ee40f3027675f1a4051247993"
+      }
+    },
+    "tmp/models/glm5-dsa-tiny": {
+      "architectures": [
+        "GlmMoeDsaForCausalLM"
+      ],
+      "checkpoint_sha256": "aece901a887f61a23471ecff0e215291ce50b641553d7bc13c3ae2e8f167e677",
+      "weight_bytes": 325558112,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "chat_template.jinja": "45a1d5635afd3d8e08a28866e72fc8395d2a7ec30989fd0bdaec6dd45a99eff0",
+        "tokenizer.json": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+        "tokenizer_config.json": "f93b23c9c0924c60e597f5d98ef468fbc78d9ef7474ea628e55bb9f1920a66c4"
+      }
+    },
+    "tmp/models/llama-3.2-1B": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "checkpoint_sha256": "128a16f7f38d8c43511977967e8d46fbeedc28d1454f4ed3beed10876c58f0c4",
+      "weight_bytes": 2471645608,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "special_tokens_map.json": "cc2e013b7545f183ef03e079a3c91c6f364fa37e4068c512d7dd843e59024535",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "tokenizer_config.json": "8004530facf809ac432114de2a4dcc65fcb632da5ec16d666091aeb6a2ee444a"
+      }
+    },
+    "tmp/models/llama-3.2-1b-config": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "checkpoint_sha256": null,
+      "weight_bytes": 0,
+      "shards": [],
+      "tokenizer_sha256": {}
+    },
+    "tmp/models/qwen3-next-moe-tiny": {
+      "architectures": [
+        "Qwen3NextForCausalLM"
+      ],
+      "checkpoint_sha256": "b6b7601b057a07a5b5547413898a483fcea8fc389ffe5fbb19001c7f05833eab",
+      "weight_bytes": 5740400,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "chat_template.jinja": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "4b5f2f80f84faefe8420e1616671adb1dd3d7e632038d34b1f0e3a1363a51059",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    },
+    "tmp/qwen4exp-tiny/source": {
+      "architectures": [
+        "Qwen4ExpForConditionalGeneration"
+      ],
+      "checkpoint_sha256": "b7b677c126f173a696e4845c2b9fa9429adb1a793a9cb69c68f96258d337bdcc",
+      "weight_bytes": 706064,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "tokenizer.json": "2d1ad04802d16634faa7f5cc8244a55e7a0fe86622c5d237fd4c62474b2f1588",
+        "tokenizer_config.json": "4e462f0abce0d49ffd5cf5fdd558a1a3459b11db8745f5940d3beb6522520cfa"
+      }
+    },
+    "tmp/qwen4exp-tiny/text": {
+      "architectures": [
+        "Qwen4ExpForCausalLM"
+      ],
+      "checkpoint_sha256": "e1f48df45bce9b545fec3362af548404b5af039f97cd6637832c6050d32219a2",
+      "weight_bytes": 632296,
+      "shards": [
+        "model.safetensors"
+      ],
+      "tokenizer_sha256": {
+        "tokenizer.json": "2d1ad04802d16634faa7f5cc8244a55e7a0fe86622c5d237fd4c62474b2f1588",
+        "tokenizer_config.json": "4e462f0abce0d49ffd5cf5fdd558a1a3459b11db8745f5940d3beb6522520cfa"
+      }
+    }
+  }
+}
