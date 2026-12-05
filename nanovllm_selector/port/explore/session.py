@@ -15,9 +15,7 @@ from tempfile import NamedTemporaryFile
 from ..generate import PortError, ThinkingReply, strip_code_fence, validate_model_code
 from .public_case import PublicCase
 from .runtime import DockerRuntime, _numeric_trial_failure
-
-
-TV_CRITERION = "matched_tv_v1"
+from .tv_acceptance import CRITERION as TV_CRITERION
 
 
 def _params(properties, required=()):
@@ -92,8 +90,10 @@ hidden_states 为 [T, hidden]。将原生模型的维度适配到这个入口，
 顺序、数值类型、后端与舍入位置。
 不要从候选调用 Hugging Face 原模型或更改引擎的评测环境。先查观察依据，准备好后
 直接回复完整 Python 文件。公开验收先检查必测覆盖、严重误差和参照缺口，再比较同路径的
-完整词表概率分布。按公开报告的词元、分段、前缀预计与实际命中重放。预算允许时，
-继续提高基础与必测复用中的最低达标率，再提高平均达标率、降低最坏 TV。宿主保留最好版本，
+完整词表概率分布。按报告的实际词元、分段和续写重放。基础必须支持从空历史整段和分段 prefill
+及其后 16 步 decode。预算允许时先提高两种路径共同达标率，再提高两项平均达标率、降低基础最坏 TV。
+跨请求复用单独认证，复现该项时还要核对前缀预计与实际命中。公开及独立基础验收均可在复用未认证时通过。
+宿主保留最好版本，
 仅对最终冻结的候选进行一次独立验收。"""
     parts = [task, "本地 checkpoint 配置\n" + json.dumps(config, ensure_ascii=False),
              "引擎规约\n" + spec.read_text(), "可参考的算子目录\n" + kernels.read_text(),
@@ -455,7 +455,7 @@ def _verify_passing_rows(table, protocol, cases, scope):
 
     if table["input_manifest"] is None:
         raise ValueError("通过的 TV 测量缺少冻结输入清单")
-    scoring = Acceptance(scope, prefix_required=protocol["prefix_limitation"] is None)
+    scoring = Acceptance(scope, test_prefix=protocol["prefix_limitation"] is None)
     for i, (case, row) in enumerate(zip(cases, table["rows"], strict=True)):
         if len(case["forced_ids"]) != protocol["decode_steps"]:
             raise ValueError(f"TV 样本 {i} 的续写位置数不符")
@@ -464,9 +464,20 @@ def _verify_passing_rows(table, protocol, cases, scope):
         if "prefix" in scoring.paths:
             if actual["prefix_expected"] != protocol["prefix_block_size"]:
                 raise ValueError(f"TV 样本 {i} 的前缀长度与协议不符")
-            actual["prefix_hit"] = row["prefix_hit"]
+            hit = row["prefix_hit"]
+            if hit is not None and type(hit) is not int:
+                raise ValueError(f"TV 样本 {i} 的前缀命中无效")
+            actual["prefix_hit"] = hit
+        for path, issues in row["issues"].items():
+            if path not in scoring.paths or not isinstance(issues, list):
+                raise ValueError("TV 样本异常记录的路径不符")
+            for issue in issues:
+                if issue["origin"] not in ("candidate", "reference", "evaluation") or not isinstance(issue["error"], str):
+                    raise ValueError("TV 样本异常记录无效")
+                scoring.issue(actual, path, issue["origin"], issue["error"])
         for path in scoring.paths:
-            scoring.scores(actual, path, row["tv"][path])
+            if row["tv"][path] is not None:
+                scoring.scores(actual, path, row["tv"][path])
     checked = scoring.finish()
     if not checked["ok"] or any(k not in table or _canonical(table[k]) != _canonical(v)
                                 for k, v in checked.items()):
@@ -606,7 +617,7 @@ def _record_public_tv(summary, report, messages, diagnosis):
     table = report.get("tv_report")
     if table is not None:
         details.update({k: table[k] for k in ("summary", "first_exceedance", "first_severe", "first_hard_error",
-                                              "first_reference_error", "prefix_limitation") if k in table})
+                                              "first_reference_error", "prefix_limitation", "prefix_certification") if k in table})
     record.update(details)
     summary.update(outcome=report["outcome"])
     if "error" in report:
@@ -618,7 +629,7 @@ def _record_public_tv(summary, report, messages, diagnosis):
     if record["ok"] and record["quality_rank"] == [1, 1, 0]:
         return True
     feedback = ("公开验收结果。先查必测覆盖、硬错误与参照缺口，按最早异常的输入、分段和预计/实际命中复现。"
-                "公开通过的候选会保留。可继续提高最低达标率、平均达标率，再降低最坏 TV。\n"
+                "公开基础通过的候选会保留。可提高基础共同达标率、两条基础路径的平均达标率，再降低基础最坏 TV。跨请求复用单独认证。\n"
                 + _canonical({"stage": record["stage"], **details}))
     if diagnosis is not None:
         feedback += ("\n附加层诊断重放历史公开 exact 请求的单请求路径。按下面 TV 样本的实际分段、命中与"
@@ -767,6 +778,8 @@ def _finish_tv(out_dir, summary, runtime, log, frozen):
                                replay_only=frozen is not None)
     summary.update(path=candidate.name, candidate_sha256=best["sha256"], quality_rank=best["quality_rank"],
                    frozen=selection, ok=report["ok"], stage="holdout", outcome=report["outcome"])
+    if report.get("tv_report"):
+        summary["holdout_prefix_certification"] = report["tv_report"].get("prefix_certification")
     summary.pop("error", None)
     if report.get("error"):
         summary["error"] = report["error"]

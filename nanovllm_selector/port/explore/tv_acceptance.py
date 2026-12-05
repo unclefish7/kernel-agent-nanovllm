@@ -15,14 +15,14 @@ from .measurement import STEPS, THRESHOLD, TOTAL, batch_size
 from .runtime import PACKAGE, PYTHON, _candidate_bytes, _safe_dir, _write_snapshot
 from .tv_artifacts import digest, verify
 
-CRITERION = "matched_tv_v1"
+CRITERION = "matched_tv_v2"
 SEVERE = 0.10
 
 
 class Acceptance:
-    def __init__(self, scope, *, prefix_required):
+    def __init__(self, scope, *, test_prefix):
         self.scope = scope
-        self.paths = ("full", "chunk", "prefix") if prefix_required else ("full", "chunk")
+        self.paths = ("full", "chunk", "prefix") if test_prefix else ("full", "chunk")
         self.rows = []
         self.cases = {}
 
@@ -49,16 +49,28 @@ class Acceptance:
         row["issues"].setdefault(path, []).append({"origin": origin, "error": str(message)[:512]})
 
     def finish(self):
-        groups = {"full": ("full",), "chunk": ("chunk",), "base": ("full", "chunk")}
+        for row in self.rows:
+            row["over"] = {}
+        base = self._score({"full": ("full",), "chunk": ("chunk",), "base": ("full", "chunk")}, "base")
+        stats = base["summary"]
+        rank = [stats["base"]["passed"] / TOTAL, (stats["full"]["passed"] + stats["chunk"]["passed"]) / (2 * TOTAL),
+                -(stats["base"]["maximum"] or 0.)]
+        certification = dict(ok=False, outcome="not_tested")
         if "prefix" in self.paths:
-            groups["prefix"] = ("prefix",)
+            certification = self._score({"prefix": ("prefix",)}, "prefix")
+            stats["prefix"] = certification.pop("summary")["prefix"]
+            certification.update(stats["prefix"], hits=sum(
+                row["prefix_hit"] == row["prefix_expected"] for row in self.rows))
+        return dict(**base, scope=self.scope, total=TOTAL, threshold=THRESHOLD, severe_threshold=SEVERE,
+                    decode_steps=STEPS, rows=self.rows, quality_rank=rank, prefix_certification=certification)
+
+    def _score(self, groups, joint):
         summary = {k: dict(total=TOTAL, measured=0, passed=0, maximum=None) for k in groups}
         failed_paths = set()
-        first = severe = hard = reference = None
+        first = severe = hard = reference = evaluation = None
         for row in self.rows:
             maxima = {}
-            row["over"] = {}
-            for path in self.paths:
+            for path in groups[joint]:
                 vector = row["tv"][path]
                 issues = row["issues"].get(path, [])
                 for issue in issues:
@@ -66,6 +78,8 @@ class Acceptance:
                     if issue["origin"] == "candidate":
                         hard = hard or event
                         failed_paths.add(path)
+                    elif issue["origin"] == "evaluation":
+                        evaluation = evaluation or event
                     else:
                         reference = reference or event
                 if path == "prefix" and row["prefix_hit"] is not None and row["prefix_hit"] != row["prefix_expected"]:
@@ -105,27 +119,24 @@ class Acceptance:
                 stat["outcome"] = "candidate_failed"
             else:
                 stat["outcome"] = "passed" if stat["measured"] == TOTAL else "reference_unreliable"
-        required = [summary["base"]]
-        if "prefix" in self.paths:
-            required.append(summary["prefix"])
-        complete = all(s["measured"] == TOTAL for s in required)
-        rates = [s["passed"] / TOTAL for s in required]
-        rank = [min(rates), sum(rates) / len(rates), -max(s["maximum"] or 0. for s in required)]
+        complete = summary[joint]["measured"] == TOTAL
         if hard or severe:
             outcome = "candidate_failed"
+        elif evaluation:
+            outcome = "evaluation_error"
         elif not complete or reference:
             outcome = "reference_unreliable"
         else:
             outcome = "passed"
-        result = dict(ok=outcome == "passed", scope=self.scope, outcome=outcome, total=TOTAL,
-                      threshold=THRESHOLD, severe_threshold=SEVERE, decode_steps=STEPS, rows=self.rows,
-                      complete=complete, summary=summary, first_exceedance=first, first_severe=severe,
-                      first_hard_error=hard, first_reference_error=reference, quality_rank=rank)
+        summary[joint]["outcome"] = outcome
+        result = dict(ok=outcome == "passed", outcome=outcome, complete=complete, summary=summary,
+                      first_exceedance=first, first_severe=severe, first_hard_error=hard,
+                      first_reference_error=reference, first_evaluation_error=evaluation)
         for key, event in (("replay", first), ("severe_replay", severe), ("hard_replay", hard),
-                           ("reference_replay", reference)):
+                           ("reference_replay", reference), ("evaluation_replay", evaluation)):
             result[key] = self.cases[event["id"]] if event else None
         if outcome != "passed":
-            result["error"] = (hard or severe or reference or {}).get("error") or (
+            result["error"] = (hard or severe or evaluation or reference or {}).get("error") or (
                 f"单步 TV 超过 {SEVERE}" if severe else "必测样本或同路径参照不完整")
         return result
 
@@ -140,6 +151,7 @@ def protocol(runtime):
     tokenizer = tokenizer_digest(runtime.model_dir)
     return dict(criterion=CRITERION, threshold=THRESHOLD, severe_threshold=SEVERE, samples=TOTAL,
                 decode_steps=STEPS, public=corpus_digest("public"), holdout=corpus_digest("holdout"),
+                capabilities={"required": ["full", "chunk"], "separate": ["prefix"]},
                 prefix_block_size=256, prefix_limitation=limitation, checkpoint_sha256=checkpoint,
                 tokenizer_sha256=tokenizer, hf_attention=runtime.hf_attention, worker_image=runtime.image,
                 worker_image_id=runtime._image_id, device=runtime.device, worker_source_sha256=runtime.worker_source_sha256)
@@ -290,44 +302,64 @@ def _batch(runtime, job, snapshot, prompts, vocab, table, checkpoint, candidate_
         for path, steps in row["nonfinite_steps"].items():
             table.issue(entry, path, "candidate", f"候选词表包含非有限值，首次出现在第 {steps[0]} 步")
     if "prefix" in table.paths:
-        runnable = []
-        for entry, case in zip(entries, cases, strict=True):
-            if not case["prefix_available"]:
-                table.issue(entry, "prefix", "reference", "模型上下文不足以容纳一整页前缀及本样本")
-            else:
-                runnable.append((entry, {**case, "input_ids": case["target_suffix_ids"]}))
-        if runnable:
-            prefix_cases = [case for _, case in runnable]
-            pe, pr = job / "prefix-engine", job / "prefix-reference"
-            engine = invoke("prefix_engine", prefix_cases, mounts=[(snapshot, "/candidate.py")], collect=pe)
-            reference = invoke("prefix_reference", prefix_cases, collect=pr)
-            for stage, directory, result in (("prefix_engine", pe, engine), ("prefix_reference", pr, reference)):
-                completed = set(result.get("nonfinite_steps", {}))
-                plan = [(c, ["prefix"] if str(c["id"]) in completed or str(c["id"]) not in result["issues"]
-                         else []) for c in prefix_cases]
-                attest(stage, directory, plan, result)
-            valid = []
-            for entry, case in runnable:
-                key = str(case["id"])
-                entry["prefix_hit"] = engine["hits"].get(key)
-                for result, origin in ((engine, "candidate"), (reference, "reference")):
-                    if key in result["issues"]:
-                        if (origin == "candidate" and key in engine.get("nonfinite_steps", {})
-                                and key not in reference["issues"]):
-                            # 两端的矩阵可评分，保留坏值的位置和其余 16 步的实测误差。
-                            continue
-                        table.issue(entry, "prefix", origin, result["issues"][key])
-                if "prefix" not in entry["issues"]:
-                    if type(entry["prefix_hit"]) is not int or reference["hits"].get(key) != 256:
-                        raise ValueError("前缀评分缺少可核实的命中记录")
-                    valid.append((entry, case))
-            if valid:
-                res = invoke("prefix_score", [case for _, case in valid], mounts=[(pe, "/eng"), (pr, "/ref")])
-                for (entry, _), row in zip(valid, res["rows"], strict=True):
-                    if row["id"] != entry["id"]:
-                        raise ValueError("前缀评分样本编号不符")
-                    table.scores(entry, "prefix", row["tv"])
+        try:
+            _prefix_batch(job, snapshot, cases, entries, table, invoke, attest)
+        except (OSError, ValueError, RuntimeError, LookupError, TypeError, AttributeError,
+                subprocess.SubprocessError, tarfile.TarError) as exc:
+            origin = exc.origin if isinstance(exc, PhaseError) else "evaluation"
+            for entry in entries:
+                table.issue(entry, "prefix", origin, str(exc))
     return reply["reference"], receipts
+
+
+def _prefix_batch(job, snapshot, cases, entries, table, invoke, attest):
+    runnable = []
+    for entry, case in zip(entries, cases, strict=True):
+        if not case["prefix_available"]:
+            table.issue(entry, "prefix", "reference", "模型上下文不足以容纳一整页前缀及本样本")
+        else:
+            runnable.append((entry, {**case, "input_ids": case["target_suffix_ids"]}))
+    if not runnable:
+        return
+    prefix_cases = [case for _, case in runnable]
+    pe, pr = job / "prefix-engine", job / "prefix-reference"
+
+    def attest_prefix(stage, directory, result):
+        completed = set(result.get("nonfinite_steps", {}))
+        plan = [(c, ["prefix"] if str(c["id"]) in completed or str(c["id"]) not in result["issues"]
+                 else []) for c in prefix_cases]
+        attest(stage, directory, plan, result)
+
+    engine = invoke("prefix_engine", prefix_cases, mounts=[(snapshot, "/candidate.py")], collect=pe)
+    attest_prefix("prefix_engine", pe, engine)
+    for entry, case in runnable:
+        key = str(case["id"])
+        hit = engine["hits"].get(key)
+        if hit is None or type(hit) is int:
+            entry["prefix_hit"] = hit
+        else:
+            table.issue(entry, "prefix", "evaluation", "前缀命中记录应为整数")
+        if key in engine["issues"] and key not in engine.get("nonfinite_steps", {}):
+            table.issue(entry, "prefix", "candidate", engine["issues"][key])
+    reference = invoke("prefix_reference", prefix_cases, collect=pr)
+    attest_prefix("prefix_reference", pr, reference)
+    valid = []
+    for entry, case in runnable:
+        key = str(case["id"])
+        if key in reference["issues"]:
+            table.issue(entry, "prefix", "reference", reference["issues"][key])
+            if key in engine.get("nonfinite_steps", {}):
+                table.issue(entry, "prefix", "candidate", engine["issues"][key])
+        if "prefix" not in entry["issues"]:
+            if type(entry["prefix_hit"]) is not int or reference["hits"].get(key) != 256:
+                raise ValueError("前缀评分缺少可核实的命中记录")
+            valid.append((entry, case))
+    if valid:
+        res = invoke("prefix_score", [case for _, case in valid], mounts=[(pe, "/eng"), (pr, "/ref")])
+        for (entry, _), row in zip(valid, res["rows"], strict=True):
+            if row["id"] != entry["id"]:
+                raise ValueError("前缀评分样本编号不符")
+            table.scores(entry, "prefix", row["tv"])
 
 
 def measure(runtime, candidate, *, holdout, policy, prompt_ids=None):
@@ -335,7 +367,7 @@ def measure(runtime, candidate, *, holdout, policy, prompt_ids=None):
     from .tv_cases import load_cases
 
     scope = "holdout" if holdout else "public"
-    table = Acceptance(scope, prefix_required=policy["prefix_limitation"] is None)
+    table = Acceptance(scope, test_prefix=policy["prefix_limitation"] is None)
     source = _candidate_bytes(candidate)
     candidate_hash = hashlib.sha256(source).hexdigest()
     reference = failure = manifest = None

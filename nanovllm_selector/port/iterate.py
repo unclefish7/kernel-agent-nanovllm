@@ -48,7 +48,7 @@ def explore_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--worker-image", default="nanovllm-explore-worker:local", help="本机的隔离执行镜像")
     parser.add_argument("--hf-attention", choices=("eager", "sdpa"), help="本次探索与验收的 Transformers 注意力实现")
     parser.add_argument("--prefix-limitation", type=Path,
-                        help="宿主预先确认的前缀能力限制 JSON，含 checkpoint_sha256、reason 和 evidence；默认要求实际命中")
+                        help="宿主预先确认的前缀能力限制 JSON，含 checkpoint_sha256、reason 和 evidence；默认实测并单独认证，基础验收独立判定")
     parser.add_argument("--device", default="0", help="探索模式使用的物理 GPU 编号")
     parser.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
     parser.add_argument("--api-base", default=None)

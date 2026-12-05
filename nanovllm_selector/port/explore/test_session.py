@@ -36,7 +36,7 @@ class Runtime:
         return next(self.reports)
 
 
-TV_POLICY = {"criterion": "matched_tv_v1", "threshold": 0.01, "severe_threshold": 0.10,
+TV_POLICY = {"criterion": "matched_tv_v2", "threshold": 0.01, "severe_threshold": 0.10,
              "samples": 100, "decode_steps": 16, "prefix_block_size": 256, "prefix_limitation": None,
              "public": "a" * 64, "holdout": "b" * 64, "checkpoint_sha256": "c" * 64,
              "worker_image_id": "sha256:" + "d" * 64}
@@ -47,7 +47,7 @@ def tv_cases(scope):
                  prefix_ids=[7] * 256, source_suffix_ids=[5]) for i in range(100)]
 
 
-def tv_verdict(rank=(1, 1, 0), *, holdout=False, outcome="passed", prefix_required=True, **details):
+def tv_verdict(rank=(1, 1, 0), *, holdout=False, outcome="passed", test_prefix=True, prefix_issue=None, **details):
     ok = outcome == "passed"
     from .tv_acceptance import Acceptance
 
@@ -56,18 +56,21 @@ def tv_verdict(rank=(1, 1, 0), *, holdout=False, outcome="passed", prefix_requir
              "summary": {}, "rows": [], "first_exceedance": None,
              "first_severe": None, "replay": None}
     if ok:
-        samples = Acceptance(scope, prefix_required=prefix_required)
-        counts = {"full": 100, "chunk": round(rank[0] * 100), "prefix": round((2 * rank[1] - rank[0]) * 100)}
+        samples = Acceptance(scope, test_prefix=test_prefix)
+        counts = {"full": round((2 * rank[1] - rank[0]) * 100), "chunk": round(rank[0] * 100), "prefix": 100}
         for case in tv_cases(scope):
             row = samples.record(case)
-            if prefix_required:
+            if test_prefix:
                 row["prefix_hit"] = 256
             for path in samples.paths:
                 value = -rank[2] if case["id"] >= counts[path] or rank[0] == 1 else 0
-                samples.scores(row, path, [value] * 17)
+                if path == "prefix" and prefix_issue and case["id"] == 0:
+                    samples.issue(row, path, *prefix_issue)
+                else:
+                    samples.scores(row, path, [value] * 17)
         table = samples.finish()
     table.update(details)
-    return {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY, "stage": "compare",
+    return {"criterion": "matched_tv_v2", "acceptance_protocol": TV_POLICY, "stage": "compare",
             "ok": ok, "outcome": outcome, "quality_rank": list(rank), "tv_report": table,
             "holdout": holdout, "exact_diagnostic": {"ok": False, "criterion": "exact", "stage": "compare"}}
 
@@ -123,7 +126,7 @@ class TVSessionTests(unittest.TestCase):
     def test_best_public_rank_survives_tie_and_late_hard_failure(self):
         ranks = [(.40, .70, -.02), (.60, .70, -.09), (.60, .80, -.08),
                  (.60, .80, -.05), (.60, .80, -.05)]
-        hard = {"path": "prefix", "expected": 256, "actual": 0}
+        hard = {"path": "chunk", "error": "实际分段不符"}
         gap = {"id": 2, "error": "状态快照缺失"}
         runtime = TVRuntime([*(tv_verdict(r) for r in ranks),
                              tv_verdict(outcome="candidate_failed", first_hard_error=hard,
@@ -242,7 +245,7 @@ class TVSessionTests(unittest.TestCase):
         self.assertEqual(len(runtime.judged), 2)
 
     def test_early_engine_failure_returns_error_without_a_tv_table(self):
-        early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY,
+        early = {"criterion": "matched_tv_v2", "acceptance_protocol": TV_POLICY,
                  "ok": False, "outcome": "candidate_failed", "stage": "engine", "error": "未装载词表权重"}
         runtime = TVRuntime([early, tv_verdict(), tv_verdict(holdout=True)])
         self.assertTrue(self.session(runtime, 2)["ok"])
@@ -288,13 +291,13 @@ class TVSessionTests(unittest.TestCase):
                                      {"exact_diagnostic": {"ok": False, "stage": "input"}})):
             with self.subTest(changes=changes):
                 self.out = self.out.with_name(str(i))
-                early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY,
+                early = {"criterion": "matched_tv_v2", "acceptance_protocol": TV_POLICY,
                          "ok": False, "stage": "engine", "outcome": "candidate_failed",
                          "exact_diagnostic": {"ok": False, "stage": "engine"}, **changes}
                 self.assertEqual(self.session(TVRuntime([early]), 1)["outcome"], "evaluation_error")
 
     def test_fresh_failure_cannot_be_stamped_as_the_current_candidate_or_split(self):
-        early = {"criterion": "matched_tv_v1", "acceptance_protocol": TV_POLICY, "stage": "engine",
+        early = {"criterion": "matched_tv_v2", "acceptance_protocol": TV_POLICY, "stage": "engine",
                  "ok": False, "outcome": "candidate_failed", "holdout": False,
                  "exact_diagnostic": {"ok": False, "stage": "engine"}}
         for key in ("candidate_sha256", "holdout", "class"):
@@ -324,7 +327,8 @@ class TVSessionTests(unittest.TestCase):
         runtime.__dict__["acceptance_protocol"] = TV_POLICY
         hard = {"reason": "sampling_mismatch", "row": "decode_1"}
 
-        def exact(candidate, *, holdout):
+        def exact(candidate, *, holdout, cold_requests):
+            self.assertTrue(cold_requests)
             trial = candidate.name == "attempt_1.py"
             fields = {"error": "采样交接失败", "invalid_scores": hard} if trial else {}
             return dict(ok=not trial, outcome="candidate_failed" if trial else "passed",
@@ -386,15 +390,32 @@ class TVSessionTests(unittest.TestCase):
             self.out = self.out.with_name(str(required))
             limitation = {"reason": "缺少快照", "evidence": "宿主检查", "checkpoint_sha256": "c" * 64}
             policy = {**TV_POLICY, "prefix_limitation": None if required else limitation}
-            reports = [{**tv_verdict(holdout=h, prefix_required=False), "acceptance_protocol": policy}
+            reports = [{**tv_verdict(holdout=h, test_prefix=False), "acceptance_protocol": policy}
                        for h in (False, True)]
             runtime = TVRuntime(reports)
             runtime.acceptance_protocol = policy
             self.assertEqual(self.session(runtime, 1)["ok"], not required)
             self.assertEqual([h for _, h in runtime.judged], [False] if required else [False, True])
 
+    def test_separate_prefix_outcomes_survive_freeze_publish_and_resume(self):
+        runtime = TVRuntime([tv_verdict(prefix_issue=("reference", "公开缺少快照")),
+                             tv_verdict(holdout=True, prefix_issue=("candidate", "独立前缀输出非有限"))])
+        result = self.session(runtime, 1)
+        self.assertEqual(result["outcome"], "passed")
+        self.assertEqual(result["history"][0]["prefix_certification"]["outcome"], "reference_unreliable")
+        self.assertEqual(result["holdout_prefix_certification"]["outcome"], "candidate_failed")
+        self.assertTrue((self.out / result["accepted_model"]).exists())
+        self.assertTrue(self.session(runtime, 1, resume=True)["ok"])
+        self.assertEqual([holdout for _, holdout in runtime.judged], [False, True])
+        self.assertNotIn("独立前缀输出非有限", str(self.requests))
+        saved = self.out / "attempt_1.holdout.json"
+        report = json.loads(saved.read_bytes())
+        report["tv_report"]["prefix_certification"]["outcome"] = "passed"
+        saved.write_text(json.dumps(report))
+        self.assertEqual(self.session(runtime, 1, resume=True)["outcome"], "evaluation_error")
+
     def test_later_reference_gap_preserves_complete_public_candidate(self):
-        gap = {"path": "prefix", "error": "缺少同路径参照"}
+        gap = {"path": "chunk", "error": "缺少同路径参照"}
         runtime = TVRuntime([tv_verdict((1, 1, -.005)),
                              tv_verdict(outcome="reference_unreliable", first_reference_error=gap),
                              tv_verdict(holdout=True)])

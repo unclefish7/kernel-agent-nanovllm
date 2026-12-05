@@ -12,7 +12,7 @@ from . import tv_acceptance as tv
 
 class AcceptanceTests(unittest.TestCase):
     def table(self, *, prefix=True):
-        table = tv.Acceptance("public", prefix_required=prefix)
+        table = tv.Acceptance("public", test_prefix=prefix)
         for i in range(100):
             case = dict(id=i, input_ids=[2, 3], forced_ids=list(range(16)),
                         prefix_ids=[7] * 256, source_suffix_ids=[4, 5], chunk_ends=[1, 2])
@@ -56,7 +56,7 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(r["summary"]["prefix"]["outcome"], "passed")
         self.assertFalse(r["ok"])
 
-    def test_unexpected_prefix_miss_and_nonfinite_are_hard_errors(self):
+    def test_nonfinite_base_step_remains_fatal_but_prefix_miss_is_separate(self):
         for fault in ("miss", "nan"):
             with self.subTest(fault=fault):
                 t = self.table()
@@ -65,10 +65,57 @@ class AcceptanceTests(unittest.TestCase):
                 else:
                     t.scores(t.rows[27], "chunk", [0] * 16 + [None])
                 r = t.finish()
-                self.assertFalse(r["ok"])
-                self.assertEqual(r["outcome"], "candidate_failed")
+                self.assertEqual(r["ok"], fault == "miss")
+                self.assertEqual(r["outcome"], "passed" if fault == "miss" else "candidate_failed")
                 self.assertEqual(r["summary"]["prefix" if fault == "miss" else "base"]["outcome"], "candidate_failed")
-                self.assertEqual(r["hard_replay"]["id"], 27)
+                result = r["prefix_certification"] if fault == "miss" else r
+                self.assertEqual(result["hard_replay"]["id"], 27)
+
+    def test_prefix_problems_never_change_base_verdict_or_rank(self):
+        for fault, expected in (("reference", "reference_unreliable"), ("severe", "candidate_failed"),
+                                ("nonfinite", "candidate_failed"), ("evaluation", "evaluation_error")):
+            with self.subTest(fault=fault):
+                t = self.table()
+                row = t.rows[9]
+                if fault in ("reference", "evaluation"):
+                    row["tv"]["prefix"] = None
+                    t.issue(row, "prefix", fault, "前缀测量无结果")
+                else:
+                    t.scores(row, "prefix", [0] * 16 + [0.2 if fault == "severe" else None])
+                r = t.finish()
+                self.assertTrue(r["ok"])
+                self.assertEqual(r["quality_rank"], [1, 1, 0])
+                self.assertEqual(r["prefix_certification"]["outcome"], expected)
+                self.assertIsNone(r["first_hard_error"])
+                self.assertIsNone(r["first_reference_error"])
+
+    def test_prefix_worker_failure_preserves_base_scores_and_engine_hit(self):
+        from types import SimpleNamespace
+        from .tv_cases import make_case
+
+        case = make_case("public", 0, [2, 3], 16, 2048)
+        case.update(chunk_ends=[1, 2], corpus_limit=8, effective_limit=8, context_limit=2048)
+        row = {"id": 0, "tv": {"full": [0.] * 17, "chunk": [0.] * 17}, "nonfinite_steps": {}}
+        responses = iter([
+            dict(ok=True, cases=[case], issues={}, reference={}, receipts={}),
+            dict(ok=True, chunk_ends=[[1, 2]], receipts={}),
+            dict(ok=True, rows=[row]),
+            dict(ok=True, issues={}, hits={"0": 256}, receipts={}),
+            dict(ok=False, stage="runtime", outcome="evaluation_error", error="worker 超时"),
+        ])
+        runtime = SimpleNamespace(_invoke=lambda *args, **kw: next(responses))
+        table = tv.Acceptance("public", test_prefix=True)
+        job = Path("unused")
+        with patch.object(tv, "verify"):
+            _, receipts = tv._batch(runtime, job, job / "candidate", [dict(id=0, limit=8)], 16, table, "x", "y")
+        self.assertIn("prefix_engine", receipts)
+        self.assertNotIn("prefix_reference", receipts)
+        result = table.finish()
+        self.assertEqual(result["summary"]["base"]["measured"], 1)
+        self.assertIsNone(result["first_evaluation_error"])
+        separate = result["prefix_certification"]
+        self.assertEqual((separate["outcome"], separate["hits"]), ("evaluation_error", 1))
+        self.assertIn("worker 超时", separate["error"])
 
     def test_incomplete_sample_ids_cannot_certify(self):
         t = self.table()
@@ -170,7 +217,7 @@ class AcceptanceTests(unittest.TestCase):
         from .runtime import ROOT
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as tmp:
             directory = Path(tmp)
-            policy = {"criterion": "matched_tv_v1"}
+            policy = {"criterion": "matched_tv_v2"}
             cases = [{"id": 0, "forced_ids": [3]}]
             name = tv.freeze_inputs(directory, "public", policy, cases)
             self.assertEqual(tv.freeze_inputs(directory, "public", policy, cases), name)

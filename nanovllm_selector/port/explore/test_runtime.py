@@ -73,7 +73,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(report["ok"])
         self.assertFalse(report["exact_diagnostic"]["ok"])
         self.assertNotIn("error", report)
-        self.assertEqual(report["criterion"], "matched_tv_v1")
+        self.assertEqual(report["criterion"], "matched_tv_v2")
 
     def test_exact_pass_cannot_hide_tv_coverage_failure(self):
         self.runtime.__dict__["acceptance_protocol"] = {"checkpoint_sha256": "weights"}

@@ -676,7 +676,7 @@ class DockerRuntime:
         """先验证真实生成的结构与身份，再在冻结的同路径样本上判定概率质量。"""
         from .tv_acceptance import CRITERION, measure
 
-        exact = self.evaluate_exact(candidate, holdout=holdout)
+        exact = self.evaluate_exact(candidate, holdout=holdout, cold_requests=True)
         report = {**exact, "criterion": CRITERION, "holdout": holdout,
                   "exact_diagnostic": {k: exact.get(k) for k in ("stage", "ok", "matched", "total", "error")}}
         try:
@@ -710,7 +710,7 @@ class DockerRuntime:
         except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
             return {**report, **self._failure(exc)}
 
-    def evaluate_exact(self, candidate: Path, *, holdout: bool = False) -> dict:
+    def evaluate_exact(self, candidate: Path, *, holdout: bool = False, cold_requests: bool = False) -> dict:
         self.last_error = None
         digest = None
         case = None if holdout else self.public_case
@@ -726,6 +726,8 @@ class DockerRuntime:
                 judge = [PYTHON, "-B", "-m", PACKAGE + ".judge"]
                 options = ["--model", "/model", "--trial", "/trial", "--candidate-sha256", digest]
                 case_mounts = []
+                if cold_requests:
+                    options.append("--cold-requests")
                 if holdout:
                     options.append("--holdout")
                 elif case is not None:
