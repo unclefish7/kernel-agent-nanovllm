@@ -1,6 +1,6 @@
 # ModelPort · 主动探索与模型移植
 
-给定一个本地 Hugging Face 模型目录，项目内的 DeepSeek 会读取模型与引擎源码、运行短序列并检查中间张量，生成单卡 nano-vLLM 能加载的 Python 模型。公开验收的逐步误差用于修订候选，独立验收通过后发布 `model_<model_type>.py`。[八种模型的当前验收结果](outputs/tv_acceptance_v1/README.md) · [一次完整的 Qwen3 会话和可运行模型](outputs/tv_acceptance_v1/cold_qwen3_final/README.md)
+给定一个本地 Hugging Face 模型目录，项目内的 DeepSeek 会读取模型与引擎源码、运行短序列并检查中间张量，生成单卡 nano-vLLM 能加载的 Python 模型。公开验收的逐步误差用于修订候选，独立验收通过后发布 `model_<model_type>.py`。[各模型的验收结果](outputs/README.md) · [一次完整的 Qwen3 会话和可运行模型](outputs/tv_acceptance_v1/cold_qwen3_final/README.md)
 
 ## 运行一次 Explore
 

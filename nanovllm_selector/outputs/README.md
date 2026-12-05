@@ -13,4 +13,13 @@
 
 DeepSeek-V4 tiny 第 8 份候选在 GPU0 通过 v2 公开和独立基础验收。两套的整段与分段共同达标数均为 88/100，分段均为 100/100。共 200 对跨请求实验实际命中预定的 256 个 token；当前 Transformers 参照无法提供可完整恢复的前缀状态，复用能力标为未认证。本地结果位于 `deepseek_v4_attempt8_tv_v2/final/`，其中 `attempt_1.report.json` 和 `attempt_1.holdout.json` 对应两套回执，`model_deepseek_v4.py` 是通过基础验收的代码。
 
+GLM-5.3 tiny（BF16 反量化权重）和 Qwen3.8 tiny（文本主干）使用原候选在 GPU1、GPU2 并行通过 v2 公开和独立基础验收。每个模型在每套的 100 条提示上均达到 TV ≤ 0.01，覆盖整段、分段 prefill 及各自后续 16 步 decode，两套各 3,400 个位置。
+
+| 模型及原候选 | 公开最大 TV | 独立最大 TV | 本地发布文件（相对于本目录） |
+| --- | ---: | ---: | --- |
+| GLM-5.3 tiny，第 4 份 | 0.002013 | 0.001924 | `latest_two_tv_v2/glm_5_3/model_glm_moe_dsa.py` |
+| Qwen3.8 tiny 文本，第 2 份 | 0.001893 | 0.001882 | `latest_two_tv_v2/qwen_3_8/model_qwen3_5_text.py` |
+
+同目录的 `attempt_1.report.json` 和 `attempt_1.holdout.json` 分别是本次公开、独立回执。发布文件与各自原候选逐字节相同。跨请求实验中，每个模型在公开和独立各 100 对请求上都命中 256 个 token；Transformers 参照无法恢复可核对的前缀，两者的跨请求复用数值正确性均为未认证。
+
 目录迁移后的 GPU0 抽查复用了已发布的 Qwen3 候选，公开样本 0、1 在整段、分段和前缀复用的 102 个位置均为 TV = 0。报告的分母仍为 100，状态保留为未完整验收。[两条样本的原始结果](layout_regression/qwen3_public_subset.json) · [项目测试](layout_regression/project.log) · [Docker 集成测试](layout_regression/runtime.log) · [GPU0 引擎与旧算子测试](layout_regression/engine_gpu0.log)
