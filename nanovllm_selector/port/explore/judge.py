@@ -202,7 +202,8 @@ def _capture(args, config, sequences, lengths, identity, source, files):
     cls = _candidate_class(args.candidate, source, config.architectures)
     arch = cls.__name__
     eng = ev.engine_run(cls, str(args.model), sequences, arch, max_model_len=max(lengths) + DECODE_STEPS + 64,
-                        decode_steps=DECODE_STEPS, tp=1)
+                        decode_steps=DECODE_STEPS, tp=1,
+                        **({"reuse_prefix": False} if args.cold_requests else {}))
     generation = eng["decode"]
     names = _row_names(lengths)
     rows = dict(zip(names, [*eng["prefill"], generation["prefill"], *generation["logits"]], strict=True))
@@ -286,6 +287,8 @@ def _read_trial(args, sequences, lengths, config, identity, report):
             or policy["block_size"] != BLOCK_SIZE):
         raise ValueError("引擎前缀复用设置或页大小与正式引擎不符")
     policy = {"enabled": policy["enabled"], "block_size": BLOCK_SIZE, "reason": str(policy.get("reason", ""))[:240]}
+    if args.cold_requests and policy["enabled"]:
+        raise ValueError("基础生成应从空请求开始")
     hits, sampled = [], []
     for i, (prompt, req) in enumerate(zip(prompts, requests, strict=True)):
         if not _ints(req["prompt_ids"], len(prompt)) or req["prompt_ids"] != prompt:
@@ -343,7 +346,7 @@ def _reference(args, config, sequences, lengths, identity, files, report):
     expected = dict(zip(names, [*prefill, *decode], strict=True))
     _check_rows(expected, names, config.vocab_size)
     report.update(stage="compare", outcome="candidate_failed")
-    if report["reference"]["prefix_strategy"] == "full_kv_snapshot" and not policy["enabled"]:
+    if not args.cold_requests and report["reference"]["prefix_strategy"] == "full_kv_snapshot" and not policy["enabled"]:
         ev.check_prefix_hits([*sequences, sequences[-1]], hits, policy, require_kv_hits=True)
     items = [ev.compare_logits(rows[name], expected[name], exact=True) for name in names]
     comparisons = items[:len(lengths)]
@@ -408,6 +411,7 @@ def main(argv=None):
     parser.add_argument("--trial", required=True, type=Path)
     parser.add_argument("--candidate", type=Path, help="引擎装载的候选；参照仅计算此文件的摘要")
     parser.add_argument("--candidate-sha256", help="宿主从冻结候选计算的 SHA256")
+    parser.add_argument("--cold-requests", action="store_true", help="各请求从空历史开始，跨请求复用另行认证")
     parser.add_argument("--binding", type=Path, help="参照阶段由宿主只读提供的交接摘要文件")
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--holdout", action="store_true", help="使用独立验收输入")

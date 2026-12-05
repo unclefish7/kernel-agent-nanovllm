@@ -169,6 +169,9 @@ class JudgeTests(unittest.TestCase):
         prompts = [*sequences, sequences[-1]]
         hits = [0] + [min(len(previous), len(current) - 1) // 256 * 256
                       for previous, current in zip(prompts, prompts[1:])]
+        reuse = options.get("reuse_prefix", True)
+        if not reuse:
+            hits = [0] * len(prompts)
         past = None
         prefill, sampled = [], []
         for prompt, hit in zip(prompts, hits, strict=True):
@@ -190,7 +193,7 @@ class JudgeTests(unittest.TestCase):
             decode.append(out.logits[0, -1].clone())
             generated.append(sample(decode[-1]))
         return {"prefill": prefill[:-1], "prefill_generated": sampled, "prefix_lengths": hits,
-                "prefix_reuse": {"enabled": True, "block_size": 256, "reason": "完整 KV 页"},
+                "prefix_reuse": {"enabled": reuse, "block_size": 256, "reason": "完整 KV 页"},
                 "decode": {"prefill": prefill[-1], "logits": decode, "generated": generated,
                            "ids": prompts[-1] + generated}}
 
@@ -230,6 +233,17 @@ class JudgeTests(unittest.TestCase):
         meta = self.read_meta()
         meta["logits_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.write_meta(meta)
+
+    def test_cold_generation_requires_empty_request_history_on_both_sides(self):
+        self.capture("--cold-requests")
+        report = self.invoke("reference", "--cold-requests")
+        self.assertEqual(report["cached_prefix_tokens"], [0, 0, 0, 0])
+        self.assertFalse(report["prefix_reuse"]["enabled"])
+        self.trial = self.new_trial()
+        self.capture()
+        wrong = self.invoke("reference", "--cold-requests", success=False)
+        self.assertEqual(wrong["stage"], "trial")
+        self.assertIn("空请求", wrong["error"])
 
     def test_short_context_preserves_scored_rows_and_explicit_inputs(self):
         self.model = Path(shutil.copytree(self.model, self.new_trial() / "short"))

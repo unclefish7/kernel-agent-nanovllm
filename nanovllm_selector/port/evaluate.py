@@ -449,7 +449,7 @@ def check_prefix_hits(prompts, lengths, policy, *, require_kv_hits=False):
 
 def engine_run(cls, model_dir: str, sequences: list[list[int]], arch: str,
                max_model_len: int = 1024, decode_steps: int = 0,
-               tp: int = 1) -> dict:
+               tp: int = 1, *, reuse_prefix: bool = True) -> dict:
     """把候选类挂进注册表，走真实引擎。
 
     - 每个长度跑一次 prefill，抓那一份 logits（`prefill`）；
@@ -489,6 +489,9 @@ def engine_run(cls, model_dir: str, sequences: list[list[int]], arch: str,
             gpu_memory_utilization=0.35,
         )
         try:
+            if not reuse_prefix and llm.scheduler.block_manager is not None:
+                llm.scheduler.block_manager.reuse_prefix = False
+                llm.scheduler.prefix_cache_disabled_reason = "基础生成从空请求开始"
             if type(llm.model_runner.model) is not cls:
                 raise RuntimeError("引擎实际装载的模型类与指定的候选不同")
             prefill: list[torch.Tensor] = []
